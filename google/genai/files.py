@@ -31,6 +31,7 @@ from . import _common
 from . import _extra_utils
 from . import _transformers as t
 from . import types
+from ._common import field_getter as _field_getter
 from ._common import get_value_by_path as getv
 from ._common import set_value_by_path as setv
 from .pagers import AsyncPager, Pager
@@ -43,8 +44,10 @@ def _CreateFileParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['file']) is not None:
-    setv(to_object, ['file'], getv(from_object, ['file']))
+  from_get = _field_getter(from_object)
+  value = from_get('file', None)
+  if value is not None:
+    setv(to_object, ['file'], value)
 
   return to_object
 
@@ -54,10 +57,10 @@ def _CreateFileResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
   return to_object
 
@@ -67,10 +70,10 @@ def _DeleteFileParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(
-        to_object, ['_url', 'file'], t.t_file_name(getv(from_object, ['name']))
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'file'], t.t_file_name(value))
 
   return to_object
 
@@ -80,10 +83,10 @@ def _DeleteFileResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
   return to_object
 
@@ -93,10 +96,10 @@ def _GetFileParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(
-        to_object, ['_url', 'file'], t.t_file_name(getv(from_object, ['name']))
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'file'], t.t_file_name(value))
 
   return to_object
 
@@ -106,8 +109,10 @@ def _InternalRegisterFilesParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['uris']) is not None:
-    setv(to_object, ['uris'], getv(from_object, ['uris']))
+  from_get = _field_getter(from_object)
+  value = from_get('uris', None)
+  if value is not None:
+    setv(to_object, ['uris'], value)
 
   return to_object
 
@@ -117,18 +122,15 @@ def _ListFilesConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['page_size']) is not None:
-    setv(
-        parent_object, ['_query', 'pageSize'], getv(from_object, ['page_size'])
-    )
+  value = from_get('page_size', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageSize'], value)
 
-  if getv(from_object, ['page_token']) is not None:
-    setv(
-        parent_object,
-        ['_query', 'pageToken'],
-        getv(from_object, ['page_token']),
-    )
+  value = from_get('page_token', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageToken'], value)
 
   return to_object
 
@@ -138,8 +140,10 @@ def _ListFilesParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['config']) is not None:
-    _ListFilesConfig_to_mldev(getv(from_object, ['config']), to_object)
+  from_get = _field_getter(from_object)
+  value = from_get('config', None)
+  if value is not None:
+    _ListFilesConfig_to_mldev(value, to_object)
 
   return to_object
 
@@ -149,16 +153,18 @@ def _ListFilesResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['nextPageToken']) is not None:
-    setv(to_object, ['next_page_token'], getv(from_object, ['nextPageToken']))
+  value = from_get('nextPageToken', None)
+  if value is not None:
+    setv(to_object, ['next_page_token'], value)
 
-  if getv(from_object, ['files']) is not None:
-    setv(to_object, ['files'], [item for item in getv(from_object, ['files'])])
+  value = from_get('files', None)
+  if value is not None:
+    setv(to_object, ['files'], [item for item in value])
 
   return to_object
 
@@ -168,13 +174,14 @@ def _RegisterFilesResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['files']) is not None:
-    setv(to_object, ['files'], [item for item in getv(from_object, ['files'])])
+  value = from_get('files', None)
+  if value is not None:
+    setv(to_object, ['files'], [item for item in value])
 
   return to_object
 
