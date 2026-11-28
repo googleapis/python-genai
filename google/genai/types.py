@@ -9419,8 +9419,11 @@ class GenerateContentResponse(_common.BaseModel):
     elif typing.get_origin(response_schema) in _UNION_TYPES:
       # Union schema.
       union_types = typing.get_args(response_schema)
+      parsed_as_model = False
       for union_type in union_types:
-        if issubclass(union_type, pydantic.BaseModel):
+        if inspect.isclass(union_type) and issubclass(
+            union_type, pydantic.BaseModel
+        ):
           try:
             result_text = result._get_text()
             if result_text is not None:
@@ -9431,16 +9434,21 @@ class GenerateContentResponse(_common.BaseModel):
               parsed = {'placeholder': json.loads(result_text)}
               placeholder = Placeholder.model_validate(parsed)
               result.parsed = placeholder.placeholder
+              parsed_as_model = True
+              break
           except ValueError:
             pass
-        else:
-          try:
-            result_text = result._get_text()
-            if result_text is not None:
-              result.parsed = json.loads(result_text)
-          # may not be a valid json per stream response
-          except ValueError:
-            pass
+      if not parsed_as_model:
+        # No BaseModel member produced a parsed value (the union has no
+        # model member, or the model member did not validate), so fall
+        # back to plain JSON.
+        try:
+          result_text = result._get_text()
+          if result_text is not None:
+            result.parsed = json.loads(result_text)
+        # may not be a valid json per stream response
+        except ValueError:
+          pass
 
     return result
 
