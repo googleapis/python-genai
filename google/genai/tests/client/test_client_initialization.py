@@ -60,12 +60,6 @@ requires_aiohttp = pytest.mark.skipif(
 )
 
 
-@pytest.fixture(autouse=True)
-def reset_has_aiohttp():
-  yield
-  api_client.has_aiohttp = False
-
-
 def test_ml_dev_from_gemini_env_only(monkeypatch):
   api_key = "gemini_api_key"
   monkeypatch.setenv("GEMINI_API_KEY", api_key)
@@ -772,7 +766,91 @@ def test_mldev_explicit_arg_precedence(monkeypatch, caplog):
   assert isinstance(client.models._api_client, api_client.BaseApiClient)
   assert (
       "Both GOOGLE_API_KEY and GEMINI_API_KEY are set. Using GOOGLE_API_KEY."
-      in caplog.text
+      not in caplog.text
+  )
+
+
+@pytest.mark.parametrize(
+    ("env_vars", "client_kwargs", "expected_api_key", "expected_info_log"),
+    [
+        pytest.param(
+            {"GOOGLE_CLOUD_PROJECT": "", "GOOGLE_CLOUD_LOCATION": ""},
+            {"vertexai": True, "api_key": "constructor_api_key"},
+            "constructor_api_key",
+            None,
+            id="explicit_api_key",
+        ),
+        pytest.param(
+            {"GOOGLE_CLOUD_PROJECT": "", "GOOGLE_CLOUD_LOCATION": ""},
+            {
+                "vertexai": True,
+                "project": "fake_project_id",
+                "location": "us-central1",
+            },
+            None,
+            (
+                "The user provided project/location will take precedence over"
+                " the Vertex AI API key from the environment variable."
+            ),
+            id="explicit_project_location",
+        ),
+        pytest.param(
+            {
+                "GOOGLE_CLOUD_PROJECT": "fake_project_id",
+                "GOOGLE_CLOUD_LOCATION": "us-central1",
+            },
+            {
+                "vertexai": True,
+                "credentials": credentials.AnonymousCredentials(),
+            },
+            None,
+            (
+                "The user provided Google Cloud credentials will take"
+                " precedence over the API key from the environment variable."
+            ),
+            id="explicit_credentials",
+        ),
+        pytest.param(
+            {
+                "GOOGLE_CLOUD_PROJECT": "fake_project_id",
+                "GOOGLE_CLOUD_LOCATION": "us-central1",
+            },
+            {"vertexai": True},
+            None,
+            (
+                "The project/location from the environment variables will take"
+                " precedence over the API key from the environment variables."
+            ),
+            id="env_project_location",
+        ),
+    ],
+)
+def test_vertexai_no_env_api_key_warning(
+    monkeypatch,
+    caplog,
+    env_vars,
+    client_kwargs,
+    expected_api_key,
+    expected_info_log,
+):
+  """Vertex AI paths that do not use an env API key should not warn."""
+  caplog.set_level(logging.DEBUG, logger="google_genai._api_client")
+
+  monkeypatch.setenv("GOOGLE_API_KEY", "google_env_api_key")
+  monkeypatch.setenv("GEMINI_API_KEY", "gemini_env_api_key")
+  for env_key, env_value in env_vars.items():
+    monkeypatch.setenv(env_key, env_value)
+
+  client = Client(**client_kwargs)
+
+  base_client = client.models._api_client  # pylint: disable=protected-access
+  assert base_client.vertexai
+  assert base_client.api_key == expected_api_key
+  if expected_info_log is not None:
+    assert expected_info_log in caplog.text
+  assert (
+      "Both GOOGLE_API_KEY and GEMINI_API_KEY are set. Using GOOGLE_API_KEY."
+      not in caplog.text
   )
 
 
@@ -1199,6 +1277,8 @@ def test_client_ssl_context_explicit_initialization_async_args():
 
 def test_client_initializes_httpx_clients_vertex_and_mldev():
   """Verifies both Vertex and MLDev clients initialize non-null httpx clients with timeout=None."""
+  # Keep the async path on httpx even when aiohttp is installed.
+  api_client.has_aiohttp = False
   mldev_client = Client(api_key="fake-api-key")
   assert mldev_client._api_client._httpx_client is not None
   assert mldev_client._api_client._async_httpx_client is not None

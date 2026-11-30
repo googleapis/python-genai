@@ -103,6 +103,16 @@ def test_factory_method_from_function_response_part():
   assert isinstance(my_part, SubPart)
 
 
+def test_factory_method_from_function_response_part_with_id():
+  my_part = SubPart.from_function_response(
+      name='func', response={'response': 'value'}, id='call_1'
+  )
+  assert my_part.function_response.id == 'call_1'
+  assert my_part.function_response.name == 'func'
+  assert my_part.function_response.response == {'response': 'value'}
+  assert isinstance(my_part, SubPart)
+
+
 def test_factory_method_part_from_function_response_with_multi_modal_parts():
   my_part = SubPart.from_function_response(
       name='func',
@@ -136,6 +146,55 @@ def test_factory_method_function_response_part_from_uri():
   )
   assert my_part.file_data.mime_type == 'image/jpeg'
   assert isinstance(my_part, SubFunctionResponsePart)
+
+
+def test_factory_method_function_response_part_from_bytes_display_name():
+  my_part = SubFunctionResponsePart.from_bytes(
+      data=b'123', mime_type='image/png', display_name='chart.png'
+  )
+  assert my_part.inline_data.display_name == 'chart.png'
+  assert isinstance(my_part, SubFunctionResponsePart)
+
+
+def test_factory_method_function_response_part_from_uri_display_name():
+  my_part = SubFunctionResponsePart.from_uri(
+      file_uri='gs://generativeai-downloads/images/scones.jpg',
+      display_name='scones.jpg',
+  )
+  assert my_part.file_data.mime_type == 'image/jpeg'
+  assert my_part.file_data.display_name == 'scones.jpg'
+  assert isinstance(my_part, SubFunctionResponsePart)
+
+
+@pytest.mark.parametrize(
+    'file_uri',
+    [
+        'https://generativelanguage.googleapis.com/v1beta/files/abc123',
+        'https://autopush-generativelanguage.sandbox.googleapis.com/v1beta/files/abc123',
+    ],
+)
+def test_factory_method_function_response_part_from_files_api_uri(file_uri):
+  my_part = SubFunctionResponsePart.from_uri(file_uri=file_uri)
+  assert my_part.file_data.file_uri == file_uri
+  assert my_part.file_data.mime_type is None
+  assert isinstance(my_part, SubFunctionResponsePart)
+
+
+@pytest.mark.parametrize(
+    'file_uri',
+    [
+        'gs://bucket/no_extension',
+        # Files API resource names are not URIs. The API rejects them.
+        'files/abc123',
+        'https://example.com/v1beta/files/abc123',
+        'https://generativelanguage.googleapis.com/v1beta/models/x?q=/files/a',
+    ],
+)
+def test_factory_method_function_response_part_from_uri_unknown_mime_type(
+    file_uri,
+):
+  with pytest.raises(ValueError, match='Failed to determine mime type'):
+    SubFunctionResponsePart.from_uri(file_uri=file_uri)
 
 
 def test_factory_method_from_executable_code_part():
@@ -2991,3 +3050,89 @@ def test_computer_use_types():
   assert c.enable_prompt_injection_detection is True
   assert len(c.disabled_safety_policies) == 2
   assert types.SafetyPolicy.FINANCIAL_TRANSACTIONS in c.disabled_safety_policies
+
+
+def test_thinking_level_xhigh():
+  config = types.ThinkingConfig(thinking_level=types.ThinkingLevel.XHIGH)
+  assert config.thinking_level is types.ThinkingLevel.XHIGH
+  assert types.ThinkingLevel('xhigh') is types.ThinkingLevel.XHIGH
+
+
+class _OversizedIntModel(pydantic.BaseModel):
+  count: int
+
+
+def _text_response(text: str) -> dict[str, object]:
+  return {
+      'candidates': [{'content': {'role': 'model', 'parts': [{'text': text}]}}]
+  }
+
+
+_skip_without_int_digit_limit = pytest.mark.skipif(
+    getattr(sys, 'get_int_max_str_digits', lambda: 0)() == 0,
+    reason='int string digit limit is unavailable or disabled',
+)
+
+
+@_skip_without_int_digit_limit
+@pytest.mark.parametrize(
+    'config',
+    [
+        {'response_json_schema': {'type': 'integer'}},
+        {'response_schema': {'type': 'integer'}},
+        {'response_schema': types.Schema(type=types.Type.INTEGER)},
+        {'response_schema': int},
+        {'response_schema': list[int]},
+        {'response_schema': typing.Union[_OversizedIntModel, int]},
+    ],
+    ids=[
+        'json_schema_dict',
+        'schema_dict',
+        'schema_object',
+        'type',
+        'generic_alias',
+        'union',
+    ],
+)
+def test_from_response_oversized_int_keeps_response(config):
+  """An integer over the digit limit leaves .parsed unset instead of raising."""
+  big = '9' * (sys.get_int_max_str_digits() + 1)
+  response = types.GenerateContentResponse._from_response(
+      response=_text_response(big), kwargs={'config': config}
+  )
+  assert response.text == big
+  assert response.parsed is None
+
+
+@_skip_without_int_digit_limit
+def test_from_response_oversized_int_pydantic_schema():
+  """Regression guard: pydantic raises ValidationError for an oversized int."""
+  big = '9' * (sys.get_int_max_str_digits() + 1)
+  text = '{"count": ' + big + '}'
+  response = types.GenerateContentResponse._from_response(
+      response=_text_response(text),
+      kwargs={'config': {'response_schema': _OversizedIntModel}},
+  )
+  assert response.text == text
+  assert response.parsed is None
+
+
+@_skip_without_int_digit_limit
+def test_from_response_int_at_digit_limit_still_parses():
+  """An integer exactly at the digit limit still parses."""
+  text = '9' * sys.get_int_max_str_digits()
+  response = types.GenerateContentResponse._from_response(
+      response=_text_response(text),
+      kwargs={'config': {'response_json_schema': {'type': 'integer'}}},
+  )
+  assert response.parsed == int(text)
+
+
+def test_from_response_malformed_json_parsed_is_none():
+  """Malformed JSON leaves .parsed unset without raising."""
+  response = types.GenerateContentResponse._from_response(
+      response=_text_response('{not json'),
+      kwargs={'config': {'response_json_schema': {'type': 'object'}}},
+  )
+  assert response.text == '{not json'
+  assert response.parsed is None
