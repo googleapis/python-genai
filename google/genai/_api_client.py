@@ -174,11 +174,7 @@ def get_env_api_key() -> Optional[str]:
   """
   env_google_api_key = os.environ.get('GOOGLE_API_KEY', None)
   env_gemini_api_key = os.environ.get('GEMINI_API_KEY', None)
-  if env_google_api_key and env_gemini_api_key:
-    logger.warning(
-        'Both GOOGLE_API_KEY and GEMINI_API_KEY are set. Using GOOGLE_API_KEY.'
-    )
-
+  # Update the warning in BaseApiClient.__init__ if this precedence changes.
   return env_google_api_key or env_gemini_api_key or None
 
 
@@ -1195,7 +1191,7 @@ class BaseApiClient:
     # Retrieve implicitly set values from the environment.
     env_project = os.environ.get('GOOGLE_CLOUD_PROJECT', None)
     env_location = os.environ.get('GOOGLE_CLOUD_LOCATION', None)
-    env_api_key = get_env_api_key()
+    env_api_key = None if api_key else get_env_api_key()
     self.project = project or env_project
     self.location = location or env_location
     self.api_key = api_key or env_api_key
@@ -1333,6 +1329,15 @@ class BaseApiClient:
     # Default options for both clients.
     self._http_options.headers = {'Content-Type': 'application/json'}
     if self.api_key:
+      if (
+          not api_key
+          and os.environ.get('GOOGLE_API_KEY')
+          and os.environ.get('GEMINI_API_KEY')
+      ):
+        logger.warning(
+            'Both GOOGLE_API_KEY and GEMINI_API_KEY are set. Using'
+            ' GOOGLE_API_KEY.'
+        )
       self.api_key = self.api_key.strip()
       if self._http_options.headers is not None:
         self._http_options.headers['x-goog-api-key'] = self.api_key
