@@ -26,7 +26,11 @@ import google.auth.credentials
 import httpx
 import pytest
 from websockets.asyncio.server import serve
-from websockets.exceptions import ConnectionClosed, ConnectionClosedError
+from websockets.exceptions import (
+    ConnectionClosed,
+    ConnectionClosedError,
+    ConnectionClosedOK,
+)
 from websockets.frames import Close
 
 from ... import _interactions_websocket as interactions_websocket
@@ -2249,7 +2253,6 @@ async def test_live_interaction_receive_parses_cancelled_event():
         "interaction.completed",
         "interaction.canceled",
         "interaction.cancelled",
-        "reconnection_required",
     ],
 )
 async def test_received_terminal_events_mark_session_terminal(terminal_type):
@@ -2286,6 +2289,226 @@ async def test_received_terminal_events_mark_session_terminal(terminal_type):
 
   await connection.detach()
   socket.send.assert_not_awaited()
+  socket.close.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_requires_reconnection_then_normal_close_ends_cleanly():
+  socket = mock.MagicMock()
+  socket.send = mock.AsyncMock()
+  socket.close = mock.AsyncMock()
+  socket.recv = mock.AsyncMock(
+      side_effect=[
+          json.dumps({
+              "events": [
+                  {
+                      "event_type": "step.start",
+                      "index": 0,
+                      "step": {"type": "model_output"},
+                  },
+                  {"event_type": "interaction.requires_reconnection"},
+              ]
+          }),
+          ConnectionClosedOK(Close(1000, ""), Close(1000, ""), True),
+      ]
+  )
+  connection = _new_connection(socket, "int_test")
+
+  events = [event async for event in connection.receive()]
+  assert [event.event_type for event in events] == [
+      "step.start",
+      "interaction.requires_reconnection",
+  ]
+  assert connection._terminal is True
+  assert connection._connection_error is False
+  assert connection._detached is False
+  socket.close.assert_awaited_once()
+
+  assert [event async for event in connection.receive()] == []
+  assert socket.recv.await_count == 2
+
+  with pytest.raises(RuntimeError, match="already terminal"):
+    await connection.send("too late")
+
+  await connection.complete()
+  await connection.cancel()
+  socket.send.assert_not_awaited()
+
+  await connection.detach()
+  socket.send.assert_not_awaited()
+  socket.close.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_requires_reconnection_keeps_socket_open_for_grace_period():
+  socket = mock.MagicMock()
+  socket.send = mock.AsyncMock()
+  socket.close = mock.AsyncMock()
+  socket.recv = mock.AsyncMock(
+      side_effect=[
+          json.dumps({
+              "event_type": "interaction.requires_reconnection",
+              "time_left": "30s",
+          }),
+          json.dumps({
+              "event_type": "step.start",
+              "index": 0,
+              "step": {"type": "model_output"},
+          }),
+          ConnectionClosedOK(Close(1000, ""), Close(1000, ""), True),
+      ]
+  )
+  connection = _new_connection(socket, "int_test")
+
+  stream = connection.receive()
+  first = await anext(stream)
+  assert first.event_type == "interaction.requires_reconnection"
+  assert connection._terminal is False
+  socket.close.assert_not_awaited()
+
+  await connection.send("during grace period")
+  socket.send.assert_awaited_once()
+  assert json.loads(socket.send.call_args.args[0]) == {
+      "event_type": "input",
+      "content": [{"type": "text", "text": "during grace period"}],
+  }
+
+  remaining = [event async for event in stream]
+  assert [event.event_type for event in remaining] == ["step.start"]
+  assert connection._terminal is True
+  socket.close.assert_awaited_once()
+
+  with pytest.raises(RuntimeError, match="already terminal"):
+    await connection.send("after normal close")
+
+  await connection.detach()
+  assert socket.send.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_requires_reconnection_allows_proactive_detach_during_grace_period():
+  socket = mock.MagicMock()
+  socket.send = mock.AsyncMock()
+  socket.close = mock.AsyncMock()
+  socket.recv = mock.AsyncMock(
+      return_value=json.dumps({
+          "event_type": "interaction.requires_reconnection",
+          "time_left": "30s",
+      })
+  )
+  connection = _new_connection(socket, "int_test")
+
+  first = await anext(connection.receive())
+  assert first.event_type == "interaction.requires_reconnection"
+  await connection.detach()
+
+  socket.send.assert_awaited_once()
+  assert json.loads(socket.send.call_args.args[0]) == {
+      "event_type": "interaction.disconnect"
+  }
+  socket.close.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_requires_reconnection_send_on_normal_close_raises_terminal_error():
+  socket = mock.MagicMock()
+  socket.close = mock.AsyncMock()
+  socket.recv = mock.AsyncMock(
+      return_value=json.dumps(
+          {"event_type": "interaction.requires_reconnection"}
+      )
+  )
+  socket.send = mock.AsyncMock(
+      side_effect=ConnectionClosedOK(Close(1000, ""), Close(1000, ""), True)
+  )
+  connection = _new_connection(socket, "int_test")
+
+  first = await anext(connection.receive())
+  assert first.event_type == "interaction.requires_reconnection"
+
+  with pytest.raises(RuntimeError, match="already terminal"):
+    await connection.send("late send")
+
+  assert connection._terminal is True
+  assert connection._connection_error is False
+  assert [event async for event in connection.receive()] == []
+  await connection.detach()
+  assert socket.send.await_count == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("close_error", "expected_code"),
+    [
+        (
+            ConnectionClosedError(
+                Close(1011, "server error"), Close(1011, "server error"), True
+            ),
+            1011,
+        ),
+        (ConnectionClosedError(None, None), 1006),
+    ],
+)
+async def test_requires_reconnection_abnormal_close_raises_websocket_error(
+    close_error, expected_code
+):
+  socket = mock.MagicMock()
+  socket.send = mock.AsyncMock()
+  socket.close = mock.AsyncMock()
+  socket.recv = mock.AsyncMock(
+      side_effect=[
+          json.dumps({"event_type": "interaction.requires_reconnection"}),
+          close_error,
+      ]
+  )
+  connection = _new_connection(socket, "int_test")
+
+  received = []
+  with pytest.raises(APIWebSocketError) as raised:
+    async for event in connection.receive():
+      received.append(event.event_type)
+
+  assert received == ["interaction.requires_reconnection"]
+  assert raised.value.close_code == expected_code
+  socket.close.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "prior_event",
+    [
+        None,
+        {
+            "event_type": "step.start",
+            "index": 0,
+            "step": {"type": "model_output"},
+        },
+    ],
+)
+async def test_normal_close_without_requires_reconnection_raises_websocket_error(
+    prior_event,
+):
+  socket = mock.MagicMock()
+  socket.send = mock.AsyncMock()
+  socket.close = mock.AsyncMock()
+  recv_events: list[object] = []
+  if prior_event is not None:
+    recv_events.append(json.dumps(prior_event))
+  recv_events.append(
+      ConnectionClosedOK(Close(1000, ""), Close(1000, ""), True)
+  )
+  socket.recv = mock.AsyncMock(side_effect=recv_events)
+  connection = _new_connection(socket, "int_test")
+
+  received = []
+  with pytest.raises(APIWebSocketError) as raised:
+    async for event in connection.receive():
+      received.append(event.event_type)
+
+  assert received == (
+      [prior_event["event_type"]] if prior_event is not None else []
+  )
+  assert raised.value.close_code == 1000
   socket.close.assert_awaited_once()
 
 

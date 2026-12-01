@@ -759,8 +759,9 @@ class AsyncGeminiNextGenInteractions(GeneratedAsyncInteractions):
         ``x-goog-api-key`` header on the WebSocket handshake, and any
         ``Authorization`` header is omitted.
 
-        Terminal server events (``interaction.completed``,
-        ``interaction.canceled``, or ``reconnection_required``),
+        Terminal server events (``interaction.completed`` or
+        ``interaction.canceled``), a normal WebSocket close (code ``1000``)
+        after ``interaction.requires_reconnection``,
         ``await connection.cancel()``, and fatal transport or protocol errors
         automatically close the local WebSocket. Exiting an ``async with``
         block (or calling ``await connection.detach()``) while the session is
