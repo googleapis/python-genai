@@ -697,13 +697,6 @@ test_table: list[pytest_helper.TestTableItem] = [
                 ),
             ),
         ),
-        exception_if_vertex=(
-            'parameter is only supported in Gemini Developer API mode'
-        ),
-        skip_in_private=(
-            'include_server_side_tool_invocations parameter is supported on'
-            ' Vertex AI in Private SDK'
-        ),
     ),
     pytest_helper.TestTableItem(
         name='test_include_server_side_tool_invocations_with_tool_call_echo',
@@ -721,7 +714,7 @@ test_table: list[pytest_helper.TestTableItem] = [
                         'parts': [
                             {
                                 'tool_call': {
-                                    'tool_type': 'GOOGLE_SEARCH',
+                                    'tool_type': 'GOOGLE_SEARCH_WEB',
                                     'args': {
                                         'query': 'why is the sky blue',
                                     },
@@ -729,7 +722,7 @@ test_table: list[pytest_helper.TestTableItem] = [
                             },
                             {
                                 'tool_response': {
-                                    'tool_type': 'GOOGLE_SEARCH',
+                                    'tool_type': 'GOOGLE_SEARCH_WEB',
                                     'response': {
                                         'result': (
                                             'The sky is blue because of'
@@ -763,9 +756,13 @@ test_table: list[pytest_helper.TestTableItem] = [
                 ),
             ),
         ),
-        exception_if_vertex=(
-            'parameter is only supported in Gemini Developer API mode'
-        ),
+        ignore_keys=[
+            'referenceId',
+            'searchResultMapping',
+            'siteName',
+            'origin',
+            'turnToken',
+        ],
     ),
 ]
 
@@ -804,10 +801,6 @@ def test_function_google_search(client):
     )
 
 
-@pytest.mark.skipif(
-    "config.getoption('--private')",
-    reason="include_server_side_tool_invocations is supported on Vertex AI in Private SDK",
-)
 def test_function_google_search_server_side_tool_invocations(client):
   contents = (
       'What is the weather in Buenos Aires? If it is raining, schedule a'
@@ -835,18 +828,13 @@ def test_function_google_search_server_side_tool_invocations(client):
           include_server_side_tool_invocations=True,
       ),
   )
-  with pytest_helper.exception_if_vertex(client, ValueError):
-    client.models.generate_content(
-        model='gemini-3.5-flash',
-        contents=contents,
-        config=config,
-    )
+  client.models.generate_content(
+      model='gemini-3.5-flash',
+      contents=contents,
+      config=config,
+  )
 
 
-@pytest.mark.skipif(
-    "config.getoption('--private')",
-    reason="include_server_side_tool_invocations is supported on Vertex AI in Private SDK",
-)
 def test_function_google_search_server_side_tool_invocations_one_tool(client):
   contents = (
       'What is the weather in Buenos Aires? If it is raining, schedule a'
@@ -872,12 +860,11 @@ def test_function_google_search_server_side_tool_invocations_one_tool(client):
           include_server_side_tool_invocations=True,
       ),
   )
-  with pytest_helper.exception_if_vertex(client, ValueError):
-    client.models.generate_content(
-        model='gemini-3.5-flash',
-        contents=contents,
-        config=config,
-    )
+  client.models.generate_content(
+      model='gemini-3.5-flash',
+      contents=contents,
+      config=config,
+  )
 
 
 def test_google_search_stream(client):

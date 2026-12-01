@@ -180,6 +180,30 @@ T = typing.TypeVar('T', bound='GenerateContentResponse')
 MetricSubclass = typing.TypeVar('MetricSubclass', bound='Metric')
 
 
+class DocumentMetadataContentLayer(_common.CaseInSensitiveEnum):
+  """DocumentMetadataContentLayer"""
+
+  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
+  """Default value."""
+  PAGE_IMAGE = 'PAGE_IMAGE'
+  """Rendered page images."""
+  PAGE_TEXT = 'PAGE_TEXT'
+  """Extracted page text."""
+
+
+class SpreadsheetMetadataContentLayer(_common.CaseInSensitiveEnum):
+  """SpreadsheetMetadataContentLayer"""
+
+  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
+  """Default value."""
+  DATA = 'DATA'
+  """Cell values, merges, and formats."""
+  FORMULAS = 'FORMULAS'
+  """Formula expressions and their computed results."""
+  VISUAL = 'VISUAL'
+  """A rendered image of the sheet."""
+
+
 class MediaProcessing(_common.CaseInSensitiveEnum):
   """How the model processes this part's media for understanding.
 
@@ -232,6 +256,38 @@ class FunctionResponseScheduling(_common.CaseInSensitiveEnum):
   """Add the result to the conversation context, and prompt to generate output without interrupting ongoing generation."""
   INTERRUPT = 'INTERRUPT'
   """Add the result to the conversation context, interrupt ongoing generation and prompt to generate output."""
+
+
+class VideoMetadataContentLayer(_common.CaseInSensitiveEnum):
+  """VideoMetadataContentLayer"""
+
+  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
+  """Default value."""
+  FRAMES = 'FRAMES'
+  """Extract video frames."""
+  AUDIO = 'AUDIO'
+  """Extract audio track."""
+  TRANSCRIPT = 'TRANSCRIPT'
+  """Extract audio transcript."""
+
+
+class ToolType(_common.CaseInSensitiveEnum):
+  """The type of tool that was called."""
+
+  TOOL_TYPE_UNSPECIFIED = 'TOOL_TYPE_UNSPECIFIED'
+  """Unspecified tool type."""
+  GOOGLE_SEARCH_WEB = 'GOOGLE_SEARCH_WEB'
+  """Google search tool, maps to Tool.google_search.search_types.web_search."""
+  GOOGLE_SEARCH_IMAGE = 'GOOGLE_SEARCH_IMAGE'
+  """Image search tool, maps to Tool.google_search.search_types.image_search."""
+  URL_CONTEXT = 'URL_CONTEXT'
+  """URL context tool, maps to Tool.url_context."""
+  GOOGLE_MAPS = 'GOOGLE_MAPS'
+  """Google maps tool, maps to Tool.google_maps."""
+  FILE_SEARCH = 'FILE_SEARCH'
+  """File search tool, maps to Tool.file_search. This enum value is not supported in Vertex AI."""
+  MEDIA_PROCESSING = 'MEDIA_PROCESSING'
+  """Media Processing tool types (e.g. video, audio, etc.)."""
 
 
 class Type(_common.CaseInSensitiveEnum):
@@ -381,6 +437,19 @@ class DynamicRetrievalConfigMode(_common.CaseInSensitiveEnum):
   """Always trigger retrieval."""
   MODE_DYNAMIC = 'MODE_DYNAMIC'
   """Run retrieval only when system decides it is necessary."""
+
+
+class TextNormalization(_common.CaseInSensitiveEnum):
+  """Controls text normalization before speech synthesis."""
+
+  TEXT_NORMALIZATION_UNSPECIFIED = 'TEXT_NORMALIZATION_UNSPECIFIED'
+  """Unspecified text normalization mode. Defaults to `AUTO`."""
+  AUTO = 'AUTO'
+  """Automatically determines whether to apply text normalization based on the model and speech mode."""
+  ENABLED = 'ENABLED'
+  """Enables text normalization for numbers, currencies, dates, and units."""
+  DISABLED = 'DISABLED'
+  """Disables text normalization for pre-normalized or phonetic inputs."""
 
 
 class ThinkingLevel(_common.CaseInSensitiveEnum):
@@ -1101,49 +1170,6 @@ class PartMediaResolutionLevel(_common.CaseInSensitiveEnum):
   """Media resolution set to ultra high."""
 
 
-class ToolType(_common.CaseInSensitiveEnum):
-  """The type of tool in the function call."""
-
-  TOOL_TYPE_UNSPECIFIED = 'TOOL_TYPE_UNSPECIFIED'
-  """Unspecified tool type."""
-  GOOGLE_SEARCH_WEB = 'GOOGLE_SEARCH_WEB'
-  """Google search tool, maps to Tool.google_search.search_types.web_search."""
-  GOOGLE_SEARCH_IMAGE = 'GOOGLE_SEARCH_IMAGE'
-  """Image search tool, maps to Tool.google_search.search_types.image_search."""
-  URL_CONTEXT = 'URL_CONTEXT'
-  """URL context tool, maps to Tool.url_context."""
-  GOOGLE_MAPS = 'GOOGLE_MAPS'
-  """Google maps tool, maps to Tool.google_maps."""
-  FILE_SEARCH = 'FILE_SEARCH'
-  """File search tool, maps to Tool.file_search."""
-  MEDIA_PROCESSING = 'MEDIA_PROCESSING'
-  """Media processing tool."""
-
-
-class DocumentMetadataContentLayer(_common.CaseInSensitiveEnum):
-  """Content layers to extract from a document."""
-
-  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
-  """Default value."""
-  PAGE_IMAGE = 'PAGE_IMAGE'
-  """Rendered page images."""
-  PAGE_TEXT = 'PAGE_TEXT'
-  """Extracted page text."""
-
-
-class SpreadsheetMetadataContentLayer(_common.CaseInSensitiveEnum):
-  """Content layers to extract from a spreadsheet."""
-
-  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
-  """Default value."""
-  DATA = 'DATA'
-  """Cell values, merges, and formats."""
-  FORMULAS = 'FORMULAS'
-  """Formula expressions and their computed results."""
-  VISUAL = 'VISUAL'
-  """A rendered image of the sheet."""
-
-
 class ResourceScope(_common.CaseInSensitiveEnum):
   """Resource scope."""
 
@@ -1180,19 +1206,6 @@ class FeatureSelectionPreference(_common.CaseInSensitiveEnum):
   PRIORITIZE_QUALITY = 'PRIORITIZE_QUALITY'
   BALANCED = 'BALANCED'
   PRIORITIZE_COST = 'PRIORITIZE_COST'
-
-
-class TextNormalization(_common.CaseInSensitiveEnum):
-  """Text normalization mode for speech synthesis."""
-
-  TEXT_NORMALIZATION_UNSPECIFIED = 'TEXT_NORMALIZATION_UNSPECIFIED'
-  """Unspecified text normalization mode. Defaults to `AUTO`."""
-  AUTO = 'AUTO'
-  """Automatically determines whether to apply text normalization based on the model and speech mode."""
-  ENABLED = 'ENABLED'
-  """Enables text normalization for numbers, currencies, dates, and units."""
-  DISABLED = 'DISABLED'
-  """Disables text normalization for pre-normalized or phonetic inputs."""
 
 
 class EmbeddingApiType(_common.CaseInSensitiveEnum):
@@ -1586,19 +1599,6 @@ class LiveMusicPlaybackControl(_common.CaseInSensitiveEnum):
       Retains the current prompts and config."""
 
 
-class VideoMetadataContentLayer(_common.CaseInSensitiveEnum):
-  """Content layers to extract from a video."""
-
-  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
-  """Default value."""
-  FRAMES = 'FRAMES'
-  """Extract video frames."""
-  AUDIO = 'AUDIO'
-  """Extract audio track."""
-  TRANSCRIPT = 'TRANSCRIPT'
-  """Extract audio transcript."""
-
-
 class PartMediaResolution(_common.BaseModel):
   """Media resolution for the input media."""
 
@@ -1627,94 +1627,6 @@ class PartMediaResolutionDict(TypedDict, total=False):
 
 
 PartMediaResolutionOrDict = Union[PartMediaResolution, PartMediaResolutionDict]
-
-
-class ToolCall(_common.BaseModel):
-  """A predicted server-side `ToolCall` returned from the model.
-
-  This message contains information about a tool that the model wants to invoke.
-  The client is NOT expected to execute this `ToolCall`. Instead, the
-  client should pass this `ToolCall` back to the API in a subsequent turn
-  within a `Content` message, along with the corresponding `ToolResponse`.
-  """
-
-  id: Optional[str] = Field(
-      default=None,
-      description="""Unique identifier of the tool call. The server returns the tool response with the matching `id`.""",
-  )
-  tool_type: Optional[ToolType] = Field(
-      default=None, description="""The type of tool that was called."""
-  )
-  args: Optional[dict[str, Any]] = Field(
-      default=None,
-      description="""The tool call arguments. Example: {"arg1": "value1", "arg2": "value2"}.""",
-  )
-
-
-class ToolCallDict(TypedDict, total=False):
-  """A predicted server-side `ToolCall` returned from the model.
-
-  This message contains information about a tool that the model wants to invoke.
-  The client is NOT expected to execute this `ToolCall`. Instead, the
-  client should pass this `ToolCall` back to the API in a subsequent turn
-  within a `Content` message, along with the corresponding `ToolResponse`.
-  """
-
-  id: Optional[str]
-  """Unique identifier of the tool call. The server returns the tool response with the matching `id`."""
-
-  tool_type: Optional[ToolType]
-  """The type of tool that was called."""
-
-  args: Optional[dict[str, Any]]
-  """The tool call arguments. Example: {"arg1": "value1", "arg2": "value2"}."""
-
-
-ToolCallOrDict = Union[ToolCall, ToolCallDict]
-
-
-class ToolResponse(_common.BaseModel):
-  """The output from a server-side `ToolCall` execution.
-
-  This message contains the results of a tool invocation that was initiated by a
-  `ToolCall` from the model. The client should pass this `ToolResponse` back to
-  the API in a subsequent turn within a `Content` message, along with the
-  corresponding `ToolCall`.
-  """
-
-  id: Optional[str] = Field(
-      default=None,
-      description="""The identifier of the tool call this response is for.""",
-  )
-  tool_type: Optional[ToolType] = Field(
-      default=None,
-      description="""The type of tool that was called, matching the tool_type in the corresponding ToolCall.""",
-  )
-  response: Optional[dict[str, Any]] = Field(
-      default=None, description="""The tool response."""
-  )
-
-
-class ToolResponseDict(TypedDict, total=False):
-  """The output from a server-side `ToolCall` execution.
-
-  This message contains the results of a tool invocation that was initiated by a
-  `ToolCall` from the model. The client should pass this `ToolResponse` back to
-  the API in a subsequent turn within a `Content` message, along with the
-  corresponding `ToolCall`.
-  """
-
-  id: Optional[str]
-  """The identifier of the tool call this response is for."""
-
-  tool_type: Optional[ToolType]
-  """The type of tool that was called, matching the tool_type in the corresponding ToolCall."""
-
-  response: Optional[dict[str, Any]]
-  """The tool response."""
-
-
-ToolResponseOrDict = Union[ToolResponse, ToolResponseDict]
 
 
 class SpeechMetadata(_common.BaseModel):
@@ -1756,10 +1668,10 @@ class DocumentMetadata(_common.BaseModel):
   """
 
   start_page: Optional[int] = Field(
-      default=None, description="""1-indexed inclusive start page."""
+      default=None, description="""Optional. 1-indexed inclusive start page."""
   )
   end_page: Optional[int] = Field(
-      default=None, description="""1-indexed inclusive end page."""
+      default=None, description="""Optional. 1-indexed inclusive end page."""
   )
   content_layers: Optional[list[DocumentMetadataContentLayer]] = Field(
       default=None,
@@ -1778,10 +1690,10 @@ class DocumentMetadataDict(TypedDict, total=False):
   """
 
   start_page: Optional[int]
-  """1-indexed inclusive start page."""
+  """Optional. 1-indexed inclusive start page."""
 
   end_page: Optional[int]
-  """1-indexed inclusive end page."""
+  """Optional. 1-indexed inclusive end page."""
 
   content_layers: Optional[list[DocumentMetadataContentLayer]]
   """Content layers to return. If empty, defaults to [PAGE_IMAGE] when
@@ -1802,13 +1714,11 @@ class SpreadsheetMetadata(_common.BaseModel):
 
   visible_cells: Optional[str] = Field(
       default=None,
-      description="""The range of cells to extract, in A1 notation (e.g. "A1:D10").
-      If not set, the full occupied area of the sheet is used.""",
+      description="""Optional. The range of cells to extract, in A1 notation (e.g. "A1:D10"). If not set, the full occupied area of the sheet is used.""",
   )
   sheet_index: Optional[int] = Field(
       default=None,
-      description="""The 1-indexed index of the sheet to extract, in workbook order. If
-      not set, the first sheet is used.""",
+      description="""Optional. The 1-indexed index of the sheet to extract, in workbook order. If not set, all sheets are extracted.""",
   )
   content_layers: Optional[list[SpreadsheetMetadataContentLayer]] = Field(
       default=None,
@@ -1826,12 +1736,10 @@ class SpreadsheetMetadataDict(TypedDict, total=False):
   """
 
   visible_cells: Optional[str]
-  """The range of cells to extract, in A1 notation (e.g. "A1:D10").
-      If not set, the full occupied area of the sheet is used."""
+  """Optional. The range of cells to extract, in A1 notation (e.g. "A1:D10"). If not set, the full occupied area of the sheet is used."""
 
   sheet_index: Optional[int]
-  """The 1-indexed index of the sheet to extract, in workbook order. If
-      not set, the first sheet is used."""
+  """Optional. The 1-indexed index of the sheet to extract, in workbook order. If not set, all sheets are extracted."""
 
   content_layers: Optional[list[SpreadsheetMetadataContentLayer]]
   """Content layers to return. If empty, defaults to [DATA, FORMULAS]
@@ -1851,13 +1759,11 @@ class AudioMetadata(_common.BaseModel):
 
   start_offset: Optional[str] = Field(
       default=None,
-      description="""The start offset of the audio, relative to the start of the audio
-      stream.""",
+      description="""Optional. The start offset of the audio, relative to the start of the audio stream.""",
   )
   end_offset: Optional[str] = Field(
       default=None,
-      description="""The end offset of the audio, relative to the start of the audio
-      stream.""",
+      description="""Optional. The end offset of the audio, relative to the start of the audio stream.""",
   )
 
 
@@ -1870,12 +1776,10 @@ class AudioMetadataDict(TypedDict, total=False):
   """
 
   start_offset: Optional[str]
-  """The start offset of the audio, relative to the start of the audio
-      stream."""
+  """Optional. The start offset of the audio, relative to the start of the audio stream."""
 
   end_offset: Optional[str]
-  """The end offset of the audio, relative to the start of the audio
-      stream."""
+  """Optional. The end offset of the audio, relative to the start of the audio stream."""
 
 
 AudioMetadataOrDict = Union[AudioMetadata, AudioMetadataDict]
@@ -2122,7 +2026,7 @@ class FunctionResponseBlob(_common.BaseModel):
   )
   display_name: Optional[str] = Field(
       default=None,
-      description="""Optional. Display name of the blob. Used to provide a label or filename to distinguish blobs. This field is only returned in PromptMessage for prompt management. It is currently used in the Gemini GenerateContent calls only when server side tools (code_execution, google_search, and url_context) are enabled.""",
+      description="""Optional. Display name of the blob. Used to provide a label or filename to distinguish blobs, and to reference the blob from `FunctionResponse.response` (for example, via `{"$ref": ""}`).""",
   )
 
 
@@ -2139,7 +2043,7 @@ class FunctionResponseBlobDict(TypedDict, total=False):
   """Required. Raw bytes."""
 
   display_name: Optional[str]
-  """Optional. Display name of the blob. Used to provide a label or filename to distinguish blobs. This field is only returned in PromptMessage for prompt management. It is currently used in the Gemini GenerateContent calls only when server side tools (code_execution, google_search, and url_context) are enabled."""
+  """Optional. Display name of the blob. Used to provide a label or filename to distinguish blobs, and to reference the blob from `FunctionResponse.response` (for example, via `{"$ref": ""}`)."""
 
 
 FunctionResponseBlobOrDict = Union[
@@ -2159,7 +2063,7 @@ class FunctionResponseFileData(_common.BaseModel):
   )
   display_name: Optional[str] = Field(
       default=None,
-      description="""Optional. Display name of the file data. Used to provide a label or filename to distinguish file datas. This field is only returned in PromptMessage for prompt management. It is currently used in the Gemini GenerateContent calls only when server side tools (code_execution, google_search, and url_context) are enabled.""",
+      description="""Optional. Display name of the file. Used to provide a label or filename to distinguish file data, and to reference the file from `FunctionResponse.response` (for example, via `{"$ref": ""}`).""",
   )
 
 
@@ -2173,7 +2077,7 @@ class FunctionResponseFileDataDict(TypedDict, total=False):
   """Required. The IANA standard MIME type of the source data."""
 
   display_name: Optional[str]
-  """Optional. Display name of the file data. Used to provide a label or filename to distinguish file datas. This field is only returned in PromptMessage for prompt management. It is currently used in the Gemini GenerateContent calls only when server side tools (code_execution, google_search, and url_context) are enabled."""
+  """Optional. Display name of the file. Used to provide a label or filename to distinguish file data, and to reference the file from `FunctionResponse.response` (for example, via `{"$ref": ""}`)."""
 
 
 FunctionResponseFileDataOrDict = Union[
@@ -2237,7 +2141,7 @@ class FunctionResponsePart(_common.BaseModel):
   )
   media_processing: Optional[MediaProcessing] = Field(
       default=None,
-      description="""Optional. How the model processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field. This field is not supported in Vertex AI.""",
+      description="""Optional. Processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field.""",
   )
   media_resolution: Optional[PartMediaResolution] = Field(
       default=None, description="""Media resolution for the input media."""
@@ -2347,7 +2251,7 @@ class FunctionResponsePartDict(TypedDict, total=False):
   """URI based data."""
 
   media_processing: Optional[MediaProcessing]
-  """Optional. How the model processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field. This field is not supported in Vertex AI."""
+  """Optional. Processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field."""
 
   media_resolution: Optional[PartMediaResolutionDict]
   """Media resolution for the input media."""
@@ -2505,6 +2409,102 @@ class BlobDict(TypedDict, total=False):
 
 
 BlobOrDict = Union[Blob, BlobDict]
+
+
+class ToolCall(_common.BaseModel):
+  """A predicted server-side `ToolCall` returned from the model.
+
+  This message contains information about a tool that the model wants to invoke.
+  The client is NOT expected to execute this `ToolCall`. Instead, the client
+  should pass this `ToolCall` back to the API in a subsequent turn within a
+  `Content` message, along with the corresponding `ToolResponse`.
+  """
+
+  id: Optional[str] = Field(
+      default=None,
+      description="""Optional. Unique identifier of the tool call. The server returns the tool response with the matching `id`.""",
+  )
+  tool_type: Optional[ToolType] = Field(
+      default=None,
+      description="""Optional. The type of tool that was called.""",
+  )
+  args: Optional[dict[str, Any]] = Field(
+      default=None,
+      description="""Optional. The tool call arguments. Example: {"arg1" : "value1", "arg2" : "value2" , ...}""",
+  )
+  tool_name: Optional[str] = Field(
+      default=None,
+      description="""Optional. The name of the tool that was called. This field is not supported in Vertex AI.""",
+  )
+
+
+class ToolCallDict(TypedDict, total=False):
+  """A predicted server-side `ToolCall` returned from the model.
+
+  This message contains information about a tool that the model wants to invoke.
+  The client is NOT expected to execute this `ToolCall`. Instead, the client
+  should pass this `ToolCall` back to the API in a subsequent turn within a
+  `Content` message, along with the corresponding `ToolResponse`.
+  """
+
+  id: Optional[str]
+  """Optional. Unique identifier of the tool call. The server returns the tool response with the matching `id`."""
+
+  tool_type: Optional[ToolType]
+  """Optional. The type of tool that was called."""
+
+  args: Optional[dict[str, Any]]
+  """Optional. The tool call arguments. Example: {"arg1" : "value1", "arg2" : "value2" , ...}"""
+
+  tool_name: Optional[str]
+  """Optional. The name of the tool that was called. This field is not supported in Vertex AI."""
+
+
+ToolCallOrDict = Union[ToolCall, ToolCallDict]
+
+
+class ToolResponse(_common.BaseModel):
+  """The output from a server-side `ToolCall` execution.
+
+  This message contains the results of a tool invocation that was initiated by a
+  `ToolCall` from the model. The client should pass this `ToolResponse` back to
+  the API in a subsequent turn within a `Content` message, along with the
+  corresponding `ToolCall`.
+  """
+
+  id: Optional[str] = Field(
+      default=None,
+      description="""Optional. The identifier of the tool call this response is for.""",
+  )
+  tool_type: Optional[ToolType] = Field(
+      default=None,
+      description="""Optional. The type of tool that was called, matching the `tool_type` in the corresponding `ToolCall`.""",
+  )
+  response: Optional[dict[str, Any]] = Field(
+      default=None, description="""Optional. The tool response."""
+  )
+
+
+class ToolResponseDict(TypedDict, total=False):
+  """The output from a server-side `ToolCall` execution.
+
+  This message contains the results of a tool invocation that was initiated by a
+  `ToolCall` from the model. The client should pass this `ToolResponse` back to
+  the API in a subsequent turn within a `Content` message, along with the
+  corresponding `ToolCall`.
+  """
+
+  id: Optional[str]
+  """Optional. The identifier of the tool call this response is for."""
+
+  tool_type: Optional[ToolType]
+  """Optional. The type of tool that was called, matching the `tool_type` in the corresponding `ToolCall`."""
+
+  response: Optional[dict[str, Any]]
+  """Optional. The tool response."""
+
+
+ToolResponseOrDict = Union[ToolResponse, ToolResponseDict]
 
 
 class WordInfo(_common.BaseModel):
@@ -2669,11 +2669,11 @@ class Part(_common.BaseModel):
   )
   tool_call: Optional[ToolCall] = Field(
       default=None,
-      description="""Server-side tool call. This field is populated when the model predicts a tool invocation that should be executed on the server. The client is expected to echo this message back to the API.""",
+      description="""Optional. Server-side tool call. This field is populated when the model predicts a tool invocation that should be executed on the server. The client is expected to echo this message back to the API.""",
   )
   tool_response: Optional[ToolResponse] = Field(
       default=None,
-      description="""The output from a server-side ToolCall execution. This field is populated by the client with the results of executing the corresponding ToolCall.""",
+      description="""Optional. The output from a server-side `ToolCall` execution. This field is populated by the client with the results of executing the corresponding `ToolCall`.""",
   )
   part_metadata: Optional[dict[str, Any]] = Field(
       default=None,
@@ -2931,10 +2931,10 @@ class PartDict(TypedDict, total=False):
   """Optional. Video metadata. The metadata should only be specified while the video data is presented in inline_data or file_data."""
 
   tool_call: Optional[ToolCallDict]
-  """Server-side tool call. This field is populated when the model predicts a tool invocation that should be executed on the server. The client is expected to echo this message back to the API."""
+  """Optional. Server-side tool call. This field is populated when the model predicts a tool invocation that should be executed on the server. The client is expected to echo this message back to the API."""
 
   tool_response: Optional[ToolResponseDict]
-  """The output from a server-side ToolCall execution. This field is populated by the client with the results of executing the corresponding ToolCall."""
+  """Optional. The output from a server-side `ToolCall` execution. This field is populated by the client with the results of executing the corresponding `ToolCall`."""
 
   part_metadata: Optional[dict[str, Any]]
   """Custom metadata associated with the Part. Agents using genai.Part as content representation may need to keep track of the additional information. For example it can be name of a file/source from which the Part originates or a way to multiplex multiple Part streams. This field is not supported in Vertex AI."""
@@ -4247,7 +4247,8 @@ GoogleMapsPlacesOrDict = Union[GoogleMapsPlaces, GoogleMapsPlacesDict]
 class GoogleMapsRouting(_common.BaseModel):
   """Grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute).
 
-  This data type is not supported in Gemini API.
+  Also enabled by default for Gemini 4 and later models when no grounding type
+  is specified. This data type is not supported in Gemini API.
   """
 
   pass
@@ -4256,7 +4257,8 @@ class GoogleMapsRouting(_common.BaseModel):
 class GoogleMapsRoutingDict(TypedDict, total=False):
   """Grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute).
 
-  This data type is not supported in Gemini API.
+  Also enabled by default for Gemini 4 and later models when no grounding type
+  is specified. This data type is not supported in Gemini API.
   """
 
   pass
@@ -4277,7 +4279,7 @@ class GoogleMapsGroundingTypes(_common.BaseModel):
   )
   routing: Optional[GoogleMapsRouting] = Field(
       default=None,
-      description="""Optional. Enables grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute).""",
+      description="""Optional. Enables grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute). Also enabled by default for Gemini 4 and later models when no `GroundingTypes` are specified.""",
   )
 
 
@@ -4291,7 +4293,7 @@ class GoogleMapsGroundingTypesDict(TypedDict, total=False):
   """Optional. Enables grounding with Google Maps Places. This is the default grounding type when no `GroundingTypes` are specified."""
 
   routing: Optional[GoogleMapsRoutingDict]
-  """Optional. Enables grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute)."""
+  """Optional. Enables grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute). Also enabled by default for Gemini 4 and later models when no `GroundingTypes` are specified."""
 
 
 GoogleMapsGroundingTypesOrDict = Union[
@@ -4312,7 +4314,7 @@ class GoogleMaps(_common.BaseModel):
   )
   grounding_types: Optional[GoogleMapsGroundingTypes] = Field(
       default=None,
-      description="""Optional. Specifies the types of Google Maps grounding to enable. Defaults to `places` when unset. This field is not supported in Gemini API.""",
+      description="""Optional. Specifies the types of Google Maps grounding to enable. Defaults to `places` when unset, and to `places` and `routing` for Gemini 4 and later models. When set, only the listed types are enabled; for example, setting only `places` disables routing. This field is not supported in Gemini API.""",
   )
 
 
@@ -4326,7 +4328,7 @@ class GoogleMapsDict(TypedDict, total=False):
   """Deprecated. The Google Maps contextual widget behavior in Grounding with Google Maps is being deprecated; this field is planned for removal and no longer has any effect once removed. Optional. Whether to return a widget context token in the GroundingMetadata of the response."""
 
   grounding_types: Optional[GoogleMapsGroundingTypesDict]
-  """Optional. Specifies the types of Google Maps grounding to enable. Defaults to `places` when unset. This field is not supported in Gemini API."""
+  """Optional. Specifies the types of Google Maps grounding to enable. Defaults to `places` when unset, and to `places` and `routing` for Gemini 4 and later models. When set, only the listed types are enabled; for example, setting only `places` disables routing. This field is not supported in Gemini API."""
 
 
 GoogleMapsOrDict = Union[GoogleMaps, GoogleMapsDict]
@@ -6032,7 +6034,7 @@ class MultiSpeakerVoiceConfig(_common.BaseModel):
 
   speaker_voice_configs: Optional[list[SpeakerVoiceConfig]] = Field(
       default=None,
-      description="""Required. A list of configurations for the voices of the speakers. Exactly two speaker voice configurations must be provided.""",
+      description="""Required. A list of configurations for the voices of the speakers. Between two and ten speaker voice configurations must be provided.""",
   )
 
 
@@ -6040,7 +6042,7 @@ class MultiSpeakerVoiceConfigDict(TypedDict, total=False):
   """Configuration for a multi-speaker text-to-speech request."""
 
   speaker_voice_configs: Optional[list[SpeakerVoiceConfigDict]]
-  """Required. A list of configurations for the voices of the speakers. Exactly two speaker voice configurations must be provided."""
+  """Required. A list of configurations for the voices of the speakers. Between two and ten speaker voice configurations must be provided."""
 
 
 MultiSpeakerVoiceConfigOrDict = Union[
@@ -6727,7 +6729,7 @@ class ToolConfig(_common.BaseModel):
   )
   include_server_side_tool_invocations: Optional[bool] = Field(
       default=None,
-      description="""Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions. This field is not supported in Vertex AI.""",
+      description="""Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions.""",
   )
 
 
@@ -6744,7 +6746,7 @@ class ToolConfigDict(TypedDict, total=False):
   """Optional. Function calling config."""
 
   include_server_side_tool_invocations: Optional[bool]
-  """Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions. This field is not supported in Vertex AI."""
+  """Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions."""
 
 
 ToolConfigOrDict = Union[ToolConfig, ToolConfigDict]
@@ -16157,6 +16159,84 @@ class VeoLoraTuningSpecDict(TypedDict, total=False):
 VeoLoraTuningSpecOrDict = Union[VeoLoraTuningSpec, VeoLoraTuningSpecDict]
 
 
+class OmniHyperParameters(_common.BaseModel):
+  """Hyperparameters for Omni LoRA tuning.
+
+  This data type is not supported in Gemini API.
+  """
+
+  adapter_size: Optional[AdapterSize] = Field(
+      default=None,
+      description="""Optional. Adapter size for Omni LoRA tuning.""",
+  )
+  epoch_count: Optional[int] = Field(
+      default=None,
+      description="""Optional. Number of complete passes the model makes over the entire training dataset during training.""",
+  )
+  learning_rate_multiplier: Optional[float] = Field(
+      default=None,
+      description="""Optional. Multiplier for adjusting the default learning rate.""",
+  )
+  tuning_task: Optional[TuningTask] = Field(
+      default=None,
+      description="""Optional. The tuning task for Omni LoRA tuning.""",
+  )
+
+
+class OmniHyperParametersDict(TypedDict, total=False):
+  """Hyperparameters for Omni LoRA tuning.
+
+  This data type is not supported in Gemini API.
+  """
+
+  adapter_size: Optional[AdapterSize]
+  """Optional. Adapter size for Omni LoRA tuning."""
+
+  epoch_count: Optional[int]
+  """Optional. Number of complete passes the model makes over the entire training dataset during training."""
+
+  learning_rate_multiplier: Optional[float]
+  """Optional. Multiplier for adjusting the default learning rate."""
+
+  tuning_task: Optional[TuningTask]
+  """Optional. The tuning task for Omni LoRA tuning."""
+
+
+OmniHyperParametersOrDict = Union[OmniHyperParameters, OmniHyperParametersDict]
+
+
+class OmniLoraTuningSpec(_common.BaseModel):
+  """Tuning Spec for Omni LoRA Model Tuning.
+
+  This data type is not supported in Gemini API.
+  """
+
+  hyper_parameters: Optional[OmniHyperParameters] = Field(
+      default=None,
+      description="""Optional. Hyperparameters for Omni LoRA tuning.""",
+  )
+  training_dataset_uri: Optional[str] = Field(
+      default=None,
+      description="""Required. Cloud Storage path to the file containing training dataset for Omni LoRA tuning. The dataset must be formatted as a JSONL file.""",
+  )
+
+
+class OmniLoraTuningSpecDict(TypedDict, total=False):
+  """Tuning Spec for Omni LoRA Model Tuning.
+
+  This data type is not supported in Gemini API.
+  """
+
+  hyper_parameters: Optional[OmniHyperParametersDict]
+  """Optional. Hyperparameters for Omni LoRA tuning."""
+
+  training_dataset_uri: Optional[str]
+  """Required. Cloud Storage path to the file containing training dataset for Omni LoRA tuning. The dataset must be formatted as a JSONL file."""
+
+
+OmniLoraTuningSpecOrDict = Union[OmniLoraTuningSpec, OmniLoraTuningSpecDict]
+
+
 class TuningJob(_common.BaseModel):
   """A tuning job."""
 
@@ -16288,6 +16368,10 @@ class TuningJob(_common.BaseModel):
       default=None,
       description="""Output only. The Cloud Storage metrics URI associated with this TuningJob.""",
   )
+  omni_lora_tuning_spec: Optional[OmniLoraTuningSpec] = Field(
+      default=None,
+      description="""Optional. Tuning Spec for Omni LoRA Tuning.""",
+  )
 
   @property
   def has_ended(self) -> bool:
@@ -16407,6 +16491,9 @@ class TuningJobDict(TypedDict, total=False):
 
   gcs_metrics_uri: Optional[str]
   """Output only. The Cloud Storage metrics URI associated with this TuningJob."""
+
+  omni_lora_tuning_spec: Optional[OmniLoraTuningSpecDict]
+  """Optional. Tuning Spec for Omni LoRA Tuning."""
 
 
 TuningJobOrDict = Union[TuningJob, TuningJobDict]
