@@ -103,7 +103,7 @@ def test_retry_args_enabled_with_defaults():
 
   wait = args['wait']
   assert wait.exp_base == 2
-  assert wait.initial == 1
+  assert getattr(wait, 'multiplier', getattr(wait, 'initial', None)) == 1
   assert wait.jitter == 1
   assert wait.max == 60
 
@@ -164,7 +164,7 @@ def test_retry_args_enabled_with_custom_values_are_not_overridden():
   assert retry_args['stop'].max_attempt_number == 10
 
   wait = retry_args['wait']
-  assert wait.initial == 10
+  assert getattr(wait, 'multiplier', getattr(wait, 'initial', None)) == 10
   assert wait.max == 100
   assert wait.exp_base == 1.5
   assert wait.jitter == 0.5
@@ -196,7 +196,7 @@ def test_retry_args_explicit_zero_values_are_not_overridden():
   wait = api_client.retry_args(options)['wait']
 
   assert wait.jitter == 0.0
-  assert wait.initial == 0.0
+  assert getattr(wait, 'multiplier', getattr(wait, 'initial', None)) == 0.0
   assert wait.max == 0.0
   assert wait.exp_base == 0.0
 
