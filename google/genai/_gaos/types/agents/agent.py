@@ -24,34 +24,12 @@ from ..basemodel import (
     current_filtered_dump,
     current_serialization_methods_dump,
 )
-from ..interactions import (
-    antigravityagentconfig as interactions_antigravityagentconfig,
-    environment as interactions_environment,
-)
+from .agentconfig import AgentConfig, AgentConfigParam
 from .agenttool import AgentTool, AgentToolParam
+from .baseenvironment import BaseEnvironment, BaseEnvironmentParam
 from pydantic import model_serializer
-from typing import List, Optional, Union
-from typing_extensions import NotRequired, TypeAliasType, TypedDict
-
-
-AgentConfigParam = interactions_antigravityagentconfig.AntigravityAgentConfigParam
-r"""Configuration parameters for the agent."""
-
-
-AgentConfig = interactions_antigravityagentconfig.AntigravityAgentConfig
-r"""Configuration parameters for the agent."""
-
-
-BaseEnvironmentParam = TypeAliasType(
-    "BaseEnvironmentParam", Union[interactions_environment.EnvironmentParam, str]
-)
-r"""The environment configuration for the agent."""
-
-
-BaseEnvironment = TypeAliasType(
-    "BaseEnvironment", Union[interactions_environment.Environment, str]
-)
-r"""The environment configuration for the agent."""
+from typing import List, Optional
+from typing_extensions import NotRequired, TypedDict
 
 
 class AgentParam(TypedDict):
@@ -79,6 +57,10 @@ class AgentParam(TypedDict):
     r"""The unique identifier for the agent."""
     system_instruction: NotRequired[str]
     r"""System instruction for the agent."""
+    template: NotRequired[str]
+    r"""Optional template version the agent is instantiated from
+    (e.g. \"video-agent@v1\" or \"video-agent@latest\").
+    """
     tools: NotRequired[List[AgentToolParam]]
     r"""The tools available to the agent."""
 
@@ -114,6 +96,11 @@ class Agent(BaseModel):
     system_instruction: Optional[str] = None
     r"""System instruction for the agent."""
 
+    template: Optional[str] = None
+    r"""Optional template version the agent is instantiated from
+    (e.g. \"video-agent@v1\" or \"video-agent@latest\").
+    """
+
     tools: Optional[List[AgentTool]] = None
     r"""The tools available to the agent."""
 
@@ -130,6 +117,7 @@ class Agent(BaseModel):
                 "description",
                 "id",
                 "system_instruction",
+                "template",
                 "tools",
             ]
         )

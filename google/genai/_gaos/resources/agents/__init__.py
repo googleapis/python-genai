@@ -21,18 +21,36 @@ from ...models.createagent import CreateAgentRequestParam as AgentCreateParams
 from ...models.deleteagent import DeleteAgentRequestParam as AgentDeleteParams
 from ...models.getagent import GetAgentRequestParam as AgentGetParams
 from ...models.listagents import ListAgentsRequestParam as AgentListParams
+from ...models.updateagent import UpdateAgentRequestParam as AgentUpdateParams
 from ...types.agents.agent import Agent
+from ...types.agents.agentconfig import AgentConfig
 from ...types.agents.agentlistresponse import AgentListResponse
+from ...types.agents.agenttemplate import AgentTemplate
+from ...types.agents.agenttemplatecreateparams import AgentTemplateCreateParams
+from ...types.agents.agenttemplatelistresponse import AgentTemplateListResponse
+from ...types.agents.agenttemplateupdate import AgentTemplateUpdate
 from ...types.agents.agenttool import AgentTool
+from ...types.agents.agentupdate import AgentUpdate
+from ...types.agents.baseenvironment import BaseEnvironment
 from ...types.interactions.empty import Empty as AgentDeleteResponse
+from . import templates
 
 __all__ = [
     "Agent",
+    "AgentConfig",
     "AgentCreateParams",
     "AgentDeleteParams",
     "AgentDeleteResponse",
     "AgentGetParams",
     "AgentListParams",
     "AgentListResponse",
+    "AgentTemplate",
+    "AgentTemplateCreateParams",
+    "AgentTemplateListResponse",
+    "AgentTemplateUpdate",
     "AgentTool",
+    "AgentUpdate",
+    "AgentUpdateParams",
+    "BaseEnvironment",
+    "templates",
 ]

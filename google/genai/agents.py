@@ -20,15 +20,31 @@ from ._gaos.models.createagent import (
 from ._gaos.models.listagents import (
     ListAgentsRequestParam as AgentListParams,
 )
-# Import from the package rather than the `agent` module: the public (`_gaos`)
-# and private (`_gaos_private`, exported as `_gaos`) generated code define
-# these types in different submodules, but both packages export them.
+from ._gaos.models.listagenttemplates import (
+    ListAgentTemplatesRequestParam as AgentTemplateListParams,
+)
+from ._gaos.models.updateagent import (
+    UpdateAgentRequestParam,
+)
+from ._gaos.models.updateagenttemplate import (
+    UpdateAgentTemplateRequestParam,
+)
 from ._gaos.types.agents import (
     Agent,
     AgentConfig,
     AgentConfigParam,
     AgentParam,
     AgentParam as AgentCreateParams,
+    AgentTemplate,
+    AgentTemplateCreateParams,
+    AgentTemplateCreateParamsParam,
+    AgentTemplateListResponse,
+    AgentTemplateUpdate,
+    AgentTemplateUpdateParam,
+    AgentTemplateUpdateParam as AgentTemplateUpdateParams,
+    AgentUpdate,
+    AgentUpdateParam,
+    AgentUpdateParam as AgentUpdateParams,
     BaseEnvironment,
     BaseEnvironmentParam,
 )
@@ -39,7 +55,11 @@ from ._gaos.types.agents.agenttool import (
     AgentTool,
     AgentToolParam,
 )
-from ._gaos.types.interactions.empty import Empty as AgentDeleteResponse
+from ._gaos.types.interactions.empty import (
+    Empty as AgentDeleteResponse,
+)
+
+AgentTemplateDeleteResponse = AgentDeleteResponse
 
 __all__ = [
     "Agent",
@@ -50,9 +70,23 @@ __all__ = [
     "AgentListParams",
     "AgentListResponse",
     "AgentParam",
+    "AgentTemplate",
+    "AgentTemplateCreateParams",
+    "AgentTemplateCreateParamsParam",
+    "AgentTemplateDeleteResponse",
+    "AgentTemplateListParams",
+    "AgentTemplateListResponse",
+    "AgentTemplateUpdate",
+    "AgentTemplateUpdateParam",
+    "AgentTemplateUpdateParams",
     "AgentTool",
     "AgentToolParam",
+    "AgentUpdate",
+    "AgentUpdateParam",
+    "AgentUpdateParams",
     "BaseEnvironment",
     "BaseEnvironmentParam",
     "CreateAgentRequestParam",
+    "UpdateAgentRequestParam",
+    "UpdateAgentTemplateRequestParam",
 ]

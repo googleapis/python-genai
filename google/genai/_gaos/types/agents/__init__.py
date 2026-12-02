@@ -22,16 +22,22 @@ from typing import Any, TYPE_CHECKING
 from ...utils.dynamic_imports import lazy_getattr, lazy_dir
 
 if TYPE_CHECKING:
-    from .agent import (
-        Agent,
-        AgentConfig,
-        AgentConfigParam,
-        AgentParam,
-        BaseEnvironment,
-        BaseEnvironmentParam,
-    )
+    from .agent import Agent, AgentParam
+    from .agentconfig import AgentConfig, AgentConfigParam
     from .agentlistresponse import AgentListResponse, AgentListResponseTypedDict
+    from .agenttemplate import AgentTemplate, AgentTemplateTypedDict
+    from .agenttemplatecreateparams import (
+        AgentTemplateCreateParams,
+        AgentTemplateCreateParamsParam,
+    )
+    from .agenttemplatelistresponse import (
+        AgentTemplateListResponse,
+        AgentTemplateListResponseTypedDict,
+    )
+    from .agenttemplateupdate import AgentTemplateUpdate, AgentTemplateUpdateParam
     from .agenttool import AgentTool, AgentToolParam, UnknownAgentTool
+    from .agentupdate import AgentUpdate, AgentUpdateParam
+    from .baseenvironment import BaseEnvironment, BaseEnvironmentParam
 
 __all__ = [
     "Agent",
@@ -40,8 +46,18 @@ __all__ = [
     "AgentListResponse",
     "AgentListResponseTypedDict",
     "AgentParam",
+    "AgentTemplate",
+    "AgentTemplateCreateParams",
+    "AgentTemplateCreateParamsParam",
+    "AgentTemplateListResponse",
+    "AgentTemplateListResponseTypedDict",
+    "AgentTemplateTypedDict",
+    "AgentTemplateUpdate",
+    "AgentTemplateUpdateParam",
     "AgentTool",
     "AgentToolParam",
+    "AgentUpdate",
+    "AgentUpdateParam",
     "BaseEnvironment",
     "BaseEnvironmentParam",
     "UnknownAgentTool",
@@ -49,16 +65,26 @@ __all__ = [
 
 _dynamic_imports: dict[str, str] = {
     "Agent": ".agent",
-    "AgentConfig": ".agent",
-    "AgentConfigParam": ".agent",
     "AgentParam": ".agent",
-    "BaseEnvironment": ".agent",
-    "BaseEnvironmentParam": ".agent",
+    "AgentConfig": ".agentconfig",
+    "AgentConfigParam": ".agentconfig",
     "AgentListResponse": ".agentlistresponse",
     "AgentListResponseTypedDict": ".agentlistresponse",
+    "AgentTemplate": ".agenttemplate",
+    "AgentTemplateTypedDict": ".agenttemplate",
+    "AgentTemplateCreateParams": ".agenttemplatecreateparams",
+    "AgentTemplateCreateParamsParam": ".agenttemplatecreateparams",
+    "AgentTemplateListResponse": ".agenttemplatelistresponse",
+    "AgentTemplateListResponseTypedDict": ".agenttemplatelistresponse",
+    "AgentTemplateUpdate": ".agenttemplateupdate",
+    "AgentTemplateUpdateParam": ".agenttemplateupdate",
     "AgentTool": ".agenttool",
     "AgentToolParam": ".agenttool",
     "UnknownAgentTool": ".agenttool",
+    "AgentUpdate": ".agentupdate",
+    "AgentUpdateParam": ".agentupdate",
+    "BaseEnvironment": ".baseenvironment",
+    "BaseEnvironmentParam": ".baseenvironment",
 }
 
 
