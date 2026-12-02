@@ -99,10 +99,10 @@ class APIError(Exception):
     state = self.__dict__.copy()
     return (self.__class__._rebuild, (state,))
 
-  @staticmethod
-  def _rebuild(state: dict[str, Any]) -> 'APIError':
+  @classmethod
+  def _rebuild(cls, state: dict[str, Any]) -> 'APIError':
     """Rebuilds the error from the state."""
-    obj = APIError.__new__(APIError)
+    obj = cls.__new__(cls)
     obj.__dict__.update(state)
     Exception.__init__(obj, f'{obj.code} {obj.status}. {obj.details}')
     return obj
