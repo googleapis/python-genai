@@ -1,5 +1,38 @@
 # Changelog
 
+## [3.7.0](https://github.com/googleapis/python-genai/compare/v3.6.1...v3.7.0) (2026-12-02)
+
+
+### Features
+
+* Add `stream_function_call_arguments` to `GenerationConfig` ([130b593](https://github.com/googleapis/python-genai/commit/130b59304aa184d35aecd7533b9ee7373c969b36))
+* Add `SystemInputStep` to the Interactions API ([26e7c22](https://github.com/googleapis/python-genai/commit/26e7c223c81c8901c60883d14c1e5d9ee7c456ee))
+* Add `text_normalization` to `SpeechConfig` (Gemini API). ([a6ad785](https://github.com/googleapis/python-genai/commit/a6ad78555367b38ec720d34fa04ab116a012208b))
+* Add Agent Templates (`client.agents.templates`) and `agents.update` to the GenAI SDKs ([97f9c63](https://github.com/googleapis/python-genai/commit/97f9c631465db800e953380d7de2f825b3beda92))
+* Add Client.is_default_api_version to detect unconfigured API version ([8d39b5f](https://github.com/googleapis/python-genai/commit/8d39b5f5597cf7ba57cc04331c376498f3829e7a))
+* **environments:** Expose CreateEnvironmentRequest.env on the Gemini platform ([074f507](https://github.com/googleapis/python-genai/commit/074f5070edfe1d93c675a01e2457b16c0b4d53ac))
+* **interactions:** Handle interaction.requires_reconnection on clean close ([915f05c](https://github.com/googleapis/python-genai/commit/915f05c89c758c05d27dda8c87fe2bcfe36c413b))
+* Support server-side tool invocations on the Gemini platform ([3c890e9](https://github.com/googleapis/python-genai/commit/3c890e9896cdc3134d5f514cb3d9688575b1479a))
+
+
+### Bug Fixes
+
+* Avoid spurious GOOGLE_API_KEY warning when env API keys are unused ([d519d95](https://github.com/googleapis/python-genai/commit/d519d958d13f135c5b3b85d5d5e0073ec2b2210e))
+* Default AuthorizedSession responses without charset to UTF-8 and align aiohttp SSE decoding ([5a7d7f0](https://github.com/googleapis/python-genai/commit/5a7d7f0da5c85b7f2b9e5bb8039601073de4d0cc))
+* **local_tokenizer:** Include Hugging Face tokenizer models in unsupported-model error message ([3a01abf](https://github.com/googleapis/python-genai/commit/3a01abf80df8a3f81afb987dea035d4eac33d3a3))
+* Pass the function call id to the function response in automatic function calling ([feb88ba](https://github.com/googleapis/python-genai/commit/feb88bae41da45e0451606266212ac139fc359f2)), refs [#3192](https://github.com/googleapis/python-genai/issues/3192)
+* Retry aiohttp timeouts and wrapped google-auth transport errors under HttpRetryOptions ([1026f1f](https://github.com/googleapis/python-genai/commit/1026f1f4fdcc579e6ec423c8b30228fb702d14dc)), refs [#3329](https://github.com/googleapis/python-genai/issues/3329)
+* Serialize deferred Pydantic model builds to fix a multithreaded first-use race ([ba539e0](https://github.com/googleapis/python-genai/commit/ba539e07d84301ba005ead8fc50ed51021ee7887)), refs [#2991](https://github.com/googleapis/python-genai/issues/2991)
+* Stop deep-copying MCP session tools in async generate_content ([10f479b](https://github.com/googleapis/python-genai/commit/10f479b29a9696555964b2664b8127b6d0b4fa90)), refs [#2669](https://github.com/googleapis/python-genai/issues/2669)
+
+
+### Documentation
+
+* Describe Interactions API operations in plain words instead of RPC names ([a8b851b](https://github.com/googleapis/python-genai/commit/a8b851b4714663901cf42705b38f3f9ce4480fa8))
+* Lead README with the Interactions API and add a tested quickstart ([c299244](https://github.com/googleapis/python-genai/commit/c2992447f97d06fdb31ae7c2ca73fc166e8ffca0))
+* Update README with latest Gemini models and Gemini platform naming ([2d4bb18](https://github.com/googleapis/python-genai/commit/2d4bb1864ec312dec880b0594e2376fbb7b79786))
+* Update the new brand name ([af26010](https://github.com/googleapis/python-genai/commit/af2601091e5579fe256c405627afbe82a1d54531))
+
 ## [3.6.1](https://github.com/googleapis/python-genai/compare/v3.6.0...v3.6.1) (2026-11-18)
 
 
