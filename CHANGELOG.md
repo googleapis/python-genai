@@ -10,9 +10,9 @@
 * Add `text_normalization` to `SpeechConfig` (Gemini API). ([a6ad785](https://github.com/googleapis/python-genai/commit/a6ad78555367b38ec720d34fa04ab116a012208b))
 * Add Agent Templates (`client.agents.templates`) and `agents.update` to the GenAI SDKs ([97f9c63](https://github.com/googleapis/python-genai/commit/97f9c631465db800e953380d7de2f825b3beda92))
 * Add Client.is_default_api_version to detect unconfigured API version ([8d39b5f](https://github.com/googleapis/python-genai/commit/8d39b5f5597cf7ba57cc04331c376498f3829e7a))
-* **environments:** Expose CreateEnvironmentRequest.env on the gemini platform ([074f507](https://github.com/googleapis/python-genai/commit/074f5070edfe1d93c675a01e2457b16c0b4d53ac))
+* **environments:** Expose CreateEnvironmentRequest.env on the Gemini platform ([074f507](https://github.com/googleapis/python-genai/commit/074f5070edfe1d93c675a01e2457b16c0b4d53ac))
 * **interactions:** Handle interaction.requires_reconnection on clean close ([915f05c](https://github.com/googleapis/python-genai/commit/915f05c89c758c05d27dda8c87fe2bcfe36c413b))
-* Support server-side tool invocations on Gemini Enterprise API ([3c890e9](https://github.com/googleapis/python-genai/commit/3c890e9896cdc3134d5f514cb3d9688575b1479a))
+* Support server-side tool invocations on the Gemini platform ([3c890e9](https://github.com/googleapis/python-genai/commit/3c890e9896cdc3134d5f514cb3d9688575b1479a))
 
 
 ### Bug Fixes
