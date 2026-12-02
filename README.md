@@ -14,6 +14,15 @@ the [Gemini Developer API](https://aistudio.google.com/docs) and
 [Gemini platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform)
 APIs.
 
+> [!TIP]
+>
+> **Use the Interactions API for new code.** `client.interactions.create()` is
+> the standard interface for Gemini models and agents. It covers text,
+> streaming, multi-turn state, tools, structured output, thinking, and
+> multimodal input and output. `client.models.generate_content()` is the legacy
+> API and remains fully supported for existing code. Start with the
+> [Quickstart](#quickstart-interactions-api) below.
+
 > [!WARNING]
 >
 > Major version 3 changes:
@@ -97,6 +106,340 @@ from google import genai
 client = genai.Client(
     enterprise=True, project='your-project-id', location='global'
 )
+```
+
+## Quickstart (Interactions API)
+
+The examples in this section use the Gemini Developer API (AI Studio).
+`genai.Client()` reads your API key from `GEMINI_API_KEY`.
+
+For Gemini platform (formerly Vertex AI), set the environment variables
+described in "(Optional) Using environment variables" under
+[Using types](#using-types) instead, or pass a client from
+[Create a client](#create-a-client).
+
+### Generate text
+
+```python
+from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input='Why is the sky blue?',
+)
+print(interaction.output_text)
+```
+
+### System instructions and generation config
+
+```python
+from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model='gemini-4-hydrogen',
+    system_instruction='You are a pirate. Answer in one sentence.',
+    input='What is the capital of France?',
+    generation_config={
+        'temperature': 0.7,
+        'max_output_tokens': 1024,
+        'thinking_level': 'low',
+    },
+)
+print(interaction.output_text)
+```
+
+### Stream the response
+
+```python
+from google import genai
+
+client = genai.Client()
+
+stream = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input='Write a four-line poem about the ocean.',
+    stream=True,
+)
+for event in stream:
+    if event.event_type == 'step.delta' and event.delta.type == 'text':
+        print(event.delta.text, end='', flush=True)
+print()
+```
+
+### Multi-turn conversation
+
+You can keep the conversation history yourself (client-side) or let the server
+keep it (server-side).
+
+**Client-side history.** Keep a list of steps, append the model's response
+steps after each turn, add the next `user_input` step, and send the whole list
+as `input`. With `store=False`, nothing is stored on the server. If the model
+thinks or calls tools, resend all returned steps unchanged.
+
+```python
+from google import genai
+
+client = genai.Client()
+
+history = [
+    {'type': 'user_input', 'content': [{'type': 'text', 'text': 'Hi, my name is Amir.'}]},
+]
+first = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input=history,
+    store=False,
+)
+print(first.output_text)
+
+history.extend(step.model_dump() for step in first.steps)
+history.append(
+    {'type': 'user_input', 'content': [{'type': 'text', 'text': 'What is my name?'}]}
+)
+second = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input=history,
+    store=False,
+)
+print(second.output_text)
+```
+
+**Server-side history.** Pass `previous_interaction_id` to continue from an
+earlier turn without resending the history. Re-send `tools`,
+`system_instruction`, and `generation_config` on each turn if you need them.
+
+```python
+from google import genai
+
+client = genai.Client()
+
+first = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input='Hi, my name is Amir.',
+)
+second = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input='What is my name?',
+    previous_interaction_id=first.id,
+)
+print(second.output_text)
+```
+
+### Structured output
+
+```python
+from google import genai
+from pydantic import BaseModel
+
+
+class Recipe(BaseModel):
+    recipe_name: str
+    ingredients: list[str]
+
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input='Give me a simple cookie recipe.',
+    response_format={
+        'type': 'text',
+        'mime_type': 'application/json',
+        'schema': Recipe.model_json_schema(),
+    },
+)
+recipe = Recipe.model_validate_json(interaction.output_text)
+print(recipe.recipe_name, recipe.ingredients)
+```
+
+### Function calling
+
+```python
+from google import genai
+
+client = genai.Client()
+
+
+def get_weather(city: str) -> str:
+    return f'It is sunny and 22°C in {city}.'
+
+
+weather_tool = {
+    'type': 'function',
+    'name': 'get_weather',
+    'description': 'Gets the current weather for a city.',
+    'parameters': {
+        'type': 'object',
+        'properties': {'city': {'type': 'string'}},
+        'required': ['city'],
+    },
+}
+
+interaction = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input='What is the weather in Paris and in Tokyo?',
+    tools=[weather_tool],
+)
+
+# The model can request several calls at once; answer all of them together.
+function_results = [
+    {
+        'type': 'function_result',
+        'name': step.name,
+        'call_id': step.id,
+        'result': get_weather(**step.arguments),
+    }
+    for step in interaction.steps
+    if step.type == 'function_call'
+]
+if function_results:
+    interaction = client.interactions.create(
+        model='gemini-4-hydrogen',
+        previous_interaction_id=interaction.id,
+        tools=[weather_tool],
+        input=function_results,
+    )
+print(interaction.output_text)
+```
+
+### Thinking
+
+```python
+from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input='What is the sum of the first 10 prime numbers?',
+    generation_config={
+        'thinking_level': 'high',
+        'thinking_summaries': 'auto',
+    },
+)
+
+for step in interaction.steps:
+    if step.type == 'thought':
+        for block in step.summary or []:
+            if block.type == 'text':
+                print('Thought summary:', block.text)
+print('Answer:', interaction.output_text)
+```
+
+### Image input
+
+```python
+import base64
+
+from google import genai
+
+client = genai.Client()
+
+with open('image.png', 'rb') as f:
+    image_data = base64.b64encode(f.read()).decode('utf-8')
+
+interaction = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input=[
+        {'type': 'text', 'text': 'Describe this image.'},
+        {'type': 'image', 'data': image_data, 'mime_type': 'image/png'},
+    ],
+)
+print(interaction.output_text)
+```
+
+### PDF, audio, and video input
+
+Upload the file with the Files API (Gemini Developer API only), then pass its
+URI. Use `'document'` for PDFs, `'audio'` for audio, and `'video'` for video.
+
+```python
+from google import genai
+
+client = genai.Client()
+
+pdf = client.files.upload(file='document.pdf')
+audio = client.files.upload(file='audio.mp3')
+
+interaction = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input=[
+        {'type': 'text', 'text': 'Summarize the PDF, then list action items from the audio.'},
+        {'type': 'document', 'uri': pdf.uri, 'mime_type': pdf.mime_type},
+        {'type': 'audio', 'uri': audio.uri, 'mime_type': audio.mime_type},
+    ],
+)
+print(interaction.output_text)
+```
+
+### Safety settings
+
+```python
+from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input='Tell me a story about a dragon.',
+    safety_settings=[
+        {'type': 'hate_speech', 'threshold': 'block_low_and_above'},
+        {'type': 'dangerous_content', 'threshold': 'block_medium_and_above'},
+    ],
+)
+print(interaction.output_text)
+```
+
+### Context caching
+
+Requests that repeat the same long prefix (system instruction, tools, and the
+start of `input`) reuse it through implicit caching. Keep the shared part first
+and identical across calls, then check `usage.total_cached_tokens`. Implicit
+caching is best effort, so the first call (and sometimes later ones) reports 0.
+
+```python
+from google import genai
+
+client = genai.Client()
+
+manual = '\n'.join(
+    f'Policy {i}: Standard response time is 4 hours for tier {i % 3 + 1}.'
+    for i in range(1, 801)
+)
+system_instruction = 'Answer questions using only the policy manual.'
+
+for question in ['What is policy 7?', 'What is policy 42?']:
+    interaction = client.interactions.create(
+        model='gemini-4-hydrogen',
+        system_instruction=system_instruction,
+        input=f'{manual}\n\nQuestion: {question}',
+    )
+    print(interaction.output_text)
+    print('Cached tokens:', interaction.usage.total_cached_tokens or 0)
+```
+
+### Background mode
+
+```python
+import time
+
+from google import genai
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model='gemini-4-hydrogen',
+    input='Write a short guide to space exploration.',
+    background=True,
+)
+while interaction.status in ('queued', 'in_progress'):
+    time.sleep(5)
+    interaction = client.interactions.get(id=interaction.id)
+print(interaction.status)
+print(interaction.output_text)
 ```
 
 ## Using types
@@ -379,6 +722,11 @@ The `client.models` module exposes model inferencing and model getters.
 See the 'Create a client' section above to initialize a client.
 
 ### Generate Content
+
+> [!NOTE]
+> `generate_content` is the legacy API. For new code, use
+> `client.interactions.create()`; see the
+> [Quickstart](#quickstart-interactions-api) for the common patterns.
 
 #### with text content input (text output)
 
@@ -1768,8 +2116,8 @@ You can provide multimodal data (text, images, audio, etc.) in the input list.
 ```python
 import base64
 
-# Assuming you have an image loaded as bytes
-# base64_image = ...
+with open('image.png', 'rb') as f:
+    base64_image = base64.b64encode(f.read()).decode('utf-8')
 
 interaction = client.interactions.create(
     model='gemini-4-hydrogen',
@@ -1812,26 +2160,30 @@ interaction = client.interactions.create(
     tools=[weather_tool]
 )
 
-# 3. Handle the tool call
+# 3. Handle the tool calls (there can be more than one)
+function_results = []
 for step in (interaction.steps or []):
     if step.type == 'function_call':
         print(f"Tool Call: {step.name}({step.arguments})")
 
         # Execute your actual function here
         result = get_weather(**step.arguments)
+        function_results.append({
+            'type': 'function_result',
+            'name': step.name,
+            'call_id': step.id,
+            'result': result
+        })
 
-        # Send result back to the model
-        interaction = client.interactions.create(
-            model='gemini-4-hydrogen',
-            previous_interaction_id=interaction.id,
-            input=[{
-                'type': 'function_result',
-                'name': step.name,
-                'call_id': step.id,
-                'result': result
-            }]
-        )
-        print(f"Response: {interaction.output_text}")
+# Send all results back to the model in one request
+if function_results:
+    interaction = client.interactions.create(
+        model='gemini-4-hydrogen',
+        previous_interaction_id=interaction.id,
+        tools=[weather_tool],
+        input=function_results
+    )
+print(f"Response: {interaction.output_text}")
 
 ```
 
@@ -1874,12 +2226,13 @@ import base64
 interaction = client.interactions.create(
     model='gemini-nano-banana-2.1',
     input='Generate an image of a futuristic city.',
-    response_modalities=['IMAGE']
+    response_modalities=['image']
 )
 
 if interaction.output_image:
     print(f"Generated image with mime_type: {interaction.output_image.mime_type}")
-    with open("generated_city.png", "wb") as f:
+    ext = interaction.output_image.mime_type.split('/')[-1]
+    with open(f"generated_city.{ext}", "wb") as f:
         f.write(base64.b64decode(interaction.output_image.data))
 
 ```
@@ -1892,7 +2245,7 @@ import base64
 interaction = client.interactions.create(
     model='gemini-3.8-flash-tts',
     input='Say hello and give a one sentence motivational quote.',
-    response_modalities=['AUDIO']
+    response_modalities=['audio']
 )
 
 if interaction.output_audio:
