@@ -2071,6 +2071,7 @@ def _is_content_block(value: Any) -> bool:
 def _is_step_block(value: dict[str, Any]) -> bool:
     return value.get('type') in {
         'user_input',
+        'system_input',
         'model_output',
         'thought',
         'function_call',
