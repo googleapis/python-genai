@@ -35,6 +35,7 @@ from ... import _api_client as api_client
 from ... import _base_url as base_url
 from ... import _replay_api_client as replay_api_client
 from ... import Client
+from ... import client as client_module
 from ... import types
 
 if api_client._get_http_client_backend() == "httpx2":
@@ -2643,3 +2644,146 @@ def test_client_init_vertexai_default_api_version_unaffected(monkeypatch):
       vertexai=True, project="test-project", location="us-central1"
   )
   assert client._api_client._http_options.api_version == "v1beta1"
+
+
+def test_is_default_api_version_true_when_unconfigured(monkeypatch):
+  """Verifies is_default_api_version is True when no API version is set."""
+  monkeypatch.delenv("GOOGLE_GENAI_API_VERSION", raising=False)
+  mldev_client = Client(api_key="test-api-key")
+  assert mldev_client.is_default_api_version
+  assert mldev_client.aio.is_default_api_version
+
+  enterprise_client = Client(
+      enterprise=True, project="test-project", location="us-central1"
+  )
+  assert enterprise_client.is_default_api_version
+  assert enterprise_client.aio.is_default_api_version
+
+  non_version_options = {
+      "base_url": "https://custom.example.com/",
+      "headers": {"X-Test": "1"},
+      "timeout": 5000,
+  }
+  mldev_with_options = Client(
+      api_key="test-api-key", http_options=non_version_options
+  )
+  assert mldev_with_options.is_default_api_version
+  assert mldev_with_options.aio.is_default_api_version
+
+  enterprise_with_options = Client(
+      enterprise=True,
+      project="test-project",
+      location="us-central1",
+      http_options=types.HttpOptions(**non_version_options),
+  )
+  assert enterprise_with_options.is_default_api_version
+  assert enterprise_with_options.aio.is_default_api_version
+
+  for empty_opts in ({}, {"api_version": None}):
+    mldev_empty_opts = Client(api_key="test-api-key", http_options=empty_opts)
+    assert mldev_empty_opts.is_default_api_version
+    assert mldev_empty_opts.aio.is_default_api_version
+
+  monkeypatch.setenv(
+      "GOOGLE_GEMINI_BASE_URL", "https://gemini-env.example.com/"
+  )
+  mldev_with_env_base_url = Client(api_key="test-api-key")
+  assert mldev_with_env_base_url.is_default_api_version
+
+
+def test_is_default_api_version_false_when_http_options_api_version_set(
+    monkeypatch,
+):
+  """Verifies False when http_options sets api_version."""
+  monkeypatch.delenv("GOOGLE_GENAI_API_VERSION", raising=False)
+  for version in (
+      api_client.GOOGLE_AI_API_DEFAULT_VERSION,
+      "v1",
+      "v1beta",
+      "v1alpha",
+      "",
+  ):
+    mldev_client = Client(
+        api_key="test-api-key",
+        http_options={"api_version": version},
+    )
+    assert not mldev_client.is_default_api_version
+    assert not mldev_client.aio.is_default_api_version
+
+  for version in ("v1beta1", "v1", ""):
+    enterprise_client = Client(
+        enterprise=True,
+        project="test-project",
+        location="us-central1",
+        http_options=types.HttpOptions(api_version=version),
+    )
+    assert not enterprise_client.is_default_api_version
+    assert not enterprise_client.aio.is_default_api_version
+
+
+def test_is_default_api_version_env_var_handling(monkeypatch):
+  """Verifies GOOGLE_GENAI_API_VERSION handling for is_default_api_version."""
+  non_version_options = {
+      "base_url": "https://custom.example.com/",
+      "headers": {"X-Test": "1"},
+      "timeout": 5000,
+  }
+  for env_version in ("v1", "v1alpha", "beta"):
+    monkeypatch.setenv("GOOGLE_GENAI_API_VERSION", env_version)
+    mldev_client = Client(api_key="test-api-key")
+    enterprise_client = Client(
+        enterprise=True, project="test-project", location="us-central1"
+    )
+    mldev_with_options = Client(
+        api_key="test-api-key", http_options=non_version_options
+    )
+    enterprise_with_options = Client(
+        enterprise=True,
+        project="test-project",
+        location="us-central1",
+        http_options=types.HttpOptions(**non_version_options),
+    )
+    assert not mldev_client.is_default_api_version
+    assert not mldev_client.aio.is_default_api_version
+    assert not enterprise_client.is_default_api_version
+    assert not enterprise_client.aio.is_default_api_version
+    assert not mldev_with_options.is_default_api_version
+    assert not mldev_with_options.aio.is_default_api_version
+    assert not enterprise_with_options.is_default_api_version
+    assert not enterprise_with_options.aio.is_default_api_version
+
+  monkeypatch.setenv("GOOGLE_GENAI_API_VERSION", "")
+  empty_env_mldev = Client(api_key="test-api-key")
+  empty_env_enterprise = Client(
+      enterprise=True, project="test-project", location="us-central1"
+  )
+  empty_env_explicit = Client(
+      api_key="test-api-key", http_options={"api_version": "v1"}
+  )
+  assert empty_env_mldev.is_default_api_version
+  assert empty_env_mldev.aio.is_default_api_version
+  assert empty_env_enterprise.is_default_api_version
+  assert empty_env_enterprise.aio.is_default_api_version
+  assert not empty_env_explicit.is_default_api_version
+  assert not empty_env_explicit.aio.is_default_api_version
+
+
+def test_is_default_api_version_replay_client(monkeypatch):
+  """Verifies is_default_api_version works on ReplayApiClient."""
+  monkeypatch.delenv("GOOGLE_GENAI_API_VERSION", raising=False)
+  debug_cfg = client_module.DebugConfig(
+      client_mode="replay",
+      replay_id="fake-id",
+      replays_directory="/tmp",
+  )
+  default_replay = Client(api_key="test-api-key", debug_config=debug_cfg)
+  assert default_replay.is_default_api_version
+  assert default_replay.aio.is_default_api_version
+
+  configured_replay = Client(
+      api_key="test-api-key",
+      debug_config=debug_cfg,
+      http_options={"api_version": "v1alpha"},
+  )
+  assert not configured_replay.is_default_api_version
+  assert not configured_replay.aio.is_default_api_version

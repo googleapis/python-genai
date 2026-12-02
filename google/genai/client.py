@@ -241,6 +241,16 @@ class AsyncClient:
   def operations(self) -> AsyncOperations:
     return self._operations
 
+  @property
+  def is_default_api_version(self) -> bool:
+    """Returns True if no API version was explicitly configured.
+
+    Specifically, returns True when no API version was configured via
+    `http_options` or the `GOOGLE_GENAI_API_VERSION` environment variable, so
+    the client is using the SDK's default API version for its backend.
+    """
+    return self._api_client.is_default_api_version
+
   async def aclose(self) -> None:
     """Closes the async client explicitly.
 
@@ -296,45 +306,42 @@ class Client:
   """Client for making synchronous requests.
 
   Use this client to make a request to the Gemini Developer API or Gemini
-  Enterprise Agent Platform (previously Vertex AI API) and then wait for the
-  response.
+  Enterprise API and then wait for the response.
 
   To initialize the client, provide the required arguments either directly
-  or by using environment variables. Gemini API users and Vertex AI users in
-  `api_key="your-api-key"` or by defining `GOOGLE_API_KEY="your-api-key"` as an
-  environment variable
+  or by using environment variables. Gemini Developer API and Gemini Enterprise
+  API users can pass `api_key="your-api-key"` or define
+  `GOOGLE_API_KEY="your-api-key"` as an environment variable.
 
-  Gemini Enterprise Agent Platform API users can provide inputs argument as
-  `enterprise=True,
+  Gemini Enterprise API users can provide input arguments as `enterprise=True,
   project="your-project-id", location="us-central1"` or by defining
   `GOOGLE_GENAI_USE_ENTERPRISE=true`, `GOOGLE_CLOUD_PROJECT` and
   `GOOGLE_CLOUD_LOCATION` environment variables.
 
   Attributes:
     api_key: The `API key <https://aistudio.google.com/docs/api-key>`_ to use
-      for authentication. Applies to the Gemini Developer API only.
+      for authentication.
     enterprise (bool): Indicates whether the client should use the Gemini
-      Enterprise Agent Platform endpoints (previously Vertex AI API). Defaults
-      to False (uses Gemini Developer API endpoints). When `enterprise` and
-      `vertexai` are both set, and they have conflicting values, a `ValueError`
-      will be raised.
+      Enterprise API endpoints. Defaults to False (uses Gemini Developer API
+      endpoints). When `enterprise` and `vertexai` are both set, and they have
+      conflicting values, a `ValueError` will be raised.
     vertexai (bool): Legacy flag for `enterprise`.
     credentials: The credentials to use for authentication when calling the
-      Gemini Enterprise Agent Platform APIs. Credentials can be obtained from
-      environment variables and default credentials. For more information, see
-      `Set up Application Default Credentials
+      Gemini Enterprise API. Credentials can be obtained from environment
+      variables and default credentials. For more information, see `Set up
+      Application Default Credentials
       <https://cloud.google.com/docs/authentication/provide-credentials-adc>`_.
-      Applies to the Vertex AI API only.
+      Applies to the Gemini Enterprise API only.
     project: The `Google Cloud project ID
       <https://cloud.google.com/vertex-ai/docs/start/cloud-environment>`_ to use
       for quota. Can be obtained from environment variables (for example,
-      ``GOOGLE_CLOUD_PROJECT``). Applies to the Vertex AI API only. Find your
-      `Google Cloud project ID
+      ``GOOGLE_CLOUD_PROJECT``). Applies to the Gemini Enterprise API only. Find
+      your `Google Cloud project ID
       <https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects>`_.
     location: The `location
       <https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations>`_
       to send API requests to (for example, ``us-central1``). Can be obtained
-      from environment variables. Applies to the Vertex AI API only.
+      from environment variables. Applies to the Gemini Enterprise API only.
     debug_config: Config settings that control network behavior of the client.
       This is typically used when running test code.
     http_options: Http options to use for the client. These options will be
@@ -349,7 +356,7 @@ class Client:
 
     client = genai.Client(api_key='my-api-key')
 
-  Usage for the Gemini Enterprise Agent Platform API:
+  Usage for the Gemini Enterprise API:
 
   .. code-block:: python
 
@@ -376,27 +383,26 @@ class Client:
 
     Args:
        enterprise (bool): Indicates whether the client should use the Gemini
-         Enterprise Agent Platform endpoints (previously Vertex AI API).
-         Defaults to False (uses Gemini Developer API endpoints). When
-         `enterprise` and `vertexai` are both set, and they have conflicting
-         values, a `ValueError` will be raised.
+         Enterprise API endpoints. Defaults to False (uses Gemini Developer API
+         endpoints). When `enterprise` and `vertexai` are both set, and they
+         have conflicting values, a `ValueError` will be raised.
        vertexai (bool): Legacy flag for `enterprise`.
        api_key (str): The `API key <https://aistudio.google.com/docs/api-key>`_
-         to use for authentication. Applies to the Gemini Developer API only.
+         to use for authentication.
        credentials (google.auth.credentials.Credentials): The credentials to use
-         for authentication when calling the Vertex AI APIs. Credentials can be
-         obtained from environment variables and default credentials. For more
-         information, see `Set up Application Default Credentials
+         for authentication when calling the Gemini Enterprise API. Credentials
+         can be obtained from environment variables and default credentials. For
+         more information, see `Set up Application Default Credentials
          <https://cloud.google.com/docs/authentication/provide-credentials-adc>`_.
-         Applies to the Vertex AI API only.
+         Applies to the Gemini Enterprise API only.
        project (str): The `Google Cloud project ID
          <https://cloud.google.com/vertex-ai/docs/start/cloud-environment>`_ to
          use for quota. Can be obtained from environment variables (for example,
-         ``GOOGLE_CLOUD_PROJECT``). Applies to the Vertex AI API only.
+         ``GOOGLE_CLOUD_PROJECT``). Applies to the Gemini Enterprise API only.
        location (str): The `location
          <https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations>`_
          to send API requests to (for example, ``us-central1``). Can be obtained
-         from environment variables. Applies to the Vertex AI API only.
+         from environment variables. Applies to the Gemini Enterprise API only.
        debug_config (DebugConfig): Config settings that control network behavior
          of the client. This is typically used when running test code.
        http_options (Union[HttpOptions, HttpOptionsDict]): Http options to use
@@ -637,8 +643,18 @@ class Client:
 
   @property
   def vertexai(self) -> bool:
-    """Returns whether the client is using the Vertex AI API."""
+    """Returns whether the client is using the Gemini Enterprise API."""
     return self._api_client.vertexai or False
+
+  @property
+  def is_default_api_version(self) -> bool:
+    """Returns True if no API version was explicitly configured.
+
+    Specifically, returns True when no API version was configured via
+    `http_options` or the `GOOGLE_GENAI_API_VERSION` environment variable, so
+    the client is using the SDK's default API version for its backend.
+    """
+    return self._api_client.is_default_api_version
 
   def close(self) -> None:
     """Closes the synchronous client explicitly.

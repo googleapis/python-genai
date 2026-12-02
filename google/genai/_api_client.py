@@ -1326,6 +1326,9 @@ class BaseApiClient:
           if env_api_version == 'beta'
           else (env_api_version or GOOGLE_AI_API_DEFAULT_VERSION)
       )
+    self.is_default_api_version: bool = (
+        validated_http_options.api_version is None and not env_api_version
+    )
     # Default options for both clients.
     self._http_options.headers = {'Content-Type': 'application/json'}
     if self.api_key:
