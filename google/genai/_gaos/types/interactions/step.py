@@ -43,6 +43,7 @@ from .processingcallstep import ProcessingCallStep, ProcessingCallStepParam
 from .processingresultstep import ProcessingResultStep, ProcessingResultStepParam
 from .retrievalcallstep import RetrievalCallStep, RetrievalCallStepParam
 from .retrievalresultstep import RetrievalResultStep, RetrievalResultStepParam
+from .systeminputstep import SystemInputStep, SystemInputStepParam
 from .thoughtstep import ThoughtStep, ThoughtStepParam
 from .toolsearchcallstep import ToolSearchCallStep, ToolSearchCallStepParam
 from .toolsearchresultstep import ToolSearchResultStep, ToolSearchResultStepParam
@@ -61,25 +62,26 @@ StepParam = TypeAliasType(
     Union[
         UserInputStepParam,
         ThoughtStepParam,
-        FileSearchCallStepParam,
+        ProcessingCallStepParam,
         FileSearchResultStepParam,
         ProcessingResultStepParam,
-        ProcessingCallStepParam,
+        FileSearchCallStepParam,
         ModelOutputStepParam,
-        GoogleMapsCallStepParam,
+        SystemInputStepParam,
         ToolSearchResultStepParam,
+        GoogleMapsCallStepParam,
+        URLContextCallStepParam,
+        GoogleMapsResultStepParam,
         ToolSearchCallStepParam,
         CodeExecutionCallStepParam,
-        GoogleMapsResultStepParam,
-        RetrievalResultStepParam,
-        URLContextCallStepParam,
         FunctionCallStepParam,
-        MCPServerToolCallStepParam,
+        RetrievalResultStepParam,
         RetrievalCallStepParam,
         MCPServerToolResultStepParam,
-        GoogleSearchResultStepParam,
         GoogleSearchCallStepParam,
+        GoogleSearchResultStepParam,
         FunctionResultStepParam,
+        MCPServerToolCallStepParam,
         URLContextResultStepParam,
         CodeExecutionResultStepParam,
     ],
@@ -119,6 +121,7 @@ _STEP_VARIANTS: dict[str, Any] = {
     "processing_result": ProcessingResultStep,
     "retrieval_call": RetrievalCallStep,
     "retrieval_result": RetrievalResultStep,
+    "system_input": SystemInputStep,
     "thought": ThoughtStep,
     "tool_search_call": ToolSearchCallStep,
     "tool_search_result": ToolSearchResultStep,
@@ -147,6 +150,7 @@ Step = Annotated[
         ProcessingResultStep,
         RetrievalCallStep,
         RetrievalResultStep,
+        SystemInputStep,
         ThoughtStep,
         ToolSearchCallStep,
         ToolSearchResultStep,

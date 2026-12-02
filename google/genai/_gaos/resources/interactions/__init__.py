@@ -120,6 +120,7 @@ from ...types.interactions.step import Step
 from ...types.interactions.stepdelta import StepDelta
 from ...types.interactions.stepstart import StepStart
 from ...types.interactions.stepstop import StepStop
+from ...types.interactions.systeminputstep import SystemInputStep
 from ...types.interactions.textcontent import TextContent
 from ...types.interactions.textresponseformat import TextResponseFormat
 from ...types.interactions.thinkinglevel import ThinkingLevel
@@ -166,6 +167,7 @@ from . import placecitation
 from . import retrievalcalldelta
 from . import retrievalcallstep
 from . import stepdelta
+from . import systeminputstep
 from . import tool
 from . import transcriptionmode
 from . import urlcontextcallstep
@@ -261,6 +263,7 @@ __all__ = [
     "StepDelta",
     "StepStart",
     "StepStop",
+    "SystemInputStep",
     "TextContent",
     "TextResponseFormat",
     "ThinkingLevel",
@@ -305,6 +308,7 @@ __all__ = [
     "retrievalcalldelta",
     "retrievalcallstep",
     "stepdelta",
+    "systeminputstep",
     "tool",
     "transcriptionmode",
     "urlcontextcallstep",
