@@ -6026,8 +6026,8 @@ class Models(_api_module.BaseModule):
   ) -> types.GenerateContentResponse:
     """Makes an API request to generate content using a model.
 
-    For the `model` parameter, supported formats for Gemini Enterprise Agent
-    Platform API include:
+    For the `model` parameter, supported formats for Gemini platform API
+    include:
     - The Gemini model ID, for example: 'gemini-3.8-flash'
     - The full resource name starts with 'projects/', for example:
       'projects/my-project-id/locations/us-central1/publishers/google/models/gemini-3.8-flash'
@@ -6205,8 +6205,8 @@ class Models(_api_module.BaseModule):
   ) -> Iterator[types.GenerateContentResponse]:
     """Makes an API request to generate content using a model and yields the model's response in chunks.
 
-    For the `model` parameter, supported formats for Gemini Enterprise Agent
-    Platform API include:
+    For the `model` parameter, supported formats for Gemini platform API
+    include:
     - The Gemini model ID, for example: 'gemini-3.8-flash'
     - The full resource name starts with 'projects/', for example:
       'projects/my-project-id/locations/us-central1/publishers/google/models/gemini-3.8-flash'
@@ -8473,8 +8473,8 @@ class AsyncModels(_api_module.BaseModule):
   ) -> AsyncIterator[types.GenerateContentResponse]:
     """Makes an API request to generate content using a model and yields the model's response in chunks.
 
-    For the `model` parameter, supported formats for Gemini Enterprise Agent
-    Platform API include:
+    For the `model` parameter, supported formats for Gemini platform API
+    include:
     - The Gemini model ID, for example: 'gemini-3.8-flash'
     - The full resource name starts with 'projects/', for example:
       'projects/my-project-id/locations/us-central1/publishers/google/models/gemini-3.8-flash'

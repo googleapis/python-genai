@@ -306,14 +306,14 @@ class Client:
   """Client for making synchronous requests.
 
   Use this client to make a request to the Gemini Developer API or Gemini
-  Enterprise API and then wait for the response.
+  platform and then wait for the response.
 
   To initialize the client, provide the required arguments either directly
   or by using environment variables. Gemini Developer API and Gemini Enterprise
   API users can pass `api_key="your-api-key"` or define
   `GOOGLE_API_KEY="your-api-key"` as an environment variable.
 
-  Gemini Enterprise API users can provide input arguments as `enterprise=True,
+  Gemini platform API users can provide input arguments as `enterprise=True,
   project="your-project-id", location="us-central1"` or by defining
   `GOOGLE_GENAI_USE_ENTERPRISE=true`, `GOOGLE_CLOUD_PROJECT` and
   `GOOGLE_CLOUD_LOCATION` environment variables.
@@ -322,12 +322,12 @@ class Client:
     api_key: The `API key <https://aistudio.google.com/docs/api-key>`_ to use
       for authentication.
     enterprise (bool): Indicates whether the client should use the Gemini
-      Enterprise API endpoints. Defaults to False (uses Gemini Developer API
+      platform endpoints. Defaults to False (uses Gemini Developer API
       endpoints). When `enterprise` and `vertexai` are both set, and they have
       conflicting values, a `ValueError` will be raised.
     vertexai (bool): Legacy flag for `enterprise`.
     credentials: The credentials to use for authentication when calling the
-      Gemini Enterprise API. Credentials can be obtained from environment
+      Gemini platform APIs. Credentials can be obtained from environment
       variables and default credentials. For more information, see `Set up
       Application Default Credentials
       <https://cloud.google.com/docs/authentication/provide-credentials-adc>`_.
@@ -356,7 +356,7 @@ class Client:
 
     client = genai.Client(api_key='my-api-key')
 
-  Usage for the Gemini Enterprise API:
+  Usage for the Gemini platform API:
 
   .. code-block:: python
 
@@ -383,7 +383,7 @@ class Client:
 
     Args:
        enterprise (bool): Indicates whether the client should use the Gemini
-         Enterprise API endpoints. Defaults to False (uses Gemini Developer API
+         platform endpoints. Defaults to False (uses Gemini Developer API
          endpoints). When `enterprise` and `vertexai` are both set, and they
          have conflicting values, a `ValueError` will be raised.
        vertexai (bool): Legacy flag for `enterprise`.

@@ -28,7 +28,7 @@ APIs.
 > Major version 3 changes:
 >
 > * **Default Gemini Developer API version is now `v1` (was `v1beta`).**
->   Gemini platform (formerly Gemini Enterprise Agent Platform and Vertex AI) clients are unaffected and still default to
+>   Gemini platform (formerly Vertex AI) clients are unaffected and still default to
 >   `v1beta1`.
 >     * The `gemini-flash-latest`, `gemini-flash-lite-latest` and
 >       `gemini-pro-latest` aliases exist only on `v1beta`. Use a specific
@@ -66,7 +66,7 @@ To ensure your AI coding helper (such as Antigravity, Claude Code, Cursor, or ot
 Depending on your target platform, use the corresponding Agent Skill repository:
 
 *   **Gemini Developer API**: Use the [google-gemini/gemini-skills](https://github.com/google-gemini/gemini-skills) repository.
-*   **Gemini platform (formerly Gemini Enterprise Agent Platform and Vertex AI)**: Use the [google/skills](https://github.com/google/skills/tree/main/skills/cloud/gemini-api) repository.
+*   **Gemini platform (formerly Vertex AI)**: Use the [google/skills](https://github.com/google/skills/tree/main/skills/cloud/gemini-api) repository.
 
 ## Installation
 

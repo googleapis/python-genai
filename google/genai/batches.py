@@ -1959,9 +1959,8 @@ class Batches(_api_module.BaseModule):
     Args:
       name (str): A fully-qualified BatchJob resource name or ID.
         Example: "projects/.../locations/.../batchPredictionJobs/456" or "456"
-          when project and location are initialized in the Gemini Enterprise
-          Agent Platform client. Or "batches/abc" using the Gemini Developer AI
-          client.
+          when project and location are initialized in the Gemini platform
+          client. Or "batches/abc" using the Gemini Developer AI client.
 
     Returns:
       A BatchJob object that contains details about the batch job.
@@ -2297,11 +2296,10 @@ class Batches(_api_module.BaseModule):
 
     Args:
       model (str): The model to use for the batch job.
-      src: The source of the batch job. Currently Gemini Enterprise Agent
-        Platform supports GCS URI(-s) or BigQuery URI. Example:
-        "gs://path/to/input/data" or "bq://projectId.bqDatasetId.bqTableId".
-        Gemini Developer API supports List of inlined_request, or file name.
-        Example: "files/file_name".
+      src: The source of the batch job. Currently Gemini platform supports GCS
+        URI(-s) or BigQuery URI. Example: "gs://path/to/input/data" or
+        "bq://projectId.bqDatasetId.bqTableId". Gemini Developer API supports
+        List of inlined_request, or file name. Example: "files/file_name".
       config (CreateBatchJobConfig): Optional configuration for the batch job.
 
     Returns:
@@ -2583,9 +2581,8 @@ class AsyncBatches(_api_module.BaseModule):
     Args:
       name (str): A fully-qualified BatchJob resource name or ID.
         Example: "projects/.../locations/.../batchPredictionJobs/456" or "456"
-          when project and location are initialized in the Gemini Enterprise
-          Agent Platform client. Or "batches/abc" using the Gemini Developer AI
-          client.
+          when project and location are initialized in the Gemini platform
+          client. Or "batches/abc" using the Gemini Developer AI client.
 
     Returns:
       A BatchJob object that contains details about the batch job.
@@ -2927,11 +2924,10 @@ class AsyncBatches(_api_module.BaseModule):
 
     Args:
       model (str): The model to use for the batch job.
-      src: The source of the batch job. Currently Gemini Enterprise Agent
-        Platform supports GCS URI(-s) or BigQuery URI. Example:
-        "gs://path/to/input/data" or "bq://projectId.bqDatasetId.bqTableId".
-        Gemini Develop API supports List of inlined_request, or file name.
-        Example: "files/file_name".
+      src: The source of the batch job. Currently Gemini platform supports GCS
+        URI(-s) or BigQuery URI. Example: "gs://path/to/input/data" or
+        "bq://projectId.bqDatasetId.bqTableId". Gemini Develop API supports List
+        of inlined_request, or file name. Example: "files/file_name".
       config (CreateBatchJobConfig): Optional configuration for the batch job.
 
     Returns:
