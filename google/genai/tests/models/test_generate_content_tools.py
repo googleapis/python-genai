@@ -14,24 +14,23 @@
 #
 
 import collections
+import contextlib
+import json
 import logging
 import os
 import sys
 import typing
+from unittest import mock
 
 import pydantic
 import pytest
 
+from ... import _mcp_utils
 from ... import _transformers as t
+from ... import client as client_lib
 from ... import errors
 from ... import types
 from .. import pytest_helper
-
-
-import contextlib
-from unittest import mock
-import pytest
-from ... import _mcp_utils
 
 try:
   from mcp import types as mcp_types
@@ -2247,3 +2246,43 @@ def test_stream_afc_thoughts(client):
   assert function_calls[0].name == 'add_numbers'
   assert function_calls[0].args == {'a': 1234567.89, 'b': 9876543.21}
   assert len(text_chunks) == 1
+
+
+def test_tool_config_serializes_camel_case(
+    use_vertex, replays_prefix, http_options
+):
+  del replays_prefix, http_options
+  mock_client = client_lib.Client(vertexai=use_vertex, api_key='fake-key')
+  captured: list[dict[str, typing.Any]] = []
+
+  def fake_request(http_method, path, request_dict, http_opts=None):
+    del http_method, path, http_opts
+    captured.append(request_dict)
+    return types.HttpResponse(headers={}, body=json.dumps({'candidates': []}))
+
+  with mock.patch.object(
+      mock_client._api_client, 'request', side_effect=fake_request
+  ):
+    mock_client.models.generate_content(
+        model='gemini-2.5-flash',
+        contents='hello',
+        config=types.GenerateContentConfig(
+            tool_config=types.ToolConfig(
+                function_calling_config=types.FunctionCallingConfig(
+                    mode=types.FunctionCallingConfigMode.NONE
+                ),
+                retrieval_config=types.RetrievalConfig(
+                    lat_lng=types.LatLng(latitude=37.4, longitude=-122.1)
+                ),
+                include_server_side_tool_invocations=True,
+            )
+        ),
+    )
+
+  assert len(captured) == 1
+  tool_config = captured[0]['toolConfig']
+  assert tool_config['functionCallingConfig'] == {'mode': 'NONE'}
+  assert tool_config['retrievalConfig'] == {
+      'lat_lng': {'latitude': 37.4, 'longitude': -122.1}
+  }
+  assert tool_config['includeServerSideToolInvocations'] is True
