@@ -695,27 +695,6 @@ class UrlRetrievalStatus(_common.CaseInSensitiveEnum):
   """Url retrieval is failed because the content is unsafe. This enum value is not supported in Vertex AI."""
 
 
-class BlockedReason(_common.CaseInSensitiveEnum):
-  """Output only. The reason why the prompt was blocked."""
-
-  BLOCKED_REASON_UNSPECIFIED = 'BLOCKED_REASON_UNSPECIFIED'
-  """The blocked reason is unspecified."""
-  SAFETY = 'SAFETY'
-  """The prompt was blocked for safety reasons."""
-  OTHER = 'OTHER'
-  """The prompt was blocked for other reasons. For example, it may be due to the prompt's language, or because it contains other harmful content."""
-  BLOCKLIST = 'BLOCKLIST'
-  """The prompt was blocked because it contains a term from the terminology blocklist."""
-  PROHIBITED_CONTENT = 'PROHIBITED_CONTENT'
-  """The prompt was blocked because it contains prohibited content."""
-  IMAGE_SAFETY = 'IMAGE_SAFETY'
-  """The prompt was blocked because it contains content that is unsafe for image generation."""
-  MODEL_ARMOR = 'MODEL_ARMOR'
-  """The prompt was blocked by Model Armor. This enum value is not supported in Gemini API."""
-  JAILBREAK = 'JAILBREAK'
-  """The prompt was blocked as a jailbreak attempt. This enum value is not supported in Gemini API."""
-
-
 class TrafficType(_common.CaseInSensitiveEnum):
   """Output only.
 
@@ -751,6 +730,27 @@ class MediaModality(_common.CaseInSensitiveEnum):
   """The `Part` contains audio."""
   DOCUMENT = 'DOCUMENT'
   """The `Part` contains a document, such as a PDF."""
+
+
+class BlockedReason(_common.CaseInSensitiveEnum):
+  """Output only. The reason why the prompt was blocked."""
+
+  BLOCKED_REASON_UNSPECIFIED = 'BLOCKED_REASON_UNSPECIFIED'
+  """The blocked reason is unspecified."""
+  SAFETY = 'SAFETY'
+  """The prompt was blocked for safety reasons."""
+  OTHER = 'OTHER'
+  """The prompt was blocked for other reasons. For example, it may be due to the prompt's language, or because it contains other harmful content."""
+  BLOCKLIST = 'BLOCKLIST'
+  """The prompt was blocked because it contains a term from the terminology blocklist."""
+  PROHIBITED_CONTENT = 'PROHIBITED_CONTENT'
+  """The prompt was blocked because it contains prohibited content."""
+  IMAGE_SAFETY = 'IMAGE_SAFETY'
+  """The prompt was blocked because it contains content that is unsafe for image generation."""
+  MODEL_ARMOR = 'MODEL_ARMOR'
+  """The prompt was blocked by Model Armor. This enum value is not supported in Gemini API."""
+  JAILBREAK = 'JAILBREAK'
+  """The prompt was blocked as a jailbreak attempt. This enum value is not supported in Gemini API."""
 
 
 class ModelStage(_common.CaseInSensitiveEnum):
@@ -8890,50 +8890,6 @@ class CandidateDict(TypedDict, total=False):
 CandidateOrDict = Union[Candidate, CandidateDict]
 
 
-class GenerateContentResponsePromptFeedback(_common.BaseModel):
-  """Content filter results for a prompt sent in the request.
-
-  Note: This is sent only in the first stream chunk and only if no candidates
-  were generated due to content violations.
-  """
-
-  block_reason: Optional[BlockedReason] = Field(
-      default=None,
-      description="""Output only. The reason why the prompt was blocked.""",
-  )
-  block_reason_message: Optional[str] = Field(
-      default=None,
-      description="""Output only. A readable message that explains the reason why the prompt was blocked. This field is not supported in Gemini API.""",
-  )
-  safety_ratings: Optional[list[SafetyRating]] = Field(
-      default=None,
-      description="""Output only. A list of safety ratings for the prompt. There is one rating per category.""",
-  )
-
-
-class GenerateContentResponsePromptFeedbackDict(TypedDict, total=False):
-  """Content filter results for a prompt sent in the request.
-
-  Note: This is sent only in the first stream chunk and only if no candidates
-  were generated due to content violations.
-  """
-
-  block_reason: Optional[BlockedReason]
-  """Output only. The reason why the prompt was blocked."""
-
-  block_reason_message: Optional[str]
-  """Output only. A readable message that explains the reason why the prompt was blocked. This field is not supported in Gemini API."""
-
-  safety_ratings: Optional[list[SafetyRatingDict]]
-  """Output only. A list of safety ratings for the prompt. There is one rating per category."""
-
-
-GenerateContentResponsePromptFeedbackOrDict = Union[
-    GenerateContentResponsePromptFeedback,
-    GenerateContentResponsePromptFeedbackDict,
-]
-
-
 class ModalityTokenCount(_common.BaseModel):
   """Represents a breakdown of token usage by modality.
 
@@ -8975,11 +8931,7 @@ ModalityTokenCountOrDict = Union[ModalityTokenCount, ModalityTokenCountDict]
 
 
 class GenerateContentResponseUsageMetadata(_common.BaseModel):
-  """Usage metadata about the content generation request and response.
-
-  This message provides a detailed breakdown of token usage and other relevant
-  metrics. This data type is not supported in Gemini API.
-  """
+  """Usage metadata about the content generation request and response."""
 
   cache_tokens_details: Optional[list[ModalityTokenCount]] = Field(
       default=None,
@@ -9025,6 +8977,9 @@ class GenerateContentResponseUsageMetadata(_common.BaseModel):
       default=None,
       description="""Output only. The traffic type for this request.""",
   )
+  service_tier: Optional[ServiceTier] = Field(
+      default=None, description="""Output only. Service tier of the request."""
+  )
   _initial_prompt_token_count: Optional[int] = pydantic.PrivateAttr(
       default=None
   )
@@ -9038,11 +8993,7 @@ class GenerateContentResponseUsageMetadata(_common.BaseModel):
 
 
 class GenerateContentResponseUsageMetadataDict(TypedDict, total=False):
-  """Usage metadata about the content generation request and response.
-
-  This message provides a detailed breakdown of token usage and other relevant
-  metrics. This data type is not supported in Gemini API.
-  """
+  """Usage metadata about the content generation request and response."""
 
   cache_tokens_details: Optional[list[ModalityTokenCountDict]]
   """Output only. A detailed breakdown of the token count for each modality in the cached content."""
@@ -9077,10 +9028,57 @@ class GenerateContentResponseUsageMetadataDict(TypedDict, total=False):
   traffic_type: Optional[TrafficType]
   """Output only. The traffic type for this request."""
 
+  service_tier: Optional[ServiceTier]
+  """Output only. Service tier of the request."""
+
 
 GenerateContentResponseUsageMetadataOrDict = Union[
     GenerateContentResponseUsageMetadata,
     GenerateContentResponseUsageMetadataDict,
+]
+
+
+class GenerateContentResponsePromptFeedback(_common.BaseModel):
+  """Content filter results for a prompt sent in the request.
+
+  Note: This is sent only in the first stream chunk and only if no candidates
+  were generated due to content violations.
+  """
+
+  block_reason: Optional[BlockedReason] = Field(
+      default=None,
+      description="""Output only. The reason why the prompt was blocked.""",
+  )
+  block_reason_message: Optional[str] = Field(
+      default=None,
+      description="""Output only. A readable message that explains the reason why the prompt was blocked. This field is not supported in Gemini API.""",
+  )
+  safety_ratings: Optional[list[SafetyRating]] = Field(
+      default=None,
+      description="""Output only. A list of safety ratings for the prompt. There is one rating per category.""",
+  )
+
+
+class GenerateContentResponsePromptFeedbackDict(TypedDict, total=False):
+  """Content filter results for a prompt sent in the request.
+
+  Note: This is sent only in the first stream chunk and only if no candidates
+  were generated due to content violations.
+  """
+
+  block_reason: Optional[BlockedReason]
+  """Output only. The reason why the prompt was blocked."""
+
+  block_reason_message: Optional[str]
+  """Output only. A readable message that explains the reason why the prompt was blocked. This field is not supported in Gemini API."""
+
+  safety_ratings: Optional[list[SafetyRatingDict]]
+  """Output only. A list of safety ratings for the prompt. There is one rating per category."""
+
+
+GenerateContentResponsePromptFeedbackOrDict = Union[
+    GenerateContentResponsePromptFeedback,
+    GenerateContentResponsePromptFeedbackDict,
 ]
 
 
