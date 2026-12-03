@@ -1911,8 +1911,16 @@ class BaseApiClient:
       # Enable custom url if auth is not sufficient.
       return http_options.base_url or self.custom_base_url
     url_parts = urlparse(http_options.base_url)
-    url = url_parts._replace(scheme='wss').geturl()  # type: ignore[arg-type]
-    if self._websocket_use_mtls_endpoint:
+    raw_scheme = (
+        url_parts.scheme.decode('utf-8')
+        if isinstance(url_parts.scheme, bytes)
+        else url_parts.scheme
+    )
+    scheme = {'http': 'ws', 'https': 'wss'}.get(
+        raw_scheme, raw_scheme or 'wss'
+    )
+    url = url_parts._replace(scheme=scheme).geturl()  # type: ignore[arg-type]
+    if self._websocket_use_mtls_endpoint and scheme == 'wss':
       url = to_mtls_url(url)  # type: ignore[arg-type]
     return url  # type: ignore[return-value]
 
