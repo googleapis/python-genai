@@ -59,6 +59,51 @@ def test_value_int_annotation_float():
   )
 
 
+def test_value_int_annotation_optional_float():
+  # Whole numbers arrive as int after
+  # convert_number_values_for_function_call_args, and must still be
+  # accepted when float appears inside a union annotation.
+  assert (
+      convert_if_exist_pydantic_model(
+          21, Optional[float], 'param_name', 'func_name'
+      )
+      == 21
+  )
+  assert (
+      convert_if_exist_pydantic_model(
+          21, Union[float, None], 'param_name', 'func_name'
+      )
+      == 21
+  )
+  # The int member is written first, so it wins for an int value.
+  assert (
+      convert_if_exist_pydantic_model(
+          21, Union[int, float], 'param_name', 'func_name'
+      )
+      == 21
+  )
+  assert (
+      convert_if_exist_pydantic_model(
+          None, Optional[float], 'param_name', 'func_name'
+      )
+      is None
+  )
+  assert (
+      convert_if_exist_pydantic_model(
+          21.5, Optional[float], 'param_name', 'func_name'
+      )
+      == 21.5
+  )
+  # | in 3.10+
+  if sys.version_info >= (3, 10):
+    assert (
+        convert_if_exist_pydantic_model(
+            21, float | None, 'param_name', 'func_name'
+        )
+        == 21
+    )
+
+
 def test_union_types():
   assert (
       convert_if_exist_pydantic_model(

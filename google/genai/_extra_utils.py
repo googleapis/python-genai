@@ -313,6 +313,15 @@ def convert_if_exist_pydantic_model(
           (get_args(arg) and get_origin(arg) is list)
           or isinstance(value, arg)
           or (isinstance(value, dict) and is_annotation_pydantic_model(arg))
+          # int values are also accepted for a float member of the union,
+          # mirroring the int to float exception in the non-union path
+          # below. bool is excluded because it is an int subclass and a
+          # bool member may appear later in the union.
+          or (
+              isinstance(value, int)
+              and not isinstance(value, bool)
+              and arg is float
+          )
       ):
         try:
           return convert_if_exist_pydantic_model(
