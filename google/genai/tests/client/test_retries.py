@@ -61,6 +61,7 @@ _RETRIED_CODES = (
     502,  # Bad gateway.
     503,  # Service unavailable.
     504,  # Gateway timeout.
+    529,  # Overloaded.
 )
 
 
@@ -124,6 +125,22 @@ def test_retry_args_enabled_with_defaults():
       assert not retry.predicate(e)
 
     assert args['reraise']
+
+
+def test_retry_args_defaults_retry_529_as_server_error():
+  retry = api_client.retry_args(types.HttpRetryOptions())['retry']
+
+  # 529 is a 5xx status, so it is raised as a ServerError, not a ClientError.
+  with pytest.raises(errors.ServerError) as overloaded:
+    errors.APIError.raise_for_response(_httpx_response(529))
+  assert overloaded.value.code == 529
+  assert not isinstance(overloaded.value, errors.ClientError)
+  assert retry.predicate(overloaded.value)
+
+  # 429 stays in the default list.
+  with pytest.raises(errors.ClientError) as too_many_requests:
+    errors.APIError.raise_for_response(_httpx_response(429))
+  assert retry.predicate(too_many_requests.value)
 
 
 def test_retry_wait():
