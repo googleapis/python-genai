@@ -91,6 +91,37 @@ def test_union_types():
         convert_if_exist_pydantic_model(1, int | float, 'param_name', 'func_name')
         == 1
     )
+    assert (
+        convert_if_exist_pydantic_model(
+            21, float | None, 'param_name', 'func_name'
+        )
+        == 21
+    )
+
+  assert (
+      convert_if_exist_pydantic_model(
+          21, Optional[float], 'param_name', 'func_name'
+      )
+      == 21
+  )
+  assert (
+      convert_if_exist_pydantic_model(
+          21, Union[float, str], 'param_name', 'func_name'
+      )
+      == 21
+  )
+  assert (
+      convert_if_exist_pydantic_model(
+          True, Union[float, bool], 'param_name', 'func_name'
+      )
+      is True
+  )
+  with pytest.raises(errors.UnknownFunctionCallArgumentError):
+    convert_if_exist_pydantic_model(
+        True, Optional[float], 'param_name', 'func_name'
+    )
+  with pytest.raises(errors.UnknownFunctionCallArgumentError):
+    convert_if_exist_pydantic_model(True, float, 'param_name', 'func_name')
 
 
 def test_nested_pydantic_model():

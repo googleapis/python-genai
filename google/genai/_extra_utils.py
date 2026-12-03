@@ -312,6 +312,11 @@ def convert_if_exist_pydantic_model(
       if (
           (get_args(arg) and get_origin(arg) is list)
           or isinstance(value, arg)
+          or (
+              arg is float
+              and isinstance(value, int)
+              and not isinstance(value, bool)
+          )
           or (isinstance(value, dict) and is_annotation_pydantic_model(arg))
       ):
         try:
@@ -335,7 +340,11 @@ def convert_if_exist_pydantic_model(
     )
   # the only exception for value and annotation type to be different is int and
   # float. see convert_number_values_for_function_call_args function for context
-  if isinstance(value, int) and annotation is float:
+  if (
+      isinstance(value, int)
+      and not isinstance(value, bool)
+      and annotation is float
+  ):
     return value
   if not isinstance(value, annotation):
     raise errors.UnknownFunctionCallArgumentError(
