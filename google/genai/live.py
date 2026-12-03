@@ -1164,8 +1164,11 @@ class AsyncLive(_api_module.BaseModule):
         headers = {}
       _mcp_utils.set_mcp_usage_header(headers)
 
+    ws_kwargs = dict(self._api_client._websocket_ssl_ctx)
+    if not uri.lower().startswith('wss://'):
+      ws_kwargs.pop('ssl', None)
     async with ws_connect(
-        uri, additional_headers=headers, **self._api_client._websocket_ssl_ctx
+        uri, additional_headers=headers, **ws_kwargs
     ) as ws:
       await ws.send(request)
       try:
