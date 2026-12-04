@@ -780,24 +780,41 @@ def encode_unserializable_types(data: dict[str, object]) -> dict[str, object]:
   if not isinstance(data, dict):
     return data
   for key, value in data.items():
-    if isinstance(value, bytes):
-      processed_data[key] = base64.urlsafe_b64encode(value).decode('ascii')
-    elif isinstance(value, datetime.datetime):
-      processed_data[key] = value.isoformat()
-    elif isinstance(value, dict):
-      processed_data[key] = encode_unserializable_types(value)
-    elif isinstance(value, list):
-      if all(isinstance(v, bytes) for v in value):
-        processed_data[key] = [
-            base64.urlsafe_b64encode(v).decode('ascii') for v in value
-        ]
-      if all(isinstance(v, datetime.datetime) for v in value):
-        processed_data[key] = [v.isoformat() for v in value]
-      else:
-        processed_data[key] = [encode_unserializable_types(v) for v in value]
-    else:
-      processed_data[key] = value
+    processed_data[key] = _encode_unserializable_value(value)
   return processed_data
+
+
+def _encode_unserializable_value(value: object) -> object:
+  """Converts a single value to a json.dumps() compatible value.
+
+  Recurses into dicts, lists and tuples so that unserializable values are
+  converted at any nesting level, including individual elements of mixed
+  lists.
+
+  Args:
+    value: The value to convert.
+
+  Returns:
+    The converted value, or the value unchanged if it is already
+    json.dumps() compatible.
+  """
+  if isinstance(value, bytes):
+    return base64.urlsafe_b64encode(value).decode('ascii')
+  elif isinstance(value, datetime.datetime):
+    # datetime is a subclass of date, so it must be checked first.
+    return value.isoformat()
+  elif isinstance(value, (datetime.date, datetime.time)):
+    return value.isoformat()
+  elif isinstance(value, uuid.UUID):
+    return str(value)
+  elif isinstance(value, enum.Enum):
+    return _encode_unserializable_value(value.value)
+  elif isinstance(value, dict):
+    return encode_unserializable_types(value)
+  elif isinstance(value, (list, tuple)):
+    return [_encode_unserializable_value(v) for v in value]
+  else:
+    return value
 
 
 def experimental_warning(
