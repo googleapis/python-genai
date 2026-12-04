@@ -5,7 +5,7 @@
 
 ### Features
 
-* Retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried ([64da085](https://github.com/googleapis/python-genai/commit/64da085b30118872b95e840de9b870ace481f228))
+* Retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried ([64da085](https://github.com/googleapis/python-genai/commit/64da085b30118872b95e840de9b870ace481f228)) (this feature will be ready after Jan 15 2027)
 
 
 ### Bug Fixes
