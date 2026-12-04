@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.8.0](https://github.com/googleapis/python-genai/compare/v3.7.0...v3.8.0) (2026-12-03)
+
+
+### Features
+
+* Retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried ([64da085](https://github.com/googleapis/python-genai/commit/64da085b30118872b95e840de9b870ace481f228)) (this feature will be ready after Jan 15 2027)
+
+
+### Bug Fixes
+
+* Expose service_tier on GenerateContentResponseUsageMetadata ([d4c3c9e](https://github.com/googleapis/python-genai/commit/d4c3c9efa278a0022392baf8386b0a0e4dec5125))
+* Preserve Candidate.finishMessage in Gemini Developer API responses ([61afc27](https://github.com/googleapis/python-genai/commit/61afc2719e6c42cde1477b8f37421c030eca8ec0))
+
 ## [3.7.0](https://github.com/googleapis/python-genai/compare/v3.6.1...v3.7.0) (2026-12-02)
 
 
