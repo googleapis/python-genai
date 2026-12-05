@@ -452,3 +452,41 @@ async def test_raise_for_async_response_code_exist_json_decoder_error():
         'message': '{"data": {"key1": "value1", "key2"}',
         'status': 'Service Unavailable',
     }
+
+
+@pytest.mark.parametrize('code', [None, 0])
+@pytest.mark.parametrize(
+    'response_json,expected_details',
+    [
+        ('Abnormal closure.', 'Abnormal closure.'),
+        (1006, 1006),
+        (
+            [{'error': {'code': 400}}, {'error': {'code': 500}}],
+            [{'error': {'code': 400}}, {'error': {'code': 500}}],
+        ),
+        (['err'], 'err'),
+        ([], []),
+        (None, None),
+        ({'error': 'string'}, {'error': 'string'}),
+        ({'error': None}, {'error': None}),
+    ],
+)
+def test_constructor_falsy_code_non_dict_response_json(
+    code, response_json, expected_details
+):
+  actual_error = errors.APIError(code, response_json)
+  assert actual_error.code is None
+  assert actual_error.message is None
+  assert actual_error.status is None
+  assert actual_error.details == expected_details
+  assert str(actual_error) == f'None None. {expected_details}'
+
+
+@pytest.mark.parametrize('error_cls', [errors.ClientError, errors.ServerError])
+def test_subclasses_falsy_code_non_dict_response_json(error_cls):
+  actual_error = error_cls(None, 'Abnormal closure.')
+  assert isinstance(actual_error, error_cls)
+  assert actual_error.code is None
+  assert actual_error.message is None
+  assert actual_error.status is None
+  assert actual_error.details == 'Abnormal closure.'
