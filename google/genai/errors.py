@@ -189,7 +189,7 @@ class APIError(Exception):
   @classmethod
   def raise_error(
       cls,
-      status_code: int,
+      status_code: Optional[int],
       response_json: Any,
       response: Optional[
           Union[
@@ -212,6 +212,9 @@ class APIError(Exception):
       ServerError: If the status code is in the 5xx range.
       APIError: For other error status codes.
     """
+    status_code = _resolve_status_code(status_code, response_json)
+    if status_code is None:
+      raise cls(status_code, response_json, response)
     if 400 <= status_code < 500:
       raise ClientError(status_code, response_json, response)
     elif 500 <= status_code < 600:
@@ -280,7 +283,7 @@ class APIError(Exception):
 
   @classmethod
   async def raise_error_async(
-      cls, status_code: int, response_json: Any, response: Optional[
+      cls, status_code: Optional[int], response_json: Any, response: Optional[
           Union['ReplayResponse', 'httpx.Response', 'httpx2.Response', 'aiohttp.ClientResponse']
       ]
   ) -> None:
@@ -297,12 +300,38 @@ class APIError(Exception):
       ServerError: If the status code is in the 5xx range.
       APIError: For other error status codes.
     """
+    status_code = _resolve_status_code(status_code, response_json)
+    if status_code is None:
+      raise cls(status_code, response_json, response)
     if 400 <= status_code < 500:
       raise ClientError(status_code, response_json, response)
     elif 500 <= status_code < 600:
       raise ServerError(status_code, response_json, response)
     else:
       raise cls(status_code, response_json, response)
+
+
+def _resolve_status_code(status_code: Any, response_json: Any) -> Optional[int]:
+  """Returns an int status code, read from the error body if not given.
+
+  Websocket frames may carry the code nested as {"error": {"code": ...}} or
+  not at all, so the caller can pass None. An explicit int status_code always
+  wins, as the HTTP path passes the real response status.
+
+  This mirrors the lookup in APIError._get_code, but only accepts an int: the
+  code picks the exception class here, while _get_code just records whatever
+  value the body carries on the exception.
+  """
+  if isinstance(status_code, int):
+    return status_code
+  if isinstance(response_json, dict):
+    code = response_json.get('code')
+    error = response_json.get('error')
+    if code is None and isinstance(error, dict):
+      code = error.get('code')
+    if isinstance(code, int):
+      return code
+  return None
 
 
 class ClientError(APIError):
