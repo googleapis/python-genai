@@ -487,3 +487,11 @@ async def test_raise_error_async_without_code_reads_nested_error_code():
         None, {'error': {'code': 503, 'status': 'UNAVAILABLE'}}, None
     )
   assert exc_info.value.code == 503
+
+
+def test_raise_error_explicit_status_code_wins_over_body_code():
+  with pytest.raises(errors.ServerError) as exc_info:
+    errors.APIError.raise_error(
+        500, {'error': {'code': 429, 'status': 'RESOURCE_EXHAUSTED'}}, None
+    )
+  assert exc_info.value.code == 500

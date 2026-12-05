@@ -189,7 +189,7 @@ class APIError(Exception):
   @classmethod
   def raise_error(
       cls,
-      status_code: int,
+      status_code: Optional[int],
       response_json: Any,
       response: Optional[
           Union[
@@ -283,7 +283,7 @@ class APIError(Exception):
 
   @classmethod
   async def raise_error_async(
-      cls, status_code: int, response_json: Any, response: Optional[
+      cls, status_code: Optional[int], response_json: Any, response: Optional[
           Union['ReplayResponse', 'httpx.Response', 'httpx2.Response', 'aiohttp.ClientResponse']
       ]
   ) -> None:
@@ -315,7 +315,12 @@ def _resolve_status_code(status_code: Any, response_json: Any) -> Optional[int]:
   """Returns an int status code, read from the error body if not given.
 
   Websocket frames may carry the code nested as {"error": {"code": ...}} or
-  not at all, so the caller can pass None.
+  not at all, so the caller can pass None. An explicit int status_code always
+  wins, as the HTTP path passes the real response status.
+
+  This mirrors the lookup in APIError._get_code, but only accepts an int: the
+  code picks the exception class here, while _get_code just records whatever
+  value the body carries on the exception.
   """
   if isinstance(status_code, int):
     return status_code
