@@ -1,0 +1,30 @@
+name: Gateway Block Diagnostics Unit Tests
+
+on:
+  push:
+    branches:
+      - fix/expose-gateway-other-block-diagnostics-3467
+  pull_request:
+    paths:
+      - 'google/genai/_gateway_diagnostics.py'
+      - 'google/genai/tests/models/test_gateway_block_diagnostics.py'
+
+jobs:
+  pytest-diagnostics:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pytest
+      - name: Run gateway diagnostics unit tests
+        run: |
+          pytest google/genai/tests/models/test_gateway_block_diagnostics.py -v
