@@ -1192,13 +1192,13 @@ def test_model_rebuild_resolves_caller_namespace():
   assert Model(x=1).x == 1
 
 
-
 def test_convert_to_dict_converts_nested_dict_keys():
   """convert_keys=True converts keys at every depth, not only the top level."""
 
   assert _common.convert_to_dict(
       {'a_b': {'c_d': 1}}, convert_keys=True
   ) == {'aB': {'cD': 1}}
+
 
 def test_convert_to_dict_converts_dicts_inside_lists_under_a_key():
   """A list reached through a dict key keeps convert_keys for its items."""
@@ -1207,6 +1207,7 @@ def test_convert_to_dict_converts_dicts_inside_lists_under_a_key():
       {'a_b': [{'c_d': 1}]}, convert_keys=True
   ) == {'aB': [{'cD': 1}]}
 
+
 def test_convert_to_dict_without_convert_keys_leaves_nested_keys():
   """convert_keys=False (the default) leaves keys untouched at every level."""
 
@@ -1214,4 +1215,3 @@ def test_convert_to_dict_without_convert_keys_leaves_nested_keys():
 
   assert _common.convert_to_dict(obj) == obj
   assert _common.convert_to_dict(obj, convert_keys=False) == obj
-  
