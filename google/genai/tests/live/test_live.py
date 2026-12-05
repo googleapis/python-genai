@@ -330,6 +330,54 @@ def test_websocket_base_url_maps_http_and_preserves_ws():
       == 'ws://proxy.internal:8080/vertex'
   )
 
+  https_client = Client(
+      vertexai=True,
+      project='my-project',
+      location='europe-west4',
+      credentials=AnonymousCredentials(),
+      http_options=types.HttpOptions(
+          base_url='https://europe-west4-aiplatform.googleapis.com'
+      ),
+  )
+  assert (
+      https_client._api_client._websocket_base_url()
+      == 'wss://europe-west4-aiplatform.googleapis.com'
+  )
+  https_client._api_client._websocket_use_mtls_endpoint = True
+  assert (
+      https_client._api_client._websocket_base_url()
+      == 'wss://europe-west4-aiplatform.mtls.googleapis.com'
+  )
+
+  ws_mtls_client = Client(
+      vertexai=True,
+      project='my-project',
+      location='europe-west4',
+      credentials=AnonymousCredentials(),
+      http_options=types.HttpOptions(
+          base_url='http://europe-west4-aiplatform.googleapis.com'
+      ),
+  )
+  ws_mtls_client._api_client._websocket_use_mtls_endpoint = True
+  assert (
+      ws_mtls_client._api_client._websocket_base_url()
+      == 'ws://europe-west4-aiplatform.googleapis.com'
+  )
+
+  fallback_client = Client(
+      vertexai=True,
+      project='my-project',
+      location='europe-west4',
+      credentials=AnonymousCredentials(),
+      http_options=types.HttpOptions(
+          base_url='ftp://proxy.internal:8080/vertex'
+      ),
+  )
+  assert (
+      fallback_client._api_client._websocket_base_url()
+      == 'wss://proxy.internal:8080/vertex'
+  )
+
 
 @pytest.mark.asyncio
 async def test_async_live_connect_ws_omits_ssl_kwarg():
