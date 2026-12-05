@@ -452,3 +452,38 @@ async def test_raise_for_async_response_code_exist_json_decoder_error():
         'message': '{"data": {"key1": "value1", "key2"}',
         'status': 'Service Unavailable',
     }
+
+
+def test_raise_error_without_code_reads_nested_error_code():
+  with pytest.raises(errors.ClientError) as exc_info:
+    errors.APIError.raise_error(
+        None,
+        {
+            'error': {
+                'code': 429,
+                'message': 'Resource exhausted',
+                'status': 'RESOURCE_EXHAUSTED',
+            }
+        },
+        None,
+    )
+  assert exc_info.value.code == 429
+  assert exc_info.value.status == 'RESOURCE_EXHAUSTED'
+  assert exc_info.value.message == 'Resource exhausted'
+
+
+def test_raise_error_without_any_code_raises_api_error():
+  with pytest.raises(errors.APIError) as exc_info:
+    errors.APIError.raise_error(None, {'someNewServerMessage': {'foo': 1}}, None)
+  assert type(exc_info.value) is errors.APIError
+  assert exc_info.value.code is None
+  assert exc_info.value.details == {'someNewServerMessage': {'foo': 1}}
+
+
+@pytest.mark.asyncio
+async def test_raise_error_async_without_code_reads_nested_error_code():
+  with pytest.raises(errors.ServerError) as exc_info:
+    await errors.APIError.raise_error_async(
+        None, {'error': {'code': 503, 'status': 'UNAVAILABLE'}}, None
+    )
+  assert exc_info.value.code == 503

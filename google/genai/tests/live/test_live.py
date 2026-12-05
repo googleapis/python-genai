@@ -41,6 +41,7 @@ from ... import _api_client as api_client
 from ... import _common
 from ... import Client
 from ... import client as gl_client
+from ... import errors
 from ... import live
 from ... import types
 
@@ -2942,3 +2943,38 @@ def test_live_client_message_fields_have_send_methods():
         f' {inner_type.__name__} fields: {sorted(missing_params)}'
     )
 
+
+
+@pytest.mark.parametrize('vertexai', [True, False])
+@pytest.mark.asyncio
+async def test_async_session_receive_nested_error_raises_api_error(
+    mock_websocket, vertexai
+):
+  mock_websocket.recv = AsyncMock(
+      return_value=(
+          '{"error": {"code": 429, "message": "Resource exhausted",'
+          ' "status": "RESOURCE_EXHAUSTED"}}'
+      )
+  )
+  session = live.AsyncSession(
+      api_client=mock_api_client(vertexai=vertexai), websocket=mock_websocket
+  )
+  with pytest.raises(errors.ClientError) as exc_info:
+    await session.receive().__anext__()
+  assert exc_info.value.code == 429
+  assert exc_info.value.status == 'RESOURCE_EXHAUSTED'
+
+
+@pytest.mark.parametrize('vertexai', [True, False])
+@pytest.mark.asyncio
+async def test_async_session_receive_unknown_message_raises_api_error(
+    mock_websocket, vertexai
+):
+  mock_websocket.recv = AsyncMock(
+      return_value='{"someNewServerMessage": {"foo": 1}}'
+  )
+  session = live.AsyncSession(
+      api_client=mock_api_client(vertexai=vertexai), websocket=mock_websocket
+  )
+  with pytest.raises(errors.APIError):
+    await session.receive().__anext__()
