@@ -53,6 +53,16 @@ def test_builtin_primitive_types():
   assert actual_response == expected_response
 
 
+def test_optional_float_accepts_whole_number():
+  def set_thermostat(celsius: Union[float, None] = None) -> str:
+    return f'set to {celsius}'
+
+  assert (
+      invoke_function_from_dict_args({'celsius': 21}, set_thermostat)
+      == 'set to 21'
+  )
+
+
 @pytest.mark.skipif(
     sys.version_info < (3, 10),
     reason='| is only supported in Python 3.9 and above.',
