@@ -300,7 +300,8 @@ def convert_if_exist_pydantic_model(
   # example 1: typing.Union[int, float]
   # example 2: int | float equivalent to UnionType[int, float]
   if get_origin(annotation) in (Union, UnionType):
-    for arg in get_args(annotation):
+    args = get_args(annotation)
+    for arg in args:
       if isinstance(value, str) and arg in _STRING_ENCODED_TYPES:
         try:
           return _convert_string_encoded_value(
@@ -312,11 +313,6 @@ def convert_if_exist_pydantic_model(
       if (
           (get_args(arg) and get_origin(arg) is list)
           or isinstance(value, arg)
-          or (
-              arg is float
-              and isinstance(value, int)
-              and not isinstance(value, bool)
-          )
           or (isinstance(value, dict) and is_annotation_pydantic_model(arg))
       ):
         try:
@@ -327,6 +323,14 @@ def convert_if_exist_pydantic_model(
         # in the union type.
         except pydantic.ValidationError:
           continue
+    # Fall back to widening int (excluding bool) to float only after exact
+    # union members have been tried (e.g., Union[float, int]).
+    if (
+        isinstance(value, int)
+        and not isinstance(value, bool)
+        and float in args
+    ):
+      return value
     # if none of the union type is matched, raise error
     raise errors.UnknownFunctionCallArgumentError(
         f'Failed to parse parameter {param_name} for function'
