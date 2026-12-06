@@ -350,6 +350,7 @@ _SCHEMA_MAP_KEYWORDS = frozenset(
         '$defs',
         'definitions',
         'dependentSchemas',
+        'dependencies',
     }
 )
 

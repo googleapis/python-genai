@@ -582,3 +582,68 @@ def test_field_named_default_and_json_pointer_escaping():
   assert schema['properties']['b']['properties']['literal_default'][
       'default'
   ] == {'$ref': '#/$defs/ns~1Item~0v1'}
+
+
+def test_draft07_dependencies_rewrites_schema_refs_and_keeps_property_lists():
+  """Draft-07 `dependencies` rewrites subschema refs even under a `default` key."""
+
+  class ModelA(pydantic.BaseModel):
+
+    @classmethod
+    def model_json_schema(cls, *args: Any, **kwargs: Any) -> dict[str, Any]:
+      del args, kwargs
+      return {
+          'type': 'object',
+          'properties': {'default': {'type': 'string'}},
+          'dependencies': {
+              'default': {'$ref': '#/definitions/Extra'},
+              'other': ['default'],
+          },
+          'definitions': {
+              'Extra': {
+                  'type': 'object',
+                  'properties': {'x': {'type': 'integer'}},
+              },
+          },
+      }
+
+  class ModelB(pydantic.BaseModel):
+
+    @classmethod
+    def model_json_schema(cls, *args: Any, **kwargs: Any) -> dict[str, Any]:
+      del args, kwargs
+      return {
+          'type': 'object',
+          'properties': {'default': {'type': 'string'}},
+          'dependencies': {
+              'default': {'$ref': '#/definitions/Extra'},
+              'other': ['default'],
+          },
+          'definitions': {
+              'Extra': {
+                  'type': 'object',
+                  'properties': {'y': {'type': 'boolean'}},
+              },
+          },
+      }
+
+  def tool(a: ModelA, b: ModelB) -> str:
+    return ''
+
+  decl = afc_util.parse_function_declaration_json_schema(tool, None)
+  schema = decl.parameters_json_schema
+  assert schema is not None
+
+  ref_a = schema['properties']['a']['dependencies']['default']['$ref']
+  ref_b = schema['properties']['b']['dependencies']['default']['$ref']
+  assert ref_a.startswith('#/$defs/')
+  assert ref_b.startswith('#/$defs/')
+  assert ref_a != ref_b
+  assert (
+      _resolve_local_ref(schema, ref_a)['properties']['x']['type'] == 'integer'
+  )
+  assert (
+      _resolve_local_ref(schema, ref_b)['properties']['y']['type'] == 'boolean'
+  )
+  assert schema['properties']['a']['dependencies']['other'] == ['default']
+  assert schema['properties']['b']['dependencies']['other'] == ['default']
