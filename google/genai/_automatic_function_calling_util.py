@@ -342,6 +342,128 @@ def _get_required_fields_from_json_schema(json_schema: dict[str, Any]) -> Option
   return required_fields
 
 
+_NON_SCHEMA_KEYWORDS = frozenset({'const', 'default', 'enum', 'examples'})
+_SCHEMA_MAP_KEYWORDS = frozenset(
+    {
+        'properties',
+        'patternProperties',
+        '$defs',
+        'definitions',
+        'dependentSchemas',
+    }
+)
+
+
+def _escape_json_pointer_token(token: str) -> str:
+  return token.replace('~', '~0').replace('/', '~1')
+
+
+def _rewrite_ref(
+    ref: str,
+    ref_prefix: str,
+    token_map: dict[str, str],
+) -> str:
+  if not ref.startswith(ref_prefix):
+    return ref
+  remainder = ref[len(ref_prefix) :]
+  token, sep, suffix = remainder.partition('/')
+  if token in token_map:
+    return f'#/$defs/{token_map[token]}{sep}{suffix}'
+  return ref
+
+
+def _rewrite_refs(
+    obj: Any,
+    ref_prefix: str,
+    token_map: dict[str, str],
+) -> Any:
+  if isinstance(obj, dict):
+    rewritten: dict[str, Any] = {}
+    for k, v in obj.items():
+      if k == '$ref' and isinstance(v, str):
+        rewritten[k] = _rewrite_ref(v, ref_prefix, token_map)
+      elif k in _SCHEMA_MAP_KEYWORDS and isinstance(v, dict):
+        rewritten[k] = {
+            sub_k: _rewrite_refs(sub_v, ref_prefix, token_map)
+            for sub_k, sub_v in v.items()
+        }
+      elif k in _NON_SCHEMA_KEYWORDS:
+        rewritten[k] = v
+      else:
+        rewritten[k] = _rewrite_refs(v, ref_prefix, token_map)
+    return rewritten
+  if isinstance(obj, list):
+    return [_rewrite_refs(item, ref_prefix, token_map) for item in obj]
+  return obj
+
+
+def _merge_param_defs(
+    param_defs: dict[str, Any],
+    ref_prefix: str,
+    param_name: str,
+    param_schema: dict[str, Any],
+    root_defs: dict[str, Any],
+) -> dict[str, Any]:
+  """Merges a parameter's $defs/definitions into root_defs without collisions."""
+  if not param_defs:
+    return param_schema
+
+  reserved = set(root_defs.keys()) | set(param_defs.keys())
+  rename_map: dict[str, str] = {}
+
+  def _make_token_map() -> dict[str, str]:
+    if ref_prefix == '#/$defs/':
+      return {
+          _escape_json_pointer_token(old): _escape_json_pointer_token(new)
+          for old, new in rename_map.items()
+      }
+    # Definitions promoted from non-$defs containers (e.g. draft-07
+    # 'definitions') always need their $ref prefix updated to '#/$defs/'.
+    return {
+        _escape_json_pointer_token(k): _escape_json_pointer_token(
+            rename_map.get(k, k)
+        )
+        for k in param_defs
+    }
+
+  # Fixed-point loop: renaming a colliding definition rewrites internal $refs
+  # inside sibling definitions of the same parameter, which can cause a
+  # previously equal wrapper definition to now differ from root_defs.
+  while True:
+    token_map = _make_token_map()
+    rewritten_defs: dict[str, Any] = (
+        {
+            k: _rewrite_refs(v, ref_prefix, token_map)
+            for k, v in param_defs.items()
+        }
+        if token_map
+        else param_defs
+    )
+    changed = False
+    for k, rewritten_schema in rewritten_defs.items():
+      if k in rename_map:
+        continue
+      if k in root_defs and rewritten_schema != root_defs[k]:
+        candidate = f'{param_name}_{k}'
+        suffix = 2
+        while candidate in reserved:
+          candidate = f'{param_name}_{k}_{suffix}'
+          suffix += 1
+        reserved.add(candidate)
+        rename_map[k] = candidate
+        changed = True
+    if not changed:
+      break
+
+  if token_map:
+    param_schema = _rewrite_refs(param_schema, ref_prefix, token_map)
+
+  for k, v in rewritten_defs.items():
+    root_defs[rename_map.get(k, k)] = v
+
+  return param_schema
+
+
 def parse_function_declaration_json_schema(
     callable: Callable[..., Any],
     behavior: Optional[types.Behavior]
@@ -349,7 +471,7 @@ def parse_function_declaration_json_schema(
   """Parse function declaration JSON schema from a callable."""
   annotation_under_future = typing.get_type_hints(callable, include_extras=True)
   parameters_properties_json_schema = {}
-  root_defs = {}
+  root_defs: dict[str, Any] = {}
 
   for name, param in inspect.signature(callable).parameters.items():
     if param.kind in (
@@ -361,7 +483,7 @@ def parse_function_declaration_json_schema(
         param = _handle_params_as_deferred_annotations(
             param, annotation_under_future, name
         )
-        json_schema_dict = {}
+        json_schema_dict: dict[str, Any] = {}
         if _extra_utils.is_annotation_pydantic_model(param.annotation):
           json_schema_dict = param.annotation.model_json_schema()
         else:
@@ -376,9 +498,21 @@ def parse_function_declaration_json_schema(
 
         # Extract parameter-level $defs and promote to top-level root_defs
         if '$defs' in json_schema_dict:
-          root_defs.update(json_schema_dict.pop('$defs'))
+          json_schema_dict = _merge_param_defs(
+              json_schema_dict.pop('$defs'),
+              '#/$defs/',
+              name,
+              json_schema_dict,
+              root_defs,
+          )
         if 'definitions' in json_schema_dict:
-          root_defs.update(json_schema_dict.pop('definitions'))
+          json_schema_dict = _merge_param_defs(
+              json_schema_dict.pop('definitions'),
+              '#/definitions/',
+              name,
+              json_schema_dict,
+              root_defs,
+          )
         if param.default is not inspect._empty:
           json_schema_dict['default'] = param.default
         parameters_properties_json_schema[name] = json_schema_dict
