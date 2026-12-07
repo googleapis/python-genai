@@ -811,7 +811,7 @@ def get_usage_header(
   elif isinstance(config, dict):
     config_model = config_cls(**config)
   else:
-    config_model = config
+    config_model = config.model_copy()
 
   # Many configs have http_options, safely initialize it if it's missing
   if not hasattr(config_model, 'http_options'):
@@ -820,10 +820,11 @@ def get_usage_header(
   http_options = getattr(config_model, 'http_options', None)
   if http_options is None:
     http_options = types.HttpOptions()
-    setattr(config_model, 'http_options', http_options)
+  else:
+    http_options = typing.cast(types.HttpOptions, http_options).model_copy()
+  setattr(config_model, 'http_options', http_options)
 
-  http_options = typing.cast(types.HttpOptions, http_options)
-  existing_headers = http_options.headers or {}
+  existing_headers = dict(http_options.headers) if http_options.headers else {}
 
   for header_key in ('user-agent', 'x-goog-api-client'):
     if header_key in existing_headers:

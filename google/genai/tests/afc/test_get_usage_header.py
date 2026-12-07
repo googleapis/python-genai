@@ -138,3 +138,28 @@ def test_get_usage_header_dict_generate_images_config():
   assert config.negative_prompt == 'blue'
   assert config.http_options.headers['user-agent'] == expected_header
   assert config.http_options.headers['x-goog-api-client'] == expected_header
+
+
+def test_get_usage_header_does_not_mutate_input_config():
+  original_headers = {'custom-header': 'value'}
+  original_http_options = types.HttpOptions(headers=original_headers)
+  original_config = types.GenerateContentConfig(
+      http_options=original_http_options
+  )
+
+  updated = get_usage_header(
+      original_config, types.GenerateContentConfig, 'chat'
+  )
+
+  assert updated is not original_config
+  assert updated.http_options is not original_http_options
+  assert original_config.http_options.headers == {'custom-header': 'value'}
+  assert 'user-agent' not in original_headers
+  assert '+chat' in updated.http_options.headers['user-agent']
+
+  config_without_http = types.GenerateContentConfig(temperature=0.2)
+  updated_without_http = get_usage_header(
+      config_without_http, types.GenerateContentConfig, 'chat'
+  )
+  assert config_without_http.http_options is None
+  assert updated_without_http.http_options is not None
