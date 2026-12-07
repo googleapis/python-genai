@@ -163,3 +163,16 @@ def test_get_usage_header_does_not_mutate_input_config():
   )
   assert config_without_http.http_options is None
   assert updated_without_http.http_options is not None
+
+
+def test_get_usage_header_dict_config_with_http_options_object_does_not_mutate():
+  original_headers = {'custom-header': 'value'}
+  original_http_options = types.HttpOptions(headers=original_headers)
+  dict_config = {'temperature': 0.4, 'http_options': original_http_options}
+
+  updated = get_usage_header(dict_config, types.GenerateContentConfig, 'chat')
+
+  assert updated.http_options is not original_http_options
+  assert original_http_options.headers == {'custom-header': 'value'}
+  assert 'user-agent' not in original_headers
+  assert '+chat' in updated.http_options.headers['user-agent']

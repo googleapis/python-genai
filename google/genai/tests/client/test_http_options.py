@@ -314,3 +314,13 @@ def test_patch_http_options_preserves_custom_user_agent_and_api_client():
   assert 'my-app/1.0' in patched.headers['x-goog-api-client']
   assert f'{sdk_label}+chat' in patched.headers['x-goog-api-client']
   assert patched.headers['x-goog-api-client'].count(sdk_label) == 1
+
+
+def test_patch_http_options_replaces_custom_headers_without_sdk_label():
+  original_options = types.HttpOptions(headers={'user-agent': 'my-app/1.0'})
+  patch_options = types.HttpOptions(headers={'user-agent': 'other/2.0'})
+
+  patched = _api_client.patch_http_options(original_options, patch_options)
+
+  assert 'other/2.0' in patched.headers['user-agent']
+  assert 'my-app/1.0' not in patched.headers['user-agent']

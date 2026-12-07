@@ -235,10 +235,13 @@ def _merge_version_header(
       for k, v in headers.items()
       if k.lower() == header_key
   ]
-  if not raw_values:
+  if not raw_values or not any(
+      'google-genai-sdk/' in value for value in raw_values
+  ):
     return None
 
   tokens: list[str] = []
+  seen_lower: set[str] = set()
   has_usage_label = any(
       token.startswith(f'{library_label}+')
       for value in raw_values
@@ -248,7 +251,9 @@ def _merge_version_header(
     for token in value.split():
       if has_usage_label and token == library_label:
         continue
-      if token not in tokens:
+      lower_token = token.lower()
+      if lower_token not in seen_lower:
+        seen_lower.add(lower_token)
         tokens.append(token)
   return ' '.join(tokens)
 
