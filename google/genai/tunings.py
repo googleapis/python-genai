@@ -1610,6 +1610,9 @@ def _Part_to_vertex(
   if getv(from_object, ['audio_metadata']) is not None:
     setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
 
+  if getv(from_object, ['image_metadata']) is not None:
+    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
+
   return to_object
 
 
