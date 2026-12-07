@@ -511,6 +511,79 @@ def test_python_environments_files_download_missing_api_client():
     asyncio.run(async_files_obj.download(environment="env_123", path="src/main.py"))
 
 
+@pytest.mark.parametrize(
+    "bad_env,bad_path",
+    [
+        ("env_123", "../../models"),
+        ("env_123", "src/../../../v1beta/files"),
+        ("env_123", "src/%2e%2e/secret"),
+        ("env_123", "src/..;foo/bar"),
+        ("env_123", "src\\..\\secret"),
+        ("env_123", "src/main.py?extra=1"),
+        ("env_123", "src/main.py#frag"),
+        ("env_123", "src/{api_version}/main.py"),
+        ("env_123", "src/main.py\n"),
+        ("env_123", "src//main.py"),
+        ("env_123", "src/./main.py"),
+        ("env_123", "src/"),
+        ("env_123", "/"),
+        ("env_123", ""),
+        ("", "src/main.py"),
+        ("environments/", "src/main.py"),
+        ("../other", "src/main.py"),
+        ("..;foo", "src/main.py"),
+        ("env_123/extra", "src/main.py"),
+        ("env_123?x=1", "src/main.py"),
+        ("{path}", "src/main.py"),
+        ("env\n1", "src/main.py"),
+    ],
+)
+def test_python_environments_files_traversal_rejected(bad_env, bad_path):
+  files_obj = GeminiNextGenEnvironmentFiles(
+      sdk_config=object(), api_client=object()
+  )
+  async_files_obj = AsyncGeminiNextGenEnvironmentFiles(
+      sdk_config=object(), api_client=object()
+  )
+  with pytest.raises(ValueError):
+    files_obj.download(environment=bad_env, path=bad_path)
+  with pytest.raises(ValueError):
+    files_obj.upload(environment=bad_env, path=bad_path, file=b"data")
+  with pytest.raises(ValueError):
+    asyncio.run(async_files_obj.download(environment=bad_env, path=bad_path))
+  with pytest.raises(ValueError):
+    asyncio.run(
+        async_files_obj.upload(
+            environment=bad_env, path=bad_path, file=b"data"
+        )
+    )
+
+
+def test_python_environments_files_validation_accepts_valid_inputs():
+  assert (
+      GeminiNextGenEnvironmentFiles._validate_environment_id("env_123")
+      == "env_123"
+  )
+  assert (
+      GeminiNextGenEnvironmentFiles._validate_environment_id(
+          "environments/env_123"
+      )
+      == "env_123"
+  )
+  assert (
+      GeminiNextGenEnvironmentFiles._validate_environment_file_path(
+          "/src/main.py"
+      )
+      == "src/main.py"
+  )
+  assert (
+      GeminiNextGenEnvironmentFiles._validate_environment_file_path(
+          "reports/my file.txt"
+      )
+      == "reports/my file.txt"
+  )
+
+
 def test_python_environments_types_and_models():
   file_obj = EnvironmentFile(
       created="2026-07-22T15:18:38Z",
