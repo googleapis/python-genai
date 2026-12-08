@@ -1,5 +1,26 @@
 # Changelog
 
+## [3.8.0](https://github.com/googleapis/python-genai/compare/v3.7.0...v3.8.0) (2026-12-08)
+
+
+### Features
+
+* Add `ImageConfig.background`, `ImageConfig.task` and `Part.image_metadata` ([8b2a15a](https://github.com/googleapis/python-genai/commit/8b2a15a861bd33bfc186309cca4c417c800c8a6e))
+* Add image config, metadata, and citation fields to Interactions API ([fd02881](https://github.com/googleapis/python-genai/commit/fd02881cac7de2ff3ab361d24070be8983c42e25))
+* Retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried ([64da085](https://github.com/googleapis/python-genai/commit/64da085b30118872b95e840de9b870ace481f228))
+
+
+### Bug Fixes
+
+* Expose service_tier on GenerateContentResponseUsageMetadata ([d4c3c9e](https://github.com/googleapis/python-genai/commit/d4c3c9efa278a0022392baf8386b0a0e4dec5125))
+* Preserve Candidate.finishMessage in Gemini Developer API responses ([61afc27](https://github.com/googleapis/python-genai/commit/61afc2719e6c42cde1477b8f37421c030eca8ec0))
+
+
+### Documentation
+
+* Document index fields on StepStart, StepDelta, and StepStop ([f274359](https://github.com/googleapis/python-genai/commit/f2743590e4f5f6dd4f56677b265e0da1fcdbdcae))
+* Fix syntax errors in README.md from_uri examples ([ff42b52](https://github.com/googleapis/python-genai/commit/ff42b525b69cf48a5dcccb45d8ade9a3f3296729))
+
 ## [3.7.0](https://github.com/googleapis/python-genai/compare/v3.6.1...v3.7.0) (2026-12-02)
 
 
