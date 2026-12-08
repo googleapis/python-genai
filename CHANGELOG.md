@@ -7,7 +7,7 @@
 
 * Add `ImageConfig.background`, `ImageConfig.task` and `Part.image_metadata` ([8b2a15a](https://github.com/googleapis/python-genai/commit/8b2a15a861bd33bfc186309cca4c417c800c8a6e))
 * Add image config, metadata, and citation fields to Interactions API ([fd02881](https://github.com/googleapis/python-genai/commit/fd02881cac7de2ff3ab361d24070be8983c42e25))
-* Retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried ([64da085](https://github.com/googleapis/python-genai/commit/64da085b30118872b95e840de9b870ace481f228))
+* Retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried (this feature will be ready after Jan 15 2027) ([64da085](https://github.com/googleapis/python-genai/commit/64da085b30118872b95e840de9b870ace481f228))
 
 
 ### Bug Fixes
