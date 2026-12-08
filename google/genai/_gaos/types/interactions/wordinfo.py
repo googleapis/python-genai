@@ -43,6 +43,12 @@ class WordInfoParam(TypedDict):
     r"""End offset in time of the word relative to the start of the audio.
     Present when timestamp_granularities contains \"word\".
     """
+    language_code: NotRequired[str]
+    r"""Optional. Represents the
+    [IETF BCP-47](https://en.wikipedia.org/wiki/IETF_language_tag) language
+    code of the detected language for this word or segment (e.g. \"en\", \"es\").
+    Populated automatically in `verbatim` transcription mode.
+    """
     speaker: NotRequired[str]
     r"""Optional. Speaker label for this word (e.g. \"spk_1\", \"spk_2\").
     Present when diarization_mode is set in TranscriptionConfig.
@@ -72,6 +78,13 @@ class WordInfo(BaseModel):
     end_offset: Optional[str] = None
     r"""End offset in time of the word relative to the start of the audio.
     Present when timestamp_granularities contains \"word\".
+    """
+
+    language_code: Optional[str] = None
+    r"""Optional. Represents the
+    [IETF BCP-47](https://en.wikipedia.org/wiki/IETF_language_tag) language
+    code of the detected language for this word or segment (e.g. \"en\", \"es\").
+    Populated automatically in `verbatim` transcription mode.
     """
 
     speaker: Optional[str] = None
@@ -110,6 +123,7 @@ class WordInfo(BaseModel):
             [
                 "end_index",
                 "end_offset",
+                "language_code",
                 "speaker",
                 "start_index",
                 "start_offset",
