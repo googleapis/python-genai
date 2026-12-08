@@ -33,11 +33,12 @@ from ..basemodel import (
     current_filtered_dump,
     current_serialization_methods_dump,
 )
+from .imageannotation import ImageAnnotation, ImageAnnotationParam
 from .mediaresolution import MediaResolution
 import pydantic
 from pydantic import model_serializer
 from pydantic.functional_validators import AfterValidator
-from typing import Any, Literal, Optional, Union
+from typing import Any, List, Literal, Optional, Union
 from typing_extensions import Annotated, NotRequired, TypedDict
 
 
@@ -60,6 +61,8 @@ r"""The mime type of the image."""
 class ImageContentParam(TypedDict):
     r"""An image content block."""
 
+    annotations: NotRequired[List[ImageAnnotationParam]]
+    r"""Metadata and annotations for this image."""
     data: NotRequired[Union[str, Base64FileInput]]
     r"""The image content."""
     mime_type: NotRequired[ImageContentMimeType]
@@ -72,6 +75,9 @@ class ImageContentParam(TypedDict):
 
 class ImageContent(BaseModel):
     r"""An image content block."""
+
+    annotations: Optional[List[ImageAnnotation]] = None
+    r"""Metadata and annotations for this image."""
 
     data: Optional[Base64EncodedString] = None
     r"""The image content."""
@@ -97,7 +103,7 @@ class ImageContent(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["data", "mime_type", "resolution", "uri"])
+        optional_fields = set(["annotations", "data", "mime_type", "resolution", "uri"])
         exclude_none = current_exclude_none()
         by_alias = current_by_alias()
         use_field_names = by_alias is False

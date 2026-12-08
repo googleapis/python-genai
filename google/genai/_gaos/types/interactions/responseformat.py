@@ -31,8 +31,8 @@ ResponseFormatParam = TypeAliasType(
     Union[
         TextResponseFormatParam,
         AudioResponseFormatParam,
-        ImageResponseFormatParam,
         VideoResponseFormatParam,
+        ImageResponseFormatParam,
         Dict[str, Any],
     ],
 )
@@ -43,8 +43,8 @@ ResponseFormat = TypeAliasType(
     Union[
         TextResponseFormat,
         AudioResponseFormat,
-        ImageResponseFormat,
         VideoResponseFormat,
+        ImageResponseFormat,
         Dict[str, Any],
     ],
 )

@@ -36,8 +36,8 @@ ContentParam = TypeAliasType(
     "ContentParam",
     Union[
         TextContentParam,
-        ImageContentParam,
         DocumentContentParam,
+        ImageContentParam,
         AudioContentParam,
         VideoContentParam,
     ],

@@ -37,6 +37,8 @@ class URLCitationParam(TypedDict):
 
     end_index: NotRequired[int]
     r"""End of the attributed segment, exclusive."""
+    image_url: NotRequired[str]
+    r"""The URL of the image from the source used for grounding."""
     start_index: NotRequired[int]
     r"""Start of segment of the response that is attributed to this source.
 
@@ -54,6 +56,9 @@ class URLCitation(BaseModel):
 
     end_index: Optional[int] = None
     r"""End of the attributed segment, exclusive."""
+
+    image_url: Optional[str] = None
+    r"""The URL of the image from the source used for grounding."""
 
     start_index: Optional[int] = None
     r"""Start of segment of the response that is attributed to this source.
@@ -82,7 +87,7 @@ class URLCitation(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["end_index", "start_index", "title", "url"])
+        optional_fields = set(["end_index", "image_url", "start_index", "title", "url"])
         exclude_none = current_exclude_none()
         by_alias = current_by_alias()
         use_field_names = by_alias is False

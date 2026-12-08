@@ -47,6 +47,7 @@ from ....types.interactions.googlesearchcalldelta import (
 from ....types.interactions.googlesearchresultdelta import (
     GoogleSearchResultDelta as GoogleSearchResult,
 )
+from ....types.interactions.imageannotationdelta import ImageAnnotationDelta
 from ....types.interactions.imagedelta import ImageDelta as Image
 from ....types.interactions.mcpservertoolcalldelta import (
     MCPServerToolCallDelta as MCPServerToolCall,
@@ -97,6 +98,7 @@ __all__ = [
     "GoogleSearchCall",
     "GoogleSearchResult",
     "Image",
+    "ImageAnnotationDelta",
     "MCPServerToolCall",
     "MCPServerToolResult",
     "Metadata",

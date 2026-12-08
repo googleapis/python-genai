@@ -79,8 +79,12 @@ from ...types.interactions.googlesearchcallstep import GoogleSearchCallStep
 from ...types.interactions.googlesearchresult import GoogleSearchResult
 from ...types.interactions.googlesearchresultstep import GoogleSearchResultStep
 from ...types.interactions.harmcategory import HarmCategory
+from ...types.interactions.imageannotation import ImageAnnotation
+from ...types.interactions.imageconfig import ImageConfig
 from ...types.interactions.imagecontent import ImageContent
+from ...types.interactions.imagemetadata import ImageMetadata
 from ...types.interactions.imageresponseformat import ImageResponseFormat
+from ...types.interactions.imageurlcitation import ImageURLCitation
 from ...types.interactions.inputevent import InputEvent
 from ...types.interactions.interaction import Interaction
 from ...types.interactions.interactionauthtoken import InteractionAuthToken
@@ -223,8 +227,12 @@ __all__ = [
     "GoogleSearchResult",
     "GoogleSearchResultStep",
     "HarmCategory",
+    "ImageAnnotation",
+    "ImageConfig",
     "ImageContent",
+    "ImageMetadata",
     "ImageResponseFormat",
+    "ImageURLCitation",
     "InputEvent",
     "Interaction",
     "InteractionAuthToken",
