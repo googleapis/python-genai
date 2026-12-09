@@ -205,18 +205,18 @@ class SpreadsheetMetadataContentLayer(_common.CaseInSensitiveEnum):
 
 
 class MediaProcessing(_common.CaseInSensitiveEnum):
-  """How the model processes this part's media for understanding.
+  """The strategy used by the model to process this part's media.
 
-  Only meaningful for video parts (`inline_data` or `file_data` with video
-  mime). Non-video parts ignore this field.
+  This field is only meaningful for video parts (`inline_data` or `file_data`
+  with a video MIME type). Non-video parts ignore this field.
   """
 
   MEDIA_PROCESSING_UNSPECIFIED = 'MEDIA_PROCESSING_UNSPECIFIED'
-  """Defaults to model-specific processing."""
+  """Default value. The model uses its specific default processing strategy."""
   STATIC = 'STATIC'
-  """Fixed-rate frame extraction. All frames placed in context."""
+  """Fixed-rate frame extraction. The model extracts frames at a fixed rate and places all of them into the context."""
   AGENTIC = 'AGENTIC'
-  """Model-driven dynamic navigation. Recommended for most use cases."""
+  """Model-driven dynamic navigation. The model dynamically navigates the media. This is recommended for most use cases."""
 
 
 class Outcome(_common.CaseInSensitiveEnum):
@@ -2197,7 +2197,7 @@ class FunctionResponsePart(_common.BaseModel):
   )
   media_processing: Optional[MediaProcessing] = Field(
       default=None,
-      description="""Optional. Processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field.""",
+      description="""Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field.""",
   )
   media_resolution: Optional[PartMediaResolution] = Field(
       default=None, description="""Media resolution for the input media."""
@@ -2307,7 +2307,7 @@ class FunctionResponsePartDict(TypedDict, total=False):
   """URI based data."""
 
   media_processing: Optional[MediaProcessing]
-  """Optional. Processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field."""
+  """Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field."""
 
   media_resolution: Optional[PartMediaResolutionDict]
   """Media resolution for the input media."""
@@ -2741,7 +2741,7 @@ class Part(_common.BaseModel):
   )
   media_processing: Optional[MediaProcessing] = Field(
       default=None,
-      description="""Optional. How the model processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field.""",
+      description="""Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field.""",
   )
   speech_metadata: Optional[SpeechMetadata] = Field(
       default=None,
@@ -3003,7 +3003,7 @@ class PartDict(TypedDict, total=False):
   """Output only. The transcription of the audio part."""
 
   media_processing: Optional[MediaProcessing]
-  """Optional. How the model processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field."""
+  """Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field."""
 
   speech_metadata: Optional[SpeechMetadataDict]
   """Extra metadata associated with the part for speech synthesis, such
