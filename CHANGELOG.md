@@ -1,5 +1,26 @@
 # Changelog
 
+## [3.9.0](https://github.com/googleapis/python-genai/compare/v3.8.0...v3.9.0) (2026-12-09)
+
+
+### Features
+
+* Add language_code to AudioTranscription and WordInfo ([21d0dbd](https://github.com/googleapis/python-genai/commit/21d0dbd27ac6e9c7e82f361c033d401c9e19d50c))
+* Expose `Agent.environment`, `Agent.environment_id`, and `AgentEnvironment` in the GenAI SDKs ([acd9695](https://github.com/googleapis/python-genai/commit/acd9695541a7b4b7fe50467ab5c107d469a80942))
+* Expose cache_control on GenerateContentConfig ([9a23587](https://github.com/googleapis/python-genai/commit/9a23587d9687dce04c041e8b3b2e5aa5bff99431))
+* **interactions:** Add request-level cache_control (mode = off) support ([6db8e6d](https://github.com/googleapis/python-genai/commit/6db8e6d6a3485e6faff0c198c5590ff3b42260d7))
+* Update discovery doc ([b33942f](https://github.com/googleapis/python-genai/commit/b33942f6ffbecf4444bdb9fb20113645d2df973a))
+
+
+### Bug Fixes
+
+* **sdk:** Automatically redact sensitive fields in Python repr/str and Java toString ([c50418d](https://github.com/googleapis/python-genai/commit/c50418dbe6d3310d580fed0e1e539781f0d958cf))
+
+
+### Documentation
+
+* Update AutomaticActivityDetection.prefix_padding_ms docstring ([71596a5](https://github.com/googleapis/python-genai/commit/71596a5b4ab408c9d29bebc08a7125e57e8271d5))
+
 ## [3.8.0](https://github.com/googleapis/python-genai/compare/v3.7.0...v3.8.0) (2026-12-08)
 
 
