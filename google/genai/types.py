@@ -1246,6 +1246,19 @@ class ImageTask(_common.CaseInSensitiveEnum):
   """Generates an image as separate SVG layers."""
 
 
+class RequestCacheControlMode(_common.CaseInSensitiveEnum):
+  """Request-level prefix caching mode.
+
+  Omitting `cache_control` applies the project or platform default. This enum is
+  not supported in Gemini platform.
+  """
+
+  MODE_UNSPECIFIED = 'MODE_UNSPECIFIED'
+  """Unspecified caching mode. Set `mode` explicitly when `cache_control` is provided on the request."""
+  OFF = 'OFF'
+  """Disables all cache writes for this request while still allowing cached-read lookups."""
+
+
 class EmbeddingApiType(_common.CaseInSensitiveEnum):
   """Enum representing the Gemini platform embedding API to use."""
 
@@ -6409,6 +6422,31 @@ GenerationOutputConfigOrDict = Union[
 ]
 
 
+class RequestCacheControl(_common.BaseModel):
+  """Request-level prefix caching controls.
+
+  This data type is not supported in Gemini platform.
+  """
+
+  mode: Optional[RequestCacheControlMode] = Field(
+      default=None,
+      description="""Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default.""",
+  )
+
+
+class RequestCacheControlDict(TypedDict, total=False):
+  """Request-level prefix caching controls.
+
+  This data type is not supported in Gemini platform.
+  """
+
+  mode: Optional[RequestCacheControlMode]
+  """Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default."""
+
+
+RequestCacheControlOrDict = Union[RequestCacheControl, RequestCacheControlDict]
+
+
 class FileStatus(_common.BaseModel):
   """Status of a File that uses a common error model."""
 
@@ -7253,6 +7291,13 @@ class GenerateContentConfig(_common.BaseModel):
       supported in Gemini platform.
       """,
   )
+  cache_control: Optional[RequestCacheControl] = Field(
+      default=None,
+      description="""Request-level prefix caching controls. When omitted, the project or
+      platform default applies. Cannot be combined with `cached_content` unless
+      `mode` is `OFF`. This field is not supported in Gemini platform.
+      """,
+  )
 
   @pydantic.field_validator('response_schema', mode='before')
   @classmethod
@@ -7496,6 +7541,12 @@ class GenerateContentConfigDict(TypedDict, total=False):
   """Configures the logging behavior for a given request. If set, it
       takes precedence over the project-level logging config. This field is not
       supported in Gemini platform.
+      """
+
+  cache_control: Optional[RequestCacheControlDict]
+  """Request-level prefix caching controls. When omitted, the project or
+      platform default applies. Cannot be combined with `cached_content` unless
+      `mode` is `OFF`. This field is not supported in Gemini platform.
       """
 
 

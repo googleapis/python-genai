@@ -1172,6 +1172,9 @@ def _GenerateContentConfig_to_mldev(
   if getv(from_object, ['store']) is not None:
     setv(parent_object, ['store'], getv(from_object, ['store']))
 
+  if getv(from_object, ['cache_control']) is not None:
+    setv(parent_object, ['cacheControl'], getv(from_object, ['cache_control']))
+
   return to_object
 
 
