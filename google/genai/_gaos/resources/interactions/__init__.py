@@ -166,6 +166,7 @@ from . import googlemapsresult
 from . import googlemapsresultstep
 from . import googlesearchcallstep
 from . import googlesearchresultstep
+from . import interaction
 from . import liveinteractioncompletedevent
 from . import placecitation
 from . import retrievalcalldelta
@@ -311,6 +312,7 @@ __all__ = [
     "googlemapsresultstep",
     "googlesearchcallstep",
     "googlesearchresultstep",
+    "interaction",
     "liveinteractioncompletedevent",
     "placecitation",
     "retrievalcalldelta",
