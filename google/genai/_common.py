@@ -733,22 +733,32 @@ class CaseInSensitiveEnum(str, enum.Enum):
 
   @classmethod
   def _missing_(cls, value: Any) -> Any:
-    try:
-      return cls[value.upper()]  # Try to access directly with uppercase
-    except KeyError:
-      try:
-        return cls[value.lower()]  # Try to access directly with lowercase
-      except KeyError:
-        warnings.warn(f'{value} is not a valid {cls.__name__}')
+    if isinstance(value, str):
+      for candidate in (value.upper(), value.lower()):
         try:
-          # Creating a enum instance based on the value
-          # We need to use super() to avoid infinite recursion.
-          unknown_enum_val = super().__new__(cls, value)
-          unknown_enum_val._name_ = str(value)  # pylint: disable=protected-access
-          unknown_enum_val._value_ = value  # pylint: disable=protected-access
-          return unknown_enum_val
-        except:
-          return None
+          return cls[candidate]
+        except KeyError:
+          pass
+      # Accept proto-style class-prefixed wire values (e.g. SERVICE_TIER_STANDARD -> STANDARD).
+      upper_value = value.upper()
+      prefix = f'{re.sub(r"(?<!^)(?=[A-Z])", "_", cls.__name__).upper()}_'
+      if upper_value.startswith(prefix):
+        stripped = upper_value[len(prefix) :]
+        for candidate in (stripped, stripped.lower()):
+          try:
+            return cls[candidate]
+          except KeyError:
+            pass
+    warnings.warn(f'{value} is not a valid {cls.__name__}')
+    try:
+      # Creating a enum instance based on the value
+      # We need to use super() to avoid infinite recursion.
+      unknown_enum_val = super().__new__(cls, value)
+      unknown_enum_val._name_ = str(value)  # pylint: disable=protected-access
+      unknown_enum_val._value_ = value  # pylint: disable=protected-access
+      return unknown_enum_val
+    except:
+      return None
 
 
 def timestamped_unique_name() -> str:

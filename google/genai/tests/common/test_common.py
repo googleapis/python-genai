@@ -1190,3 +1190,54 @@ def test_model_rebuild_resolves_caller_namespace():
 
   assert Model.model_fields["x"].annotation is later_int
   assert Model(x=1).x == 1
+
+
+@pytest.mark.parametrize(
+    "raw_value, expected",
+    [
+        ("STANDARD", types.ServiceTier.STANDARD),
+        ("standard", types.ServiceTier.STANDARD),
+        ("SERVICE_TIER_STANDARD", types.ServiceTier.STANDARD),
+        ("service_tier_standard", types.ServiceTier.STANDARD),
+        ("SERVICE_TIER_FLEX", types.ServiceTier.FLEX),
+        ("SERVICE_TIER_PRIORITY", types.ServiceTier.PRIORITY),
+        ("SERVICE_TIER_UNSPECIFIED", types.ServiceTier.UNSPECIFIED),
+    ],
+)
+def test_service_tier_accepts_prefixed_wire_values_without_warning(
+    raw_value, expected
+):
+  with warnings.catch_warnings(record=True) as captured:
+    warnings.simplefilter("error")
+    parsed = types.ServiceTier(raw_value)
+
+  assert parsed is expected
+  assert not captured
+
+
+def test_service_tier_unknown_prefixed_value_warns():
+  with pytest.warns(UserWarning, match="SERVICE_TIER_FUTURE is not a valid ServiceTier"):
+    parsed = types.ServiceTier("SERVICE_TIER_FUTURE")
+
+  assert parsed.value == "SERVICE_TIER_FUTURE"
+
+
+def test_batch_response_usage_metadata_service_tier_standard_no_warning():
+  from ...batches import _GenerateContentResponse_from_mldev
+
+  with warnings.catch_warnings():
+    warnings.simplefilter("error")
+    response = types.GenerateContentResponse._from_response(
+        response=_GenerateContentResponse_from_mldev(
+            {
+                "usageMetadata": {
+                    "promptTokenCount": 6,
+                    "serviceTier": "SERVICE_TIER_STANDARD",
+                }
+            }
+        ),
+        kwargs={},
+    )
+
+  assert response.usage_metadata is not None
+  assert response.usage_metadata.service_tier is types.ServiceTier.STANDARD
