@@ -22,6 +22,7 @@ from .. import BaseModel
 from ...utils.unions import parse_open_union
 from .filecitation import FileCitation, FileCitationParam
 from .placecitation import PlaceCitation, PlaceCitationParam
+from .recitationcitation import RecitationCitation, RecitationCitationParam
 from .speechannotation import SpeechAnnotation, SpeechAnnotationParam
 from .urlcitation import URLCitation, URLCitationParam
 from .wordinfo import WordInfo, WordInfoParam
@@ -35,6 +36,7 @@ from typing_extensions import Annotated, TypeAliasType
 AnnotationParam = TypeAliasType(
     "AnnotationParam",
     Union[
+        RecitationCitationParam,
         SpeechAnnotationParam,
         URLCitationParam,
         PlaceCitationParam,
@@ -62,6 +64,7 @@ class UnknownAnnotation(BaseModel):
 _ANNOTATION_VARIANTS: dict[str, Any] = {
     "file_citation": FileCitation,
     "place_citation": PlaceCitation,
+    "recitation_citation": RecitationCitation,
     "speech_metadata": SpeechAnnotation,
     "url_citation": URLCitation,
     "word_info": WordInfo,
@@ -72,6 +75,7 @@ Annotation = Annotated[
     Union[
         FileCitation,
         PlaceCitation,
+        RecitationCitation,
         SpeechAnnotation,
         URLCitation,
         WordInfo,
