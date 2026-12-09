@@ -17,7 +17,9 @@
 
 import typing
 from typing import Any
+import pydantic
 import pytest
+from ... import _automatic_function_calling_util as afc_util
 from ... import _transformers as t
 from ... import client as google_genai_client_module
 from ... import types
@@ -200,3 +202,40 @@ def test_tool(client):
       ]
   )
   assert t.t_tool(client, tool) == tool
+
+
+@pytest.mark.usefixtures('client')
+def test_zero_argument_function_preserves_response_schema(client):
+  class Status(pydantic.BaseModel):
+    ok: bool
+
+  def no_args_primitive() -> int:
+    """Returns a number."""
+    return 42
+
+  def no_args_model() -> Status:
+    return Status(ok=True)
+
+  def no_args_no_return():
+    return None
+
+  assert t.t_tool(client, no_args_primitive) == types.Tool(
+      function_declarations=[
+          types.FunctionDeclaration(
+              name='no_args_primitive',
+              description='Returns a number.',
+              response_json_schema={'type': 'integer'},
+          )
+      ]
+  )
+  decl_model = afc_util.parse_function_declaration_json_schema(
+      no_args_model, None
+  )
+  assert decl_model.parameters_json_schema is None
+  assert decl_model.response_json_schema == Status.model_json_schema()
+
+  decl_empty = afc_util.parse_function_declaration_json_schema(
+      no_args_no_return, None
+  )
+  assert decl_empty.parameters_json_schema is None
+  assert decl_empty.response_json_schema is None
