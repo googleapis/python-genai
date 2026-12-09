@@ -24,6 +24,7 @@ from ...utils.dynamic_imports import lazy_getattr, lazy_dir
 if TYPE_CHECKING:
     from .agent import Agent, AgentParam
     from .agentconfig import AgentConfig, AgentConfigParam
+    from .agentenvironment import AgentEnvironment, AgentEnvironmentParam
     from .agentlistresponse import AgentListResponse, AgentListResponseTypedDict
     from .agenttemplate import AgentTemplate, AgentTemplateTypedDict
     from .agenttemplatecreateparams import (
@@ -43,6 +44,8 @@ __all__ = [
     "Agent",
     "AgentConfig",
     "AgentConfigParam",
+    "AgentEnvironment",
+    "AgentEnvironmentParam",
     "AgentListResponse",
     "AgentListResponseTypedDict",
     "AgentParam",
@@ -68,6 +71,8 @@ _dynamic_imports: dict[str, str] = {
     "AgentParam": ".agent",
     "AgentConfig": ".agentconfig",
     "AgentConfigParam": ".agentconfig",
+    "AgentEnvironment": ".agentenvironment",
+    "AgentEnvironmentParam": ".agentenvironment",
     "AgentListResponse": ".agentlistresponse",
     "AgentListResponseTypedDict": ".agentlistresponse",
     "AgentTemplate": ".agenttemplate",

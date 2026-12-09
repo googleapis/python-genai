@@ -25,6 +25,7 @@ from .templates import AsyncTemplates, Templates
 from .types import OptionalNullable, UNSET, agents, interactions
 from .types.agents import (
     agentconfig as agents_agentconfig,
+    agentenvironment as agents_agentenvironment,
     agenttool as agents_agenttool,
     baseenvironment as agents_baseenvironment,
 )
@@ -231,6 +232,13 @@ class Agents(BaseSDK):
             ]
         ] = None,
         description: Optional[str] = None,
+        environment: Optional[
+            Union[
+                agents_agentenvironment.AgentEnvironment,
+                agents_agentenvironment.AgentEnvironmentParam,
+            ]
+        ] = None,
+        environment_id: Optional[str] = None,
         id: Optional[str] = None,
         system_instruction: Optional[str] = None,
         template: Optional[str] = None,
@@ -252,6 +260,8 @@ class Agents(BaseSDK):
         :param base_agent: The base agent to extend.
         :param base_environment: The environment configuration for the agent.
         :param description: Agent description for developers to quickly read and understand.
+        :param environment: Input only. The environment to provision for the agent on create: either an environment definition, or the ID of an existing environment to copy. Not returned; read the provisioned environment from `environment_id`. Cannot be changed after create.
+        :param environment_id: Output only. ID of the environment provisioned for this agent at create time. Interactions with the agent run in this environment. Ignored if set on create. To start from a copy of an existing environment, set `environment` to its ID instead. Cannot be changed after create.
         :param id: The unique identifier for the agent.
         :param system_instruction: System instruction for the agent.
         :param template: Optional template version the agent is instantiated from
@@ -287,6 +297,10 @@ class Agents(BaseSDK):
                     base_environment, Optional[agents.BaseEnvironment]
                 ),
                 description=description,
+                environment=utils.get_pydantic_model(
+                    environment, Optional[agents.AgentEnvironment]
+                ),
+                environment_id=environment_id,
                 id=id,
                 system_instruction=system_instruction,
                 template=template,
@@ -1152,6 +1166,13 @@ class AsyncAgents(AsyncBaseSDK):
             ]
         ] = None,
         description: Optional[str] = None,
+        environment: Optional[
+            Union[
+                agents_agentenvironment.AgentEnvironment,
+                agents_agentenvironment.AgentEnvironmentParam,
+            ]
+        ] = None,
+        environment_id: Optional[str] = None,
         id: Optional[str] = None,
         system_instruction: Optional[str] = None,
         template: Optional[str] = None,
@@ -1173,6 +1194,8 @@ class AsyncAgents(AsyncBaseSDK):
         :param base_agent: The base agent to extend.
         :param base_environment: The environment configuration for the agent.
         :param description: Agent description for developers to quickly read and understand.
+        :param environment: Input only. The environment to provision for the agent on create: either an environment definition, or the ID of an existing environment to copy. Not returned; read the provisioned environment from `environment_id`. Cannot be changed after create.
+        :param environment_id: Output only. ID of the environment provisioned for this agent at create time. Interactions with the agent run in this environment. Ignored if set on create. To start from a copy of an existing environment, set `environment` to its ID instead. Cannot be changed after create.
         :param id: The unique identifier for the agent.
         :param system_instruction: System instruction for the agent.
         :param template: Optional template version the agent is instantiated from
@@ -1208,6 +1231,10 @@ class AsyncAgents(AsyncBaseSDK):
                     base_environment, Optional[agents.BaseEnvironment]
                 ),
                 description=description,
+                environment=utils.get_pydantic_model(
+                    environment, Optional[agents.AgentEnvironment]
+                ),
+                environment_id=environment_id,
                 id=id,
                 system_instruction=system_instruction,
                 template=template,

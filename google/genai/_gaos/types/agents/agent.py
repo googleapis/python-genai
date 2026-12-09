@@ -25,6 +25,7 @@ from ..basemodel import (
     current_serialization_methods_dump,
 )
 from .agentconfig import AgentConfig, AgentConfigParam
+from .agentenvironment import AgentEnvironment, AgentEnvironmentParam
 from .agenttool import AgentTool, AgentToolParam
 from .baseenvironment import BaseEnvironment, BaseEnvironmentParam
 from pydantic import model_serializer
@@ -53,6 +54,10 @@ class AgentParam(TypedDict):
     r"""The environment configuration for the agent."""
     description: NotRequired[str]
     r"""Agent description for developers to quickly read and understand."""
+    environment: NotRequired[AgentEnvironmentParam]
+    r"""Input only. The environment to provision for the agent on create: either an environment definition, or the ID of an existing environment to copy. Not returned; read the provisioned environment from `environment_id`. Cannot be changed after create."""
+    environment_id: NotRequired[str]
+    r"""Output only. ID of the environment provisioned for this agent at create time. Interactions with the agent run in this environment. Ignored if set on create. To start from a copy of an existing environment, set `environment` to its ID instead. Cannot be changed after create."""
     id: NotRequired[str]
     r"""The unique identifier for the agent."""
     system_instruction: NotRequired[str]
@@ -90,6 +95,12 @@ class Agent(BaseModel):
     description: Optional[str] = None
     r"""Agent description for developers to quickly read and understand."""
 
+    environment: Optional[AgentEnvironment] = None
+    r"""Input only. The environment to provision for the agent on create: either an environment definition, or the ID of an existing environment to copy. Not returned; read the provisioned environment from `environment_id`. Cannot be changed after create."""
+
+    environment_id: Optional[str] = None
+    r"""Output only. ID of the environment provisioned for this agent at create time. Interactions with the agent run in this environment. Ignored if set on create. To start from a copy of an existing environment, set `environment` to its ID instead. Cannot be changed after create."""
+
     id: Optional[str] = None
     r"""The unique identifier for the agent."""
 
@@ -115,6 +126,8 @@ class Agent(BaseModel):
                 "base_agent",
                 "base_environment",
                 "description",
+                "environment",
+                "environment_id",
                 "id",
                 "system_instruction",
                 "template",

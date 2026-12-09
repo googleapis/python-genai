@@ -24,6 +24,7 @@ from ...models.listagents import ListAgentsRequestParam as AgentListParams
 from ...models.updateagent import UpdateAgentRequestParam as AgentUpdateParams
 from ...types.agents.agent import Agent
 from ...types.agents.agentconfig import AgentConfig
+from ...types.agents.agentenvironment import AgentEnvironment
 from ...types.agents.agentlistresponse import AgentListResponse
 from ...types.agents.agenttemplate import AgentTemplate
 from ...types.agents.agenttemplatecreateparams import AgentTemplateCreateParams
@@ -41,6 +42,7 @@ __all__ = [
     "AgentCreateParams",
     "AgentDeleteParams",
     "AgentDeleteResponse",
+    "AgentEnvironment",
     "AgentGetParams",
     "AgentListParams",
     "AgentListResponse",
