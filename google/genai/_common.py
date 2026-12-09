@@ -734,21 +734,22 @@ class CaseInSensitiveEnum(str, enum.Enum):
   @classmethod
   def _missing_(cls, value: Any) -> Any:
     if isinstance(value, str):
-      for candidate in (value.upper(), value.lower()):
+      # Accept proto-style class-prefixed wire values (e.g. SERVICE_TIER_STANDARD -> STANDARD)
+      # after direct uppercase/lowercase member lookups miss.
+      upper_value = value.upper()
+      prefix = (
+          f'{re.sub(r"((?<=[a-z0-9])[A-Z]|(?!^)[A-Z](?=[a-z]))", r"_\1", cls.__name__).upper()}_'
+      )
+      candidates = [upper_value, value.lower()]
+      if upper_value.startswith(prefix):
+        stripped = upper_value[len(prefix) :]
+        # Mirror the direct lookup above for both uppercase and lowercase member names.
+        candidates.extend((stripped, stripped.lower()))
+      for candidate in candidates:
         try:
           return cls[candidate]
         except KeyError:
           pass
-      # Accept proto-style class-prefixed wire values (e.g. SERVICE_TIER_STANDARD -> STANDARD).
-      upper_value = value.upper()
-      prefix = f'{re.sub(r"(?<!^)(?=[A-Z])", "_", cls.__name__).upper()}_'
-      if upper_value.startswith(prefix):
-        stripped = upper_value[len(prefix) :]
-        for candidate in (stripped, stripped.lower()):
-          try:
-            return cls[candidate]
-          except KeyError:
-            pass
     warnings.warn(f'{value} is not a valid {cls.__name__}')
     try:
       # Creating a enum instance based on the value

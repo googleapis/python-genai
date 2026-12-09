@@ -1222,6 +1222,33 @@ def test_service_tier_unknown_prefixed_value_warns():
   assert parsed.value == "SERVICE_TIER_FUTURE"
 
 
+def test_case_insensitive_enum_acronym_and_single_word_prefixes():
+  class Mode(_common.CaseInSensitiveEnum):
+    FAST = "FAST"
+
+  class URLRetrievalStatus(_common.CaseInSensitiveEnum):
+    SUCCESS = "SUCCESS"
+
+  with warnings.catch_warnings(record=True) as captured:
+    warnings.simplefilter("error")
+    assert Mode("MODE_FAST") is Mode.FAST
+    assert Mode("mode_fast") is Mode.FAST
+    assert (
+        URLRetrievalStatus("URL_RETRIEVAL_STATUS_SUCCESS")
+        is URLRetrievalStatus.SUCCESS
+    )
+
+  assert not captured
+
+
+def test_case_insensitive_enum_non_string_value_warns():
+  with pytest.warns(UserWarning, match="123 is not a valid ServiceTier"):
+    parsed = types.ServiceTier(123)
+
+  assert parsed.value == 123
+  assert parsed.name == "123"
+
+
 def test_batch_response_usage_metadata_service_tier_standard_no_warning():
   from ...batches import _GenerateContentResponse_from_mldev
 
