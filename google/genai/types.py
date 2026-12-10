@@ -9370,7 +9370,29 @@ class GenerateContentResponse(_common.BaseModel):
     return self.candidates[0].content.parts
 
   @property
+  def empty_emission_diagnostics(self) -> Optional[dict[str, Any]]:
+    """Returns diagnostic metadata when thought parts exist without visible text."""
+    if not self.candidates:
+      return {'reason': 'NO_CANDIDATES', 'prompt_block_reason': str(self.prompt_feedback.block_reason) if self.prompt_feedback and self.prompt_feedback.block_reason else None}
+    c = self.candidates[0]
+    parts = c.content.parts if c.content and c.content.parts else []
+    thoughts = [x for x in parts if getattr(x, 'thought', False)]
+    visible = [x for x in parts if not getattr(x, 'thought', False) and x.text]
+    if visible:
+      return None
+    return {'reason': 'POST_THOUGHT_EMPTY_EMISSION' if thoughts else 'EMPTY_CANDIDATE_PARTS', 'thought_parts_count': len(thoughts), 'finish_reason': str(c.finish_reason) if c.finish_reason else None, 'finish_message': getattr(c, 'finish_message', None), 'safety_ratings': [{'category': str(r.category), 'probability': str(r.probability), 'blocked': getattr(r, 'blocked', None)} for r in (c.safety_ratings or []) if getattr(r, 'blocked', False) or str(r.probability) not in ('NEGLIGIBLE', 'LOW')]}
+
+  @property
   def text(self) -> Optional[str]:
+    res = self._raw_text
+    if res is None:
+      diag = self.empty_emission_diagnostics
+      if diag:
+        logging.getLogger(__name__).warning('GenerateContentResponse.text is empty: %s', diag)
+    return res
+
+  @property
+  def _raw_text(self) -> Optional[str]:
     """Returns the concatenation of all text parts in the response.
 
     If there are multiple candidates, returns the text from only the first one.
