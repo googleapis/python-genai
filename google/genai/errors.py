@@ -350,11 +350,12 @@ class APIError(Exception):
 
   @property
   def is_gateway_prompt_denial(self) -> bool:
-    if self.code != 403 and self.status != "PERMISSION_DENIED":
+    if self.code != 403 or self.status != "PERMISSION_DENIED":
       return False
     iam_reasons = {"API_KEY_INVALID", "API_KEY_SERVICE_BLOCKED", "CONSUMER_INVALID", "IAM_PERMISSION_DENIED", "SERVICE_DISABLED"}
     if self.error_reason in iam_reasons:
       return False
+    # Observed/inferred gateway filter reason strings (not official google.rpc.ErrorInfo constants).
     gateway_reasons = {"PROHIBITED_CONTENT", "SAFETY_BLOCK", "GATEWAY_POLICY_DENIED", "CONTENT_FILTERED"}
     if self.error_reason in gateway_reasons:
       return True
@@ -371,7 +372,7 @@ class APIError(Exception):
     if self.error_metadata:
       diagnostics.append(f"metadata={self.error_metadata}")
     if self.is_gateway_prompt_denial:
-      diagnostics.append("hint=403 PERMISSION_DENIED without IAM ErrorInfo; likely transient session desync or gateway pre-filter rejection on prompt payload")
+      diagnostics.append("hint=403 PERMISSION_DENIED without IAM ErrorInfo; verify IAM permissions or API key restrictions first, or check for gateway/proxy policy filtering on the request payload")
     if not diagnostics:
       return base
     sep = " | "
