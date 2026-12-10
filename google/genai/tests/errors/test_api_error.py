@@ -452,3 +452,44 @@ async def test_raise_for_async_response_code_exist_json_decoder_error():
         'message': '{"data": {"key1": "value1", "key2"}',
         'status': 'Service Unavailable',
     }
+
+
+@pytest.mark.parametrize(
+    'error_cls',
+    [errors.APIError, errors.ClientError, errors.ServerError],
+)
+@pytest.mark.parametrize(
+    'response_json',
+    [
+        'Abnormal closure.',
+        1006,
+        [{'error': {'code': 400}}, {'error': {'code': 500}}],
+        None,
+        {'error': None},
+    ],
+)
+def test_constructor_falsy_code_non_dict_or_null_error(error_cls, response_json):
+  actual_error = error_cls(None, response_json)
+
+  assert isinstance(actual_error, error_cls)
+  assert actual_error.code is None
+  assert actual_error.status is None
+  assert actual_error.message is None
+  assert actual_error.details == response_json
+
+
+@pytest.mark.parametrize('code', [None, 0])
+def test_constructor_falsy_code_nested_only_dict(code):
+  actual_error = errors.APIError(code, {'error': {'code': 400}})
+
+  assert actual_error.code == 400
+  assert actual_error.status is None
+  assert actual_error.message is None
+
+
+def test_constructor_falsy_code_dict_with_top_level_code_and_null_error():
+  actual_error = errors.APIError(None, {'code': 400, 'error': None})
+
+  assert actual_error.code == 400
+  assert actual_error.status is None
+  assert actual_error.message is None
