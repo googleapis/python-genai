@@ -738,7 +738,10 @@ class CaseInSensitiveEnum(str, enum.Enum):
       # after direct uppercase/lowercase member lookups miss.
       upper_value = value.upper()
       prefix = (
-          f'{re.sub(r"((?<=[a-z0-9])[A-Z]|(?!^)[A-Z](?=[a-z]))", r"_\1", cls.__name__).upper()}_'
+          re.sub(
+              r'((?<=[a-z0-9])[A-Z]|(?!^)[A-Z](?=[a-z]))', r'_\1', cls.__name__
+          ).upper()
+          + '_'
       )
       candidates = [upper_value, value.lower()]
       if upper_value.startswith(prefix):
