@@ -187,8 +187,6 @@ class DocumentMetadataContentLayer(_common.CaseInSensitiveEnum):
   """Default value."""
   PAGE_IMAGE = 'PAGE_IMAGE'
   """Rendered page images."""
-  PAGE_TEXT = 'PAGE_TEXT'
-  """Extracted page text."""
 
 
 class SpreadsheetMetadataContentLayer(_common.CaseInSensitiveEnum):
