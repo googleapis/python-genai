@@ -53,6 +53,38 @@ class ExperimentalWarning(Warning):
   """Warning for experimental features."""
 
 
+def validate_url_path_parameter(param_name: str, value: Optional[str]) -> None:
+  """Validates a URL path parameter against traversal and delimiter injection."""
+  if value is None:
+    return
+  for c in value:
+    code = ord(c)
+    if (
+        code <= 0x20
+        or code == 0x7F
+        or c in ('?', '#', '&', '\\', '{', '}')
+    ):
+      raise ValueError(
+          f"Invalid URL path parameter '{param_name}': contains disallowed"
+          ' character.'
+      )
+  lower = value.lower()
+  if any(
+      seq in lower for seq in ('%2f', '%5c', '%3f', '%23', '%00', '%25')
+  ):
+    raise ValueError(
+        f"Invalid URL path parameter '{param_name}': contains disallowed"
+        ' percent-encoded sequence.'
+    )
+  for segment in lower.split('/'):
+    base_segment = segment.split(';', 1)[0].replace('%2e', '.')
+    if base_segment in ('.', '..'):
+      raise ValueError(
+          f"Invalid URL path parameter '{param_name}': path traversal is not"
+          ' allowed.'
+      )
+
+
 def set_value_by_path(
     data: Optional[dict[Any, Any]], keys: list[str], value: Any
 ) -> None:
@@ -67,6 +99,8 @@ def set_value_by_path(
   """
   if value is None:
     return
+  if len(keys) >= 2 and keys[0] == '_url' and isinstance(value, str):
+    validate_url_path_parameter(keys[-1], value)
   for i, key in enumerate(keys[:-1]):
     if key.endswith('[]'):
       key_name = key[:-2]

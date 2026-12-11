@@ -862,6 +862,55 @@ class FileSearchStores(_api_module.BaseModule):
         response=response_dict, kwargs={}
     )
 
+  @staticmethod
+  def _validate_media_path(media_id: str) -> str:
+    """Validates a media ID or URI and returns the relative request path."""
+    from urllib.parse import unquote, urlsplit
+
+    if not media_id:
+      raise ValueError(
+          f'Invalid media_id format: {media_id!r}. '
+          'Expected format: fileSearchStores/<store>/media/<blob_id>'
+      )
+
+    parsed = urlsplit(media_id)
+    if parsed.scheme and parsed.scheme.lower() not in ('http', 'https'):
+      raise ValueError(f'Invalid media_id scheme: {media_id!r}')
+    if not parsed.scheme and parsed.netloc:
+      raise ValueError(
+          f'Invalid media_id format (unexpected authority): {media_id!r}'
+      )
+
+    raw_path = parsed.path
+    if not raw_path:
+      raise ValueError(f'Invalid media_id format (no path): {media_id!r}')
+
+    _common.validate_url_path_parameter('media_id', raw_path)
+    path = unquote(raw_path)
+    _common.validate_url_path_parameter('media_id', path)
+    if '%' in path:
+      raise ValueError(
+          'Invalid media_id format (disallowed character in path):'
+          f' {media_id!r}'
+      )
+
+    if path.startswith('/'):
+      path = path[1:]
+
+    if (
+        not path
+        or path.startswith('/')
+        or path.endswith('/')
+        or '//' in path
+        or '/media/' not in path
+    ):
+      raise ValueError(
+          f'Invalid media_id format: {media_id!r}. '
+          'Expected format: fileSearchStores/<store>/media/<blob_id>'
+      )
+
+    return path
+
   def download_media(
       self,
       *,
@@ -888,13 +937,7 @@ class FileSearchStores(_api_module.BaseModule):
           'This method is only supported in the Gemini Developer client.'
       )
 
-    clean_id = media_id.lstrip('/')
-    if '/media/' not in clean_id:
-      raise ValueError(
-          f'Invalid media_id format: {media_id!r}. '
-          'Expected format: fileSearchStores/<store>/media/<blob_id>'
-      )
-
+    clean_id = self._validate_media_path(media_id)
     path = f'{clean_id}?alt=media'
 
     config_model = None
@@ -1516,13 +1559,7 @@ class AsyncFileSearchStores(_api_module.BaseModule):
           'This method is only supported in the Gemini Developer client.'
       )
 
-    clean_id = media_id.lstrip('/')
-    if '/media/' not in clean_id:
-      raise ValueError(
-          f'Invalid media_id format: {media_id!r}. '
-          'Expected format: fileSearchStores/<store>/media/<blob_id>'
-      )
-
+    clean_id = FileSearchStores._validate_media_path(media_id)
     path = f'{clean_id}?alt=media'
 
     config_model = None
