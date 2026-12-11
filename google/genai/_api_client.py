@@ -1911,11 +1911,12 @@ class BaseApiClient:
       # API gateway proxy can use the auth in custom headers, not url.
       # Enable custom url if auth is not sufficient.
       return http_options.base_url or self.custom_base_url
-    url_parts = urlparse(http_options.base_url)
-    url = url_parts._replace(scheme='wss').geturl()  # type: ignore[arg-type]
-    if self._websocket_use_mtls_endpoint:
-      url = to_mtls_url(url)  # type: ignore[arg-type]
-    return url  # type: ignore[return-value]
+    url_parts = urlparse(http_options.base_url or '')
+    scheme = {'http': 'ws', 'ws': 'ws'}.get(url_parts.scheme.lower(), 'wss')
+    url = url_parts._replace(scheme=scheme).geturl()
+    if self._websocket_use_mtls_endpoint and scheme == 'wss':
+      url = to_mtls_url(url)
+    return url
 
   def _access_token(self) -> str:
     """Retrieves the access token for the credentials."""
