@@ -160,7 +160,7 @@ class Internal(BaseSDK):
                 self.sdk_configuration.security, types.Security
             ),
             tags=None,
-            extensions=None,
+            extensions={"x-google-experimental": True},
             response=ResponseContext(mode=_speakeasy_response_mode, execution="sync"),
         )
         http_res = self.do_request(
@@ -356,7 +356,7 @@ class AsyncInternal(AsyncBaseSDK):
                 self.sdk_configuration.security, types.Security
             ),
             tags=None,
-            extensions=None,
+            extensions={"x-google-experimental": True},
             response=ResponseContext(mode=_speakeasy_response_mode, execution="async"),
         )
         http_res = await self.do_request_async(
