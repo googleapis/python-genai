@@ -415,6 +415,7 @@ if TYPE_CHECKING:
     from .ragstoreconfig import RagStoreConfig, RagStoreConfigParam
     from .ranking import Ranking, RankingParam
     from .rankservice import RankService, RankServiceParam
+    from .recitationcitation import RecitationCitation, RecitationCitationParam
     from .requestcachecontrol import (
         RequestCacheControl,
         RequestCacheControlMode,
@@ -919,6 +920,8 @@ __all__ = [
     "RankServiceParam",
     "Ranking",
     "RankingParam",
+    "RecitationCitation",
+    "RecitationCitationParam",
     "RequestCacheControl",
     "RequestCacheControlMode",
     "RequestCacheControlParam",
@@ -1445,6 +1448,8 @@ _dynamic_imports: dict[str, str] = {
     "RankingParam": ".ranking",
     "RankService": ".rankservice",
     "RankServiceParam": ".rankservice",
+    "RecitationCitation": ".recitationcitation",
+    "RecitationCitationParam": ".recitationcitation",
     "RequestCacheControl": ".requestcachecontrol",
     "RequestCacheControlMode": ".requestcachecontrol",
     "RequestCacheControlParam": ".requestcachecontrol",
