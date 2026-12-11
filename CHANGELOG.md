@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.10.0](https://github.com/googleapis/python-genai/compare/v3.9.0...v3.10.0) (2026-12-11)
+
+
+### Features
+
+* Sync Speakeasy OpenAPI generator to v2.973.0 and regenerate SDKs ([cbe29ec](https://github.com/googleapis/python-genai/commit/cbe29ec383215774d20d4aa3d48421eccb4aa7f7))
+
+
+### Bug Fixes
+
+* Validate URL path parameters in template formatting, Files, and downloadMedia ([ea7aaf6](https://github.com/googleapis/python-genai/commit/ea7aaf659be334c2754b8faecf1836690e8cadfc))
+
 ## [3.9.0](https://github.com/googleapis/python-genai/compare/v3.8.0...v3.9.0) (2026-12-09)
 
 
