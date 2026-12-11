@@ -368,9 +368,43 @@ def test_raise_for_response_server_error():
     }
 
 
+class _CustomAPIError(errors.APIError):
+  pass
+
+
 def test_api_error_is_picklable():
   pickled_error = pickle.loads(pickle.dumps(errors.APIError(1, {})))
   assert isinstance(pickled_error, errors.APIError)
+
+
+@pytest.mark.parametrize(
+    'error_cls',
+    [
+        errors.APIError,
+        errors.ClientError,
+        errors.ServerError,
+        _CustomAPIError,
+    ],
+)
+@pytest.mark.parametrize(
+    'protocol', range(pickle.HIGHEST_PROTOCOL + 1)
+)
+def test_api_error_subclasses_preserve_type_when_pickled(error_cls, protocol):
+  response_json = {
+      'error': {
+          'code': 400,
+          'status': 'INVALID_ARGUMENT',
+          'message': 'bad request',
+      }
+  }
+  err = error_cls(400, response_json)
+  unpickled = pickle.loads(pickle.dumps(err, protocol=protocol))
+  assert type(unpickled) is error_cls
+  assert unpickled.code == err.code
+  assert unpickled.status == err.status
+  assert unpickled.message == err.message
+  assert unpickled.details == err.details
+  assert str(unpickled) == str(err)
 
 
 @pytest.mark.asyncio
