@@ -521,7 +521,6 @@ def test_chat_stream_with_empty_content(
   assert not chat.get_history(curated=True)
 
 
-
 def test_get_history_returns_copy():
   """Mutating the list returned by get_history() must not mutate the chat."""
   chat = chats._BaseChat(
@@ -542,5 +541,7 @@ def test_get_history_returns_copy():
   curated = chat.get_history(curated=True)
   curated.pop()
 
-  assert len(chat.get_history()) == 2
-  assert len(chat.get_history(curated=True)) == 2
+  fresh_comprehensive = chat.get_history()
+  fresh_curated = chat.get_history(curated=True)
+  assert [c.parts[0].text for c in fresh_comprehensive] == ['hi', 'hello']
+  assert [c.parts[0].text for c in fresh_curated] == ['hi', 'hello']
