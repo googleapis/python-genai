@@ -62,6 +62,27 @@ def _validate_response(response: GenerateContentResponse) -> bool:
   return _validate_content(response.candidates[0].content)
 
 
+def _has_function_response(content: Content) -> bool:
+  return bool(
+      content.parts
+      and any(part.function_response is not None for part in content.parts)
+  )
+
+
+def _rollback_incomplete_afc_turns(
+    curated_history: list[Content], invalid_user_input: Content
+) -> None:
+  """Removes earlier AFC function_call/input turns when a post-AFC turn is invalid."""
+  current_input = invalid_user_input
+  while (
+      _has_function_response(current_input)
+      and len(curated_history) >= 2
+      and curated_history[-1].role == "model"
+  ):
+    curated_history.pop()
+    current_input = curated_history.pop()
+
+
 def _extract_curated_history(
     comprehensive_history: list[Content],
 ) -> list[Content]:
@@ -105,7 +126,8 @@ def _extract_curated_history(
       if is_valid:
         curated_history.extend(current_output)
       elif curated_history:
-        curated_history.pop()
+        popped_user = curated_history.pop()
+        _rollback_incomplete_afc_turns(curated_history, popped_user)
   return curated_history
 
 
@@ -165,6 +187,8 @@ class _BaseChat:
     if is_valid:
       self._curated_history.extend(input_contents)
       self._curated_history.extend(output_contents)
+    else:
+      _rollback_incomplete_afc_turns(self._curated_history, user_input)
 
   def get_history(self, curated: bool = False) -> list[Content]:
     """Returns the chat history.
