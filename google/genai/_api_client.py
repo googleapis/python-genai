@@ -36,7 +36,7 @@ import ssl
 import sys
 import threading
 import time
-from typing import Any, AsyncIterator, Iterator, Optional, TYPE_CHECKING, Tuple, Union, cast, overload
+from typing import Any, AsyncIterator, Iterator, Optional, Protocol, TYPE_CHECKING, Tuple, Union, cast, overload
 from urllib.parse import urlparse
 from urllib.parse import urlunparse
 import warnings
@@ -2408,6 +2408,32 @@ class BaseApiClient:
     )
     return SdkHttpResponse(headers=response.headers, body=response_body)
 
+  def _iter_request_streamed_chunks(
+      self,
+      http_method: str,
+      path: str,
+      request_dict: dict[str, object],
+      http_options: Optional[HttpOptionsOrDict] = None,
+  ) -> Generator[Tuple[dict[str, str], Any], None, None]:
+    """Streams parsed JSON chunks and response headers from the API.
+
+    Chunks are not copied, and callers may modify them in place, so a segment
+    producer must yield a new object each time.
+    """
+    http_request = self._build_request(
+        http_method, path, request_dict, http_options
+    )
+
+    session_response = self._request(http_request, http_options, stream=True)
+    for chunk in session_response.segments():
+      if isinstance(chunk, dict) and next(iter(chunk), None) == 'error':
+        errors.APIError.raise_error(
+            chunk.get('error', {}).get('code'),
+            chunk,
+            session_response,
+        )
+      yield session_response.headers, chunk
+
   def request_streamed(
       self,
       http_method: str,
@@ -2415,27 +2441,11 @@ class BaseApiClient:
       request_dict: dict[str, object],
       http_options: Optional[HttpOptionsOrDict] = None,
   ) -> Generator[SdkHttpResponse, None, None]:
-    http_request = self._build_request(
+    """Streams JSON-encoded SdkHttpResponse chunks from the API."""
+    for headers, chunk in self._iter_request_streamed_chunks(
         http_method, path, request_dict, http_options
-    )
-
-    session_response = self._request(http_request, http_options, stream=True)
-    for chunk in session_response.segments():
-      chunk_dump = json.dumps(chunk)
-      try:
-        if chunk_dump.startswith('{"error":'):
-          chunk_json = json.loads(chunk_dump)
-          errors.APIError.raise_error(
-              chunk_json.get('error', {}).get('code'),
-              chunk_json,
-              session_response,
-          )
-      except json.decoder.JSONDecodeError:
-        logger.debug(
-            'Failed to decode chunk that contains an error: %s' % chunk_dump
-        )
-        pass
-      yield SdkHttpResponse(headers=session_response.headers, body=chunk_dump)
+    ):
+      yield SdkHttpResponse(headers=headers, body=json.dumps(chunk))
 
   async def async_request(
       self,
@@ -2454,13 +2464,18 @@ class BaseApiClient:
     response_body = result.response_stream[0] if result.response_stream else ''
     return SdkHttpResponse(headers=result.headers, body=response_body)
 
-  async def async_request_streamed(
+  async def _async_iter_request_streamed_chunks(
       self,
       http_method: str,
       path: str,
       request_dict: dict[str, object],
       http_options: Optional[HttpOptionsOrDict] = None,
-  ) -> Any:
+  ) -> AsyncIterator[Tuple[dict[str, str], Any]]:
+    """Asynchronously streams parsed JSON chunks and response headers.
+
+    Chunks are not copied, and callers may modify them in place, so a segment
+    producer must yield a new object each time.
+    """
     http_request = self._build_request(
         http_method, path, request_dict, http_options
     )
@@ -2469,23 +2484,33 @@ class BaseApiClient:
         http_request=http_request, http_options=http_options, stream=True
     )
 
-    async def async_generator():  # type: ignore[no-untyped-def]
+    async def async_generator() -> AsyncIterator[Tuple[dict[str, str], Any]]:
       async for chunk in response:
-        chunk_dump = json.dumps(chunk)
-        try:
-          if chunk_dump.startswith('{"error":'):
-            chunk_json = json.loads(chunk_dump)
-            await errors.APIError.raise_error_async(
-                chunk_json.get('error', {}).get('code'),
-                chunk_json,
-                response,
-            )
-        except json.decoder.JSONDecodeError:
-          logger.debug(
-              'Failed to decode chunk that contains an error: %s' % chunk_dump
+        if isinstance(chunk, dict) and next(iter(chunk), None) == 'error':
+          await errors.APIError.raise_error_async(
+              chunk.get('error', {}).get('code'),
+              chunk,
+              response,
           )
-          pass
-        yield SdkHttpResponse(headers=response.headers, body=chunk_dump)
+        yield response.headers, chunk
+
+    return async_generator()
+
+  async def async_request_streamed(
+      self,
+      http_method: str,
+      path: str,
+      request_dict: dict[str, object],
+      http_options: Optional[HttpOptionsOrDict] = None,
+  ) -> Any:
+    """Asynchronously streams JSON-encoded SdkHttpResponse chunks."""
+    chunks = await self._async_iter_request_streamed_chunks(
+        http_method, path, request_dict, http_options
+    )
+
+    async def async_generator():  # type: ignore[no-untyped-def]
+      async for headers, chunk in chunks:
+        yield SdkHttpResponse(headers=headers, body=json.dumps(chunk))
 
     return async_generator()  # type: ignore[no-untyped-call]
 
@@ -3226,6 +3251,98 @@ class BaseApiClient:
       asyncio.get_running_loop().create_task(self.aclose())
     except Exception:  # pylint: disable=broad-except
       pass
+
+
+_BASE_REQUEST_STREAMED = BaseApiClient.request_streamed
+_BASE_ASYNC_REQUEST_STREAMED = BaseApiClient.async_request_streamed
+
+
+class _SyncStreamClient(Protocol):
+  """Minimal client interface for _request_streamed_chunks."""
+
+  def request_streamed(
+      self,
+      http_method: str,
+      path: str,
+      request_dict: dict[str, object],
+      http_options: Optional[HttpOptionsOrDict] = None,
+  ) -> Iterable[SdkHttpResponse]:
+    ...
+
+
+class _AsyncStreamClient(Protocol):
+  """Minimal client interface for _async_request_streamed_chunks."""
+
+  async def async_request_streamed(
+      self,
+      http_method: str,
+      path: str,
+      request_dict: dict[str, object],
+      http_options: Optional[HttpOptionsOrDict] = None,
+  ) -> AsyncIterable[SdkHttpResponse]:
+    ...
+
+
+def _request_streamed_chunks(
+    api_client: _SyncStreamClient,
+    http_method: str,
+    path: str,
+    request_dict: dict[str, object],
+    http_options: Optional[HttpOptionsOrDict] = None,
+) -> Generator[Tuple[Optional[dict[str, str]], Any], None, None]:
+  """Yields parsed streamed chunks, falling back to request_streamed."""
+  if (
+      getattr(type(api_client), 'request_streamed', None)
+      is _BASE_REQUEST_STREAMED
+      and 'request_streamed' not in api_client.__dict__
+  ):
+    base_client = cast(BaseApiClient, api_client)
+    # pylint: disable-next=protected-access
+    yield from base_client._iter_request_streamed_chunks(
+        http_method, path, request_dict, http_options
+    )
+    return
+  for response in api_client.request_streamed(
+      http_method, path, request_dict, http_options
+  ):
+    yield (
+        response.headers,
+        {} if not response.body else json.loads(response.body),
+    )
+
+
+async def _async_request_streamed_chunks(
+    api_client: _AsyncStreamClient,
+    http_method: str,
+    path: str,
+    request_dict: dict[str, object],
+    http_options: Optional[HttpOptionsOrDict] = None,
+) -> AsyncIterator[Tuple[Optional[dict[str, str]], Any]]:
+  """Yields parsed async chunks, falling back to async_request_streamed."""
+  if (
+      getattr(type(api_client), 'async_request_streamed', None)
+      is _BASE_ASYNC_REQUEST_STREAMED
+      and 'async_request_streamed' not in api_client.__dict__
+  ):
+    base_client = cast(BaseApiClient, api_client)
+    # pylint: disable-next=protected-access
+    return await base_client._async_iter_request_streamed_chunks(
+        http_method, path, request_dict, http_options
+    )
+  response_stream = await api_client.async_request_streamed(
+      http_method, path, request_dict, http_options
+  )
+
+  async def patched_generator() -> (
+      AsyncIterator[Tuple[Optional[dict[str, str]], Any]]
+  ):
+    async for response in response_stream:
+      yield (
+          response.headers,
+          {} if not response.body else json.loads(response.body),
+      )
+
+  return patched_generator()
 
 
 def get_token_from_credentials(

@@ -16,8 +16,10 @@
 """Tests for async stream."""
 
 import asyncio
+import base64
 import io
 import json
+import sys
 from typing import Any, List, Optional
 from unittest import mock
 from unittest.mock import AsyncMock
@@ -39,7 +41,9 @@ except ImportError:
 from ... import _api_client as api_client
 from ... import Client
 from ... import errors
+from ... import models
 from ... import types
+from . import test_sync_stream
 
 if api_client._get_http_client_backend() == 'httpx2':
   import httpx2 as httpx  # pylint: disable=g-import-not-at-top
@@ -1200,4 +1204,570 @@ async def test_aiohttp_stream_invalid_utf8_is_replaced():
 
   assert results == ['{"t": "\ufffd"}']
   mock_resp.release.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_async_streamed_chunks_match_async_request_streamed():
+  """Parsed async chunk streaming matches async_request_streamed."""
+  client = Client(api_key='test-key')
+  headers = {'content-type': 'text/event-stream', 'x-test': '1'}
+  encoded = [json.dumps(c) for c in test_sync_stream.STREAM_DIFF_CHUNKS]
+
+  async def make_async_http_response(*_args, **_kwargs):
+    return api_client.HttpResponse(headers=headers, response_stream=encoded)
+
+  with mock.patch.object(
+      client._api_client,
+      '_async_request',
+      side_effect=make_async_http_response,
+  ):
+    pub_stream = await client._api_client.async_request_streamed(
+        'post', 'p', {}
+    )
+    via_public = [
+        (r.headers, {} if not r.body else json.loads(r.body))
+        async for r in pub_stream
+    ]
+    dir_stream = await api_client._async_request_streamed_chunks(
+        client._api_client, 'post', 'p', {}
+    )
+    via_direct = [item async for item in dir_stream]
+  assert via_direct == via_public
+
+  err_segments = [
+      encoded[1],
+      json.dumps({'error': {'code': 503, 'message': 'boom'}}),
+  ]
+
+  async def make_async_err_response(*_args, **_kwargs):
+    return api_client.HttpResponse(
+        headers=headers, response_stream=err_segments
+    )
+
+  with mock.patch.object(
+      client._api_client,
+      '_async_request',
+      side_effect=make_async_err_response,
+  ):
+    stream = await api_client._async_request_streamed_chunks(
+        client._api_client, 'post', 'p', {}
+    )
+    assert await anext(stream) == (
+        headers,
+        test_sync_stream.STREAM_DIFF_CHUNKS[1],
+    )
+    with pytest.raises(errors.ServerError):
+      await anext(stream)
+
+
+@pytest.mark.asyncio
+async def test_async_generate_content_stream_skips_chunk_reencoding():
+  """Async streaming consumes parsed chunks without SdkHttpResponse wrapping."""
+  client = Client(api_key='test-key')
+  events = [
+      {'candidates': [{'content': {'role': 'model', 'parts': [{'text': t}]}}]}
+      for t in ('one', 'two', 'three')
+  ]
+  encoded = [json.dumps(e) for e in events]
+
+  async def make_async_resp(*_args, **_kwargs):
+    return api_client.HttpResponse(
+        headers={'content-type': 'text/event-stream'}, response_stream=encoded
+    )
+
+  with (
+      mock.patch.object(
+          client._api_client, '_async_request', side_effect=make_async_resp
+      ),
+      mock.patch(
+          api_client.BaseApiClient.__module__ + '.SdkHttpResponse',
+          side_effect=AssertionError('unexpected SdkHttpResponse'),
+      ),
+  ):
+    async_stream = await client.aio.models.generate_content_stream(
+        model='gemini-2.5-flash', contents='hi'
+    )
+    async_chunks = [c async for c in async_stream]
+  assert [c.text for c in async_chunks] == ['one', 'two', 'three']
+
+
+@pytest.mark.asyncio
+async def test_async_generate_content_stream_honors_mocks_and_overrides():
+  """Patched, subclassed, mocked and fake clients still drive async streams."""
+  client = Client(api_key='test-key')
+  body = json.dumps({
+      'candidates': [{'content': {'role': 'model', 'parts': [{'text': 'ok'}]}}]
+  })
+
+  async def fake_async(*_args, **_kwargs):
+    async def gen():
+      yield types.HttpResponse(headers={'x-mock': '2'}, body=body)
+      yield types.HttpResponse(headers=None, body='')
+
+    return gen()
+
+  with mock.patch.object(
+      api_client.BaseApiClient, 'async_request_streamed', side_effect=fake_async
+  ):
+    stream = await client.aio.models.generate_content_stream(
+        model='gemini-2.5-flash', contents='hi'
+    )
+    class_chunks = [c async for c in stream]
+  assert [c.text for c in class_chunks] == ['ok', None]
+  assert class_chunks[0].sdk_http_response == types.HttpResponse(
+      headers={'x-mock': '2'}
+  )
+
+  with mock.patch.object(
+      client._api_client, 'async_request_streamed', side_effect=fake_async
+  ):
+    stream = await client.aio.models.generate_content_stream(
+        model='gemini-2.5-flash', contents='hi'
+    )
+    inst_chunks = [c async for c in stream]
+  assert [c.text for c in inst_chunks] == ['ok', None]
+
+  wrapped_calls = []
+
+  class SubApiClient(api_client.BaseApiClient):
+
+    async def async_request_streamed(self, *args, **kwargs):
+      wrapped_calls.append(args)
+      return await super().async_request_streamed(*args, **kwargs)
+
+  sub_client = SubApiClient(api_key='test-key')
+
+  async def make_sub_resp(*_args, **_kwargs):
+    return api_client.HttpResponse(
+        headers={'x-sub': '2'}, response_stream=[body]
+    )
+
+  with mock.patch.object(
+      sub_client, '_async_request', side_effect=make_sub_resp
+  ):
+    sub_stream = await api_client._async_request_streamed_chunks(
+        sub_client, 'post', 'p', {}
+    )
+    sub_chunks = [item async for item in sub_stream]
+  assert len(wrapped_calls) == 1
+  assert sub_chunks == [({'x-sub': '2'}, json.loads(body))]
+
+  mock_client = mock.MagicMock(spec=api_client.BaseApiClient)
+  mock_client.vertexai = False
+  mock_client.async_request_streamed.side_effect = fake_async
+  mock_stream = await models.AsyncModels(mock_client).generate_content_stream(
+      model='gemini-2.5-flash', contents='hi'
+  )
+  mock_chunks = [c async for c in mock_stream]
+  assert [c.text for c in mock_chunks] == ['ok', None]
+
+  class FakeAsyncClient:
+    vertexai = False
+
+    async def async_request_streamed(self, *args, **kwargs):
+      return await fake_async(*args, **kwargs)
+
+    def _verify_response(self, unused_response):
+      pass
+
+  fake_stream = await models.AsyncModels(
+      FakeAsyncClient()
+  ).generate_content_stream(model='gemini-2.5-flash', contents='hi')
+  fake_chunks = [c async for c in fake_stream]
+  assert [c.text for c in fake_chunks] == ['ok', None]
+
+
+def _sse_chunk(
+    text: str,
+    token: Optional[str] = None,
+    finish: Optional[str] = None,
+) -> bytes:
+  """Encodes one GenerateContentResponse SSE event."""
+  candidate: dict[str, Any] = {
+      'index': 0,
+      'content': {'role': 'model', 'parts': [{'text': text}]},
+  }
+  if token is not None:
+    candidate['continuationToken'] = base64.b64encode(token.encode()).decode()
+  if finish is not None:
+    candidate['finishReason'] = finish
+  return f'data: {json.dumps({"candidates": [candidate]})}\n\n'.encode('utf-8')
+
+
+class _StreamingAIOHTTPResponse(MockAIOHTTPResponseFromReader):
+  """Mock streaming aiohttp response with 200 SSE headers."""
+
+  def __init__(self, content):
+    super().__init__(content)
+    self.status = 200
+
+  @property
+  def headers(self):
+    return {'content-type': 'text/event-stream'}
+
+
+@pytest.mark.asyncio
+async def test_async_httpx_body_read_failure_closes_response_without_retry():
+  """Async httpx ReadError during body read closes response without HTTP retry."""
+
+  class _FailingStream(httpx.AsyncByteStream):
+    """AsyncByteStream that yields chunks then raises an error."""
+
+    def __init__(self, chunks: List[bytes], error: Optional[Exception] = None):
+      self._chunks = chunks
+      self._error = error
+      self.close_count = 0
+
+    async def __aiter__(self):
+      for chunk in self._chunks:
+        yield chunk
+      if self._error is not None:
+        raise self._error
+
+    async def aclose(self) -> None:
+      self.close_count += 1
+
+  retry_options = types.HttpRetryOptions(
+      attempts=3, initial_delay=0, max_delay=0, jitter=0
+  )
+
+  streams: List[_FailingStream] = []
+  sent_responses: List[httpx.Response] = []
+
+  async def handle_no_checkpoint(
+      unused_request: httpx.Request,
+  ) -> httpx.Response:
+    stream = _FailingStream(
+        [_sse_chunk('one')], httpx.ReadError('socket read failed')
+    )
+    streams.append(stream)
+    resp = httpx.Response(
+        200, headers={'content-type': 'text/event-stream'}, stream=stream
+    )
+    sent_responses.append(resp)
+    return resp
+
+  async with httpx.AsyncClient(
+      transport=httpx.MockTransport(handle_no_checkpoint)
+  ) as async_httpx_client:
+    client = Client(
+        api_key='test-key',
+        http_options=types.HttpOptions(
+            httpx_async_client=async_httpx_client,
+            retry_options=retry_options,
+        ),
+    )
+    seen: List[Optional[str]] = []
+    with mock.patch(
+        api_client.BaseApiClient.__module__ + '.SdkHttpResponse',
+        side_effect=AssertionError('unexpected SdkHttpResponse'),
+    ):
+      with pytest.raises(httpx.ReadError):
+        stream = await client.aio.models.generate_content_stream(
+            model='gemini-2.5-flash', contents='hi'
+        )
+        async for chunk in stream:
+          seen.append(chunk.text)
+
+  assert seen == ['one']
+  assert len(sent_responses) == 1
+  assert streams[0].close_count == 1
+  assert sent_responses[0].is_closed
+
+  ckpt_streams: List[_FailingStream] = []
+  ckpt_responses: List[httpx.Response] = []
+  request_tokens: List[Optional[str]] = []
+
+  async def handle_checkpoint_resume(request: httpx.Request) -> httpx.Response:
+    body = json.loads(request.content.decode())
+    raw_token = body.get('continuationToken')
+    request_tokens.append(
+        base64.b64decode(raw_token).decode() if raw_token else None
+    )
+    if not ckpt_responses:
+      stream = _FailingStream(
+          [_sse_chunk('one', token='t1')],
+          httpx.ReadError('socket read failed'),
+      )
+    else:
+      assert ckpt_streams[0].close_count == 1
+      assert ckpt_responses[0].is_closed
+      stream = _FailingStream([_sse_chunk('two', finish='STOP')])
+    ckpt_streams.append(stream)
+    resp = httpx.Response(
+        200, headers={'content-type': 'text/event-stream'}, stream=stream
+    )
+    ckpt_responses.append(resp)
+    return resp
+
+  async with httpx.AsyncClient(
+      transport=httpx.MockTransport(handle_checkpoint_resume)
+  ) as async_httpx_client:
+    client = Client(
+        api_key='test-key',
+        http_options=types.HttpOptions(
+            httpx_async_client=async_httpx_client,
+            retry_options=retry_options,
+        ),
+    )
+    with mock.patch(
+        api_client.BaseApiClient.__module__ + '.SdkHttpResponse',
+        side_effect=AssertionError('unexpected SdkHttpResponse'),
+    ):
+      stream = await client.aio.models.generate_content_stream(
+          model='gemini-2.5-flash', contents='hi'
+      )
+      chunks = [c.text async for c in stream]
+
+  assert chunks == ['one', 'two']
+  assert request_tokens == [None, 't1']
+  assert [s.close_count for s in ckpt_streams] == [1, 1]
+  assert all(r.is_closed for r in ckpt_responses)
+
+
+@pytest.mark.asyncio
+async def test_async_httpx_cancellation_during_read_closes_response_without_new_request():
+  """Cancelling a pending async httpx read closes response without new request."""
+  read_started = asyncio.Event()
+  never = asyncio.Event()
+
+  class _BlockingStream(httpx.AsyncByteStream):
+    """AsyncByteStream that blocks on a second read after a checkpoint."""
+
+    def __init__(self):
+      self.close_count = 0
+
+    async def __aiter__(self):
+      yield _sse_chunk('one', token='t1')
+      read_started.set()
+      await never.wait()
+
+    async def aclose(self) -> None:
+      self.close_count += 1
+
+  streams: List[_BlockingStream] = []
+  sent_responses: List[httpx.Response] = []
+
+  async def handle(unused_request: httpx.Request) -> httpx.Response:
+    stream = _BlockingStream()
+    streams.append(stream)
+    resp = httpx.Response(
+        200, headers={'content-type': 'text/event-stream'}, stream=stream
+    )
+    sent_responses.append(resp)
+    return resp
+
+  async with httpx.AsyncClient(
+      transport=httpx.MockTransport(handle)
+  ) as async_httpx_client:
+    client = Client(
+        api_key='test-key',
+        http_options=types.HttpOptions(
+            httpx_async_client=async_httpx_client,
+            retry_options=types.HttpRetryOptions(
+                attempts=3, initial_delay=0, max_delay=0, jitter=0
+            ),
+        ),
+    )
+    seen: List[Optional[str]] = []
+
+    async def consume():
+      with mock.patch(
+          api_client.BaseApiClient.__module__ + '.SdkHttpResponse',
+          side_effect=AssertionError('unexpected SdkHttpResponse'),
+      ):
+        stream = await client.aio.models.generate_content_stream(
+            model='gemini-2.5-flash', contents='hi'
+        )
+        async for chunk in stream:
+          seen.append(chunk.text)
+
+    task = asyncio.create_task(consume())
+    started = asyncio.create_task(read_started.wait())
+    await asyncio.wait({task, started}, return_when=asyncio.FIRST_COMPLETED)
+    started.cancel()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+      await task
+
+  assert seen == ['one']
+  assert len(sent_responses) == 1
+  assert streams[0].close_count == 1
+  assert sent_responses[0].is_closed
+
+
+@requires_aiohttp
+@pytest.mark.asyncio
+async def test_aiohttp_body_read_failure_releases_response_without_retry(
+    monkeypatch,
+):
+  """aiohttp ClientPayloadError during body read releases without HTTP retry."""
+
+  class _FailingContent:
+    """Fake aiohttp content that yields chunks then raises an error."""
+
+    def __init__(self, chunks: List[bytes], error: Optional[Exception] = None):
+      self._chunks = chunks
+      self._error = error
+
+    async def iter_any(self):
+      for chunk in self._chunks:
+        yield chunk
+      if self._error is not None:
+        raise self._error
+
+  public_api_client = sys.modules[api_client.BaseApiClient.__module__]
+  monkeypatch.setattr(public_api_client, 'has_aiohttp', True)
+  retry_options = types.HttpRetryOptions(
+      attempts=3, initial_delay=0, max_delay=0, jitter=0
+  )
+
+  resp1 = _StreamingAIOHTTPResponse(
+      _FailingContent(
+          [_sse_chunk('one')],
+          aiohttp.ClientPayloadError('payload truncated'),
+      )
+  )
+  mock_session = MagicMock()
+  mock_session.request = AsyncMock(return_value=resp1)
+  client = Client(
+      api_key='test-key',
+      http_options=types.HttpOptions(retry_options=retry_options),
+  )
+  seen: List[Optional[str]] = []
+  with (
+      mock.patch.object(
+          client._api_client,
+          '_get_aiohttp_session',
+          AsyncMock(return_value=mock_session),
+      ),
+      mock.patch(
+          api_client.BaseApiClient.__module__ + '.SdkHttpResponse',
+          side_effect=AssertionError('unexpected SdkHttpResponse'),
+      ),
+  ):
+    with pytest.raises(aiohttp.ClientPayloadError):
+      stream = await client.aio.models.generate_content_stream(
+          model='gemini-2.5-flash', contents='hi'
+      )
+      async for chunk in stream:
+        seen.append(chunk.text)
+
+  assert seen == ['one']
+  assert mock_session.request.await_count == 1
+  resp1.release.assert_called_once()
+
+  ckpt_resp1 = _StreamingAIOHTTPResponse(
+      _FailingContent(
+          [_sse_chunk('one', token='t1')],
+          aiohttp.ClientPayloadError('payload truncated'),
+      )
+  )
+  ckpt_resp2 = _StreamingAIOHTTPResponse(
+      _FailingContent([_sse_chunk('two', finish='STOP')])
+  )
+  request_tokens: List[Optional[str]] = []
+
+  async def handle_resume(**kwargs):
+    body = json.loads(kwargs['data'].decode())
+    raw_token = body.get('continuationToken')
+    request_tokens.append(
+        base64.b64decode(raw_token).decode() if raw_token else None
+    )
+    if len(request_tokens) == 1:
+      return ckpt_resp1
+    ckpt_resp1.release.assert_called_once()
+    return ckpt_resp2
+
+  mock_session = MagicMock()
+  mock_session.request = AsyncMock(side_effect=handle_resume)
+  client = Client(
+      api_key='test-key',
+      http_options=types.HttpOptions(retry_options=retry_options),
+  )
+  with (
+      mock.patch.object(
+          client._api_client,
+          '_get_aiohttp_session',
+          AsyncMock(return_value=mock_session),
+      ),
+      mock.patch(
+          api_client.BaseApiClient.__module__ + '.SdkHttpResponse',
+          side_effect=AssertionError('unexpected SdkHttpResponse'),
+      ),
+  ):
+    stream = await client.aio.models.generate_content_stream(
+        model='gemini-2.5-flash', contents='hi'
+    )
+    chunks = [c.text async for c in stream]
+
+  assert chunks == ['one', 'two']
+  assert request_tokens == [None, 't1']
+  ckpt_resp1.release.assert_called_once()
+  ckpt_resp2.release.assert_called_once()
+
+
+@requires_aiohttp
+@pytest.mark.asyncio
+async def test_aiohttp_cancellation_during_read_releases_response_without_new_request(
+    monkeypatch,
+):
+  """Cancelling a pending aiohttp read releases response without new request."""
+  read_started = asyncio.Event()
+  never = asyncio.Event()
+
+  class _BlockingContent:
+    """Fake aiohttp content that blocks on a second read after a checkpoint."""
+
+    async def iter_any(self):
+      yield _sse_chunk('one', token='t1')
+      read_started.set()
+      await never.wait()
+
+  public_api_client = sys.modules[api_client.BaseApiClient.__module__]
+  monkeypatch.setattr(public_api_client, 'has_aiohttp', True)
+  resp = _StreamingAIOHTTPResponse(_BlockingContent())
+  mock_session = MagicMock()
+  mock_session.request = AsyncMock(return_value=resp)
+  client = Client(
+      api_key='test-key',
+      http_options=types.HttpOptions(
+          retry_options=types.HttpRetryOptions(
+              attempts=3, initial_delay=0, max_delay=0, jitter=0
+          )
+      ),
+  )
+  seen: List[Optional[str]] = []
+
+  async def consume():
+    with (
+        mock.patch.object(
+            client._api_client,
+            '_get_aiohttp_session',
+            AsyncMock(return_value=mock_session),
+        ),
+        mock.patch(
+            api_client.BaseApiClient.__module__ + '.SdkHttpResponse',
+            side_effect=AssertionError('unexpected SdkHttpResponse'),
+        ),
+    ):
+      stream = await client.aio.models.generate_content_stream(
+          model='gemini-2.5-flash', contents='hi'
+      )
+      async for chunk in stream:
+        seen.append(chunk.text)
+
+  task = asyncio.create_task(consume())
+  started = asyncio.create_task(read_started.wait())
+  await asyncio.wait({task, started}, return_when=asyncio.FIRST_COMPLETED)
+  started.cancel()
+  task.cancel()
+  with pytest.raises(asyncio.CancelledError):
+    await task
+
+  assert seen == ['one']
+  assert mock_session.request.await_count == 1
+  resp.release.assert_called_once()
+
+
 # pylint: enable=protected-access

@@ -1091,6 +1091,89 @@ def test_get_value_by_path_non_mapping_raises_type_error(data):
     _common.get_value_by_path(data, ["a"])
 
 
+class _FalsyModel(SimpleModel):
+
+  def __bool__(self):
+    return False
+
+
+class _ItemModel(SimpleModel):
+
+  def __contains__(self, key):
+    return key == "name"
+
+  def __getitem__(self, key):
+    return "item"
+
+
+class _PlainPydanticModel(pydantic.BaseModel):
+  name: Optional[str] = "n"
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"name": "n", "value": None},
+        {},
+        SimpleModel(name="n", value=0),
+        _FalsyModel(name="n", value=0),
+        _ItemModel(name="n", value=0),
+        _PlainPydanticModel(),
+        _ExtraFieldsModel(name="n", other=1),
+        collections.OrderedDict(name="n"),
+        _CaseInsensitiveDict(name="n"),
+        collections.defaultdict(str),
+        "a string",
+        "",
+        ["a list"],
+        0,
+        None,
+    ],
+)
+@pytest.mark.parametrize("key", ["name", "NAME", "value", "other", "missing"])
+@pytest.mark.parametrize("default", [None, "d"])
+def test_field_getter_reads_like_get_value_by_path(data, key, default):
+  """Every kind of object gives what `get_value_by_path` gives for one key."""
+  expected = _common.get_value_by_path(data, [key], default_value=default)
+
+  assert _common.field_getter(data)(key, default) == expected
+
+
+def test_field_getter_does_not_add_keys_to_defaultdict():
+  data = collections.defaultdict(dict, a=1)
+
+  assert _common.field_getter(data)("b", None) is None
+  assert list(data) == ["a"]
+
+
+def test_field_getter_reads_dict_and_model_directly(monkeypatch):
+  model = SimpleModel(name="n", value=0)
+  monkeypatch.setattr(_common, "get_value_by_path", None)
+
+  assert _common.field_getter({"name": "n"})("name", "d") == "n"
+  assert _common.field_getter(model)("name", "d") == "n"
+
+
+def test_field_getter_defaults_on_attribute_error_only():
+  """AttributeError returns the default; other property errors propagate."""
+
+  class Raises(_common.BaseModel):
+
+    @property
+    def missing(self):
+      raise AttributeError("missing")
+
+    @property
+    def broken(self):
+      raise ValueError("boom")
+
+  read = _common.field_getter(Raises())
+
+  assert read("missing", "d") == "d"
+  with pytest.raises(ValueError):
+    read("broken", "d")
+
+
 def test_check_field_type_mismatches_no_warning_for_correct_types(caplog):
   """Test that no warning is logged when types match."""
 
@@ -1278,6 +1361,362 @@ def test_check_field_type_mismatches_generic_type_no_error(caplog):
   assert len(caplog.records) == 0
 
 
+# pylint: disable=protected-access
+
+
+def test_check_field_type_mismatches_inspects_annotations_once(monkeypatch):
+  """Test that a class's annotations are not inspected on every validation."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    model_field: Optional[ModelA] = None
+    str_field: Optional[str] = None
+
+  inspected = []
+  get_origin = _common.get_origin
+
+  def counting_get_origin(annotation):
+    inspected.append(annotation)
+    return get_origin(annotation)
+
+  monkeypatch.setattr(_common, "get_origin", counting_get_origin)
+  TestModel(model_field=ModelA(value=1), str_field="a")
+  assert inspected
+  inspected.clear()
+
+  TestModel(model_field=ModelA(value=2), str_field="b")
+
+  assert not inspected
+
+
+def test_check_field_type_mismatches_without_model_fields_skips_the_input():
+  """Test that a class with no model fields does not read its input."""
+
+  class TestModel(_common.BaseModel):
+    str_field: Optional[str] = None
+
+  class UnreadDict(dict):
+
+    def __iter__(self):
+      raise AssertionError("input was read")
+
+    def get(self, key, default=None):
+      raise AssertionError("input was read")
+
+  data = UnreadDict(str_field="a")
+
+  assert TestModel._check_field_type_mismatches(data) is data
+
+
+def test_check_field_type_mismatches_uses_get_for_dict_subclasses(caplog):
+  """Test that dict subclasses use get() without iterating or indexing."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    field_a: Optional[ModelA] = None
+    field_b: Optional[ModelA] = None
+
+  class UnreadDict(dict):
+
+    def __iter__(self):
+      raise AssertionError("input was iterated")
+
+    def __getitem__(self, key):
+      raise AssertionError("input was indexed")
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    config = types.GenerateContentConfig.model_validate(
+        UnreadDict(max_output_tokens=1)
+    )
+    assert config.max_output_tokens == 1
+    assert not caplog.records
+
+    wrong = ModelB(value=1)
+    data = UnreadDict(field_b=wrong, field_a=wrong)
+    assert TestModel._check_field_type_mismatches(data) is data
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.field_a: expected ModelA, got ModelB",
+      "Type mismatch in TestModel.field_b: expected ModelA, got ModelB",
+  ]
+
+
+def test_check_field_type_mismatches_uses_declared_name_for_enum_key(caplog):
+  """Test that non-plain string keys log the declared field name."""
+
+  class FieldName(str, Enum):
+    MODEL_FIELD = "model_field"
+
+  class RenamedKey(str):
+
+    def __str__(self):
+      return "custom_str"
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    model_field: Optional[ModelA] = None
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    for key in (FieldName.MODEL_FIELD, RenamedKey("model_field")):
+      data = {key: ModelB(value=1)}
+      assert TestModel._check_field_type_mismatches(data) is data
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.model_field: expected ModelA, got ModelB",
+      "Type mismatch in TestModel.model_field: expected ModelA, got ModelB",
+  ]
+
+
+def test_check_field_type_mismatches_warns_on_every_validation(caplog):
+  """Test that building a model warns each time, not only the first."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    model_field: Optional[ModelA] = None
+    str_field: Optional[str] = None
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    first = TestModel(model_field=ModelB(value=1), str_field="a")
+    second = TestModel.model_validate({"model_field": ModelB(value=2)})
+
+  assert isinstance(first.model_field, ModelA)
+  assert isinstance(second.model_field, ModelA)
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.model_field: expected ModelA, got ModelB",
+      "Type mismatch in TestModel.model_field: expected ModelA, got ModelB",
+  ]
+
+
+def test_check_field_type_mismatches_warns_for_model_input(caplog):
+  """Test that a Pydantic model input is checked through its attributes."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    model_field: Optional[ModelA] = None
+    str_field: Optional[str] = None
+
+  class LookalikeModel(_common.BaseModel):
+    model_field: Optional[ModelB] = None
+
+  class UnrelatedModel(_common.BaseModel):
+    value: Optional[int] = None
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    TestModel._check_field_type_mismatches(UnrelatedModel(value=1))
+    TestModel._check_field_type_mismatches(LookalikeModel())
+    assert len(caplog.records) == 0
+
+    result = TestModel.model_validate(
+        LookalikeModel(model_field=ModelB(value=1))
+    )
+
+  assert isinstance(result.model_field, ModelA)
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.model_field: expected ModelA, got ModelB"
+  ]
+
+
+def test_check_field_type_mismatches_checks_plain_pydantic_models(caplog):
+  """Test that non-SDK Pydantic inputs, fields and values are checked."""
+
+  class PlainA(pydantic.BaseModel):
+    value: int
+
+  class PlainB(pydantic.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    model_field: Optional[PlainA] = None
+
+  class PlainInput(pydantic.BaseModel):
+    model_field: Optional[PlainB] = None
+
+  class NotAModel:
+    model_field = PlainB(value=1)
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    TestModel._check_field_type_mismatches(NotAModel())
+    assert not caplog.records
+
+    TestModel._check_field_type_mismatches(
+        PlainInput(model_field=PlainB(value=1))
+    )
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.model_field: expected PlainA, got PlainB"
+  ]
+
+
+def test_check_field_type_mismatches_warns_in_field_order(caplog):
+  """Test that several mismatches are reported in the order of the fields."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: str
+
+  class TestModel(_common.BaseModel):
+    field_a: Optional[ModelA] = None
+    field_b: ModelA
+    field_c: Optional[ModelA] = None
+
+  wrong = ModelB(value="wrong")
+  data = {"field_c": wrong, "field_b": wrong, "field_a": wrong}
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    result = TestModel._check_field_type_mismatches(data)
+
+  assert result is data
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.field_a: expected ModelA, got ModelB",
+      "Type mismatch in TestModel.field_b: expected ModelA, got ModelB",
+      "Type mismatch in TestModel.field_c: expected ModelA, got ModelB",
+  ]
+
+
+def test_check_field_type_mismatches_checks_each_class_own_fields(caplog):
+  """Test that a subclass is checked against its own and inherited fields."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: str
+
+  class ParentModel(_common.BaseModel):
+    parent_field: Optional[ModelA] = None
+
+  class ChildModel(ParentModel):
+    child_field: Optional[ModelA] = None
+
+  wrong = ModelB(value="wrong")
+  data = {"parent_field": wrong, "child_field": wrong}
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    ParentModel._check_field_type_mismatches(data)
+    ChildModel._check_field_type_mismatches(data)
+    ParentModel._check_field_type_mismatches(data)
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in ParentModel.parent_field: expected ModelA, got ModelB",
+      "Type mismatch in ChildModel.parent_field: expected ModelA, got ModelB",
+      "Type mismatch in ChildModel.child_field: expected ModelA, got ModelB",
+      "Type mismatch in ParentModel.parent_field: expected ModelA, got ModelB",
+  ]
+
+
+def test_check_field_type_mismatches_compares_by_isinstance(caplog):
+  """Test that a subclass instance matches and a parent instance does not."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class SubModelA(ModelA):
+    pass
+
+  class TestModel(_common.BaseModel):
+    base_field: Optional[ModelA] = None
+    sub_field: Optional[SubModelA] = None
+
+  data = {"base_field": SubModelA(value=1), "sub_field": ModelA(value=2)}
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    TestModel._check_field_type_mismatches(data)
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.sub_field: expected SubModelA, got ModelA"
+  ]
+
+
+def test_check_field_type_mismatches_no_warning_for_unchecked_fields(caplog):
+  """Test that only fields annotated with one model class are checked."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: str
+
+  class ModelC(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    two_models: Optional[typing.Union[ModelA, ModelC]] = None
+    model_list: Optional[List[ModelA]] = None
+    any_field: Optional[typing.Any] = None
+    str_field: Optional[str] = None
+    model_field: Optional[ModelA] = None
+
+  wrong = ModelB(value="wrong")
+  data = {
+      "two_models": wrong,
+      "model_list": [wrong],
+      "any_field": wrong,
+      "str_field": wrong,
+      "unknown_field": wrong,
+      "model_field": {"value": 1},
+  }
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    assert TestModel._check_field_type_mismatches(data) is data
+    for other_input in ([wrong], "text", 5, None):
+      assert TestModel._check_field_type_mismatches(other_input) is other_input
+
+  assert len(caplog.records) == 0
+
+
+def test_check_field_type_mismatches_after_forward_reference_resolves(caplog):
+  """Test that a field is checked once a rebuild resolves its annotation."""
+
+  class FieldModel(_common.BaseModel):
+    later: Optional["LaterModel"] = None
+
+  class OtherModel(_common.BaseModel):
+    value: Optional[str] = None
+
+  data = {"later": OtherModel(value="a")}
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    FieldModel._check_field_type_mismatches(data)
+    assert not caplog.records
+
+    class LaterModel(_common.BaseModel):
+      value: Optional[str] = None
+
+    FieldModel.model_rebuild()
+    FieldModel._check_field_type_mismatches(data)
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in FieldModel.later: expected LaterModel, got OtherModel"
+  ]
+
+
+# pylint: enable=protected-access
+
+
 class _ForwardRefOuterModel(_common.BaseModel):
   # Declared before the model it points at, the way the generated types
   # sometimes are, so the annotation is a forward reference.
@@ -1385,6 +1824,165 @@ def test_from_response_prunes_annotated_nested_models():
 
   assert result.nested.name == "n"
   assert result.nested_list[0].name == "m"
+
+
+# pylint: disable=protected-access
+
+
+class _PrunePlanModel(_common.BaseModel):
+  nested_model: Optional[_PrunedNestedModel] = None
+  nested_list: Optional[List[_PrunedNestedModel]] = None
+  struct_list: Optional[List[typing.Dict[str, typing.Any]]] = None
+  free_form: Optional[typing.Any] = None
+  name: Optional[str] = None
+
+
+def test_prune_plan_covers_field_names_and_aliases():
+  """Both spellings of a field map to the models its value is pruned against."""
+  assert _common._prune_plan(_PrunePlanModel) == {
+      "nested_model": (_PrunedNestedModel, None),
+      "nestedModel": (_PrunedNestedModel, None),
+      "nested_list": (None, _PrunedNestedModel),
+      "nestedList": (None, _PrunedNestedModel),
+      "struct_list": (None, None),
+      "structList": (None, None),
+      "free_form": (None, None),
+      "freeForm": (None, None),
+      "name": (None, None),
+  }
+
+
+def test_prune_plan_is_worked_out_once_per_model():
+  assert _common._prune_plan(_PrunePlanModel) is _common._prune_plan(
+      _PrunePlanModel
+  )
+
+
+def test_prune_plan_of_a_subclass_covers_its_own_fields():
+  """A plan cached for a parent class is not reused for its subclass."""
+
+  class Parent(_common.BaseModel):
+    name: Optional[str] = None
+
+  class Child(Parent):
+    nested_model: Optional[_PrunedNestedModel] = None
+
+  assert _common._prune_plan(Parent) == {"name": (None, None)}
+  assert _common._prune_plan(Child) == {
+      "name": (None, None),
+      "nested_model": (_PrunedNestedModel, None),
+      "nestedModel": (_PrunedNestedModel, None),
+  }
+
+
+def test_prune_plan_skips_a_field_without_an_alias():
+
+  class PlainModel(pydantic.BaseModel):
+    name: Optional[str] = None
+
+  assert _common._prune_plan(PlainModel) == {"name": (None, None)}
+  assert not hasattr(PlainModel, "_prune_plan_cache")
+
+
+def test_remove_extra_fields_prunes_every_level_in_place():
+  """Unknown keys go at every level; free-form values are left alone."""
+  response = {
+      "nestedModel": {"name": "a", "extraField": 1},
+      "nested_model": None,
+      "nested_list": [{"name": "b", "extra_field": 2}, "not a dict"],
+      "nestedList": None,
+      "structList": [{"extraField": 3}],
+      "freeForm": {"extraField": 4},
+      "name": {"extraField": 5},
+      "extraField": 6,
+      "extra_field": 7,
+  }
+
+  _common._remove_extra_fields(_PrunePlanModel, response)
+
+  assert response == {
+      "nestedModel": {"name": "a"},
+      "nested_model": None,
+      "nested_list": [{"name": "b"}, "not a dict"],
+      "nestedList": None,
+      "structList": [{"extraField": 3}],
+      "freeForm": {"extraField": 4},
+      "name": {"extraField": 5},
+  }
+
+
+def test_remove_extra_fields_follows_forward_reference_resolved_later():
+  """A model that could not be built yet is looked at again once it can be."""
+
+  class Outer(_common.BaseModel):
+    items: Optional[List["Inner"]] = None
+
+  response = {"items": [{"value": "a", "extraField": 1}]}
+  _common._remove_extra_fields(Outer, response)
+  assert response == {"items": [{"value": "a", "extraField": 1}]}
+  assert Outer._prune_plan_cache is None
+
+  class Inner(_common.BaseModel):
+    value: Optional[str] = None
+
+  Outer.model_rebuild()
+  _common._remove_extra_fields(Outer, response)
+
+  assert response == {"items": [{"value": "a"}]}
+
+
+def test_remove_extra_fields_follows_a_forced_rebuild():
+  """A model rebuilt after its fields were changed is looked at again."""
+
+  class Inner(_common.BaseModel):
+    value: Optional[str] = None
+
+  class Outer(_common.BaseModel):
+    item: Optional[typing.Any] = None
+
+  response = {"item": {"value": "a", "extraField": 1}}
+  _common._remove_extra_fields(Outer, response)
+  assert response == {"item": {"value": "a", "extraField": 1}}
+
+  Outer.model_fields["item"].annotation = Optional[Inner]
+  Outer.model_rebuild(force=True)
+  _common._remove_extra_fields(Outer, response)
+
+  assert response == {"item": {"value": "a"}}
+
+
+def test_from_response_reuses_cached_plan_across_response_shapes():
+  """A plan cached on a partial response still prunes later shapes."""
+
+  class Response(_common.BaseModel):
+    nested_model: Optional[_PrunedNestedModel] = None
+    nested_list: Optional[List[_PrunedNestedModel]] = None
+    free_form: Optional[typing.Any] = None
+
+  assert Response._prune_plan_cache is None
+
+  first_response = {"nestedModel": {"name": "a", "extraField": 1}}
+  first = Response._from_response(response=first_response, kwargs={})
+  cached_plan = Response._prune_plan_cache
+
+  second_response = {
+      "nested_list": [{"name": "b", "extraField": 2}],
+      "freeForm": {"extraField": 3, "nested": {"unknownKey": 4}},
+  }
+  second = Response._from_response(response=second_response, kwargs={})
+
+  assert cached_plan is not None
+  assert Response._prune_plan_cache is cached_plan
+  assert first == Response(nested_model=_PrunedNestedModel(name="a"))
+  assert first_response == {"nestedModel": {"name": "a"}}
+  assert second == Response(
+      nested_list=[_PrunedNestedModel(name="b")],
+      free_form={"extraField": 3, "nested": {"unknownKey": 4}},
+  )
+  assert second_response["nested_list"] == [{"name": "b"}]
+
+
+# pylint: enable=protected-access
 
 
 def _build_from_threads(model_class, num_threads):
