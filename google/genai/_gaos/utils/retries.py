@@ -215,7 +215,7 @@ def _get_sleep_interval(
         and exception.retry_after is not None
         and exception.retry_after > 0
     ):
-        return exception.retry_after / 1000
+        return min(exception.retry_after / 1000, max_interval / 1000)
 
     sleep = (initial_interval / 1000) * exponent**retries
     if jitter_ms is not None:
