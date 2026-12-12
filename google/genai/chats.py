@@ -178,9 +178,9 @@ class _BaseChat:
         A list of `Content` objects representing the chat history.
     """
     if curated:
-      return self._curated_history
+      return list(self._curated_history)
     else:
-      return self._comprehensive_history
+      return list(self._comprehensive_history)
 
 
 def _is_part_type(
