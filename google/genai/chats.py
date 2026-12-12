@@ -556,19 +556,18 @@ class Chat(_BaseChat):
 
         logger.info(f"AFC remote call {i} is done.")
 
-        if chunk and chunk.candidates and chunk.candidates[0].content:
-          func_response_content = types.Content(
-              role="user", parts=func_response_parts
-          )
-          contents_to_model.extend(model_output)
-          contents_to_model.append(func_response_content)
+        func_response_content = types.Content(
+            role="user", parts=func_response_parts
+        )
+        contents_to_model.extend(model_output)
+        contents_to_model.append(func_response_content)
 
-          self.record_history(
-              user_input=user_input,
-              model_output=model_output,
-              is_valid=is_valid and finish_reason is not None,
-          )
-          user_input = func_response_content
+        self.record_history(
+            user_input=user_input,
+            model_output=model_output,
+            is_valid=is_valid and finish_reason is not None,
+        )
+        user_input = func_response_content
 
       self.record_history(
           user_input=user_input,
