@@ -325,3 +325,31 @@ async def test_del_with_user_supplied_async_client_does_not_schedule_aclose():
   mock_aclose.assert_not_called()
   assert not httpx_client.is_closed
   await httpx_client.aclose()
+
+
+def test_pager_reads_every_page_after_client_is_garbage_collected():
+  """`Client(...).models.list()` must not fail when it asks for the next page."""
+  api_client.has_aiohttp = False
+  pages = iter([
+      {'models': [{'name': 'models/a'}], 'nextPageToken': '2'},
+      {'models': [{'name': 'models/b'}]},
+  ])
+  transport = httpx.MockTransport(
+      lambda request: httpx.Response(200, json=next(pages))
+  )
+  pager = Client(
+      api_key='test_api_key',
+      http_options=api_client.HttpOptions(client_args={'transport': transport}),
+  ).models.list()
+  gc.collect()
+  assert [model.name for model in pager] == ['models/a', 'models/b']
+
+
+def test_del_closes_httpx_client_once_nothing_uses_it():
+  """The connection is still closed when the last user of it is gone."""
+  api_client.has_aiohttp = False
+  client = Client(api_key='test_api_key')
+  httpx_client = client._api_client._httpx_client
+  del client
+  gc.collect()
+  assert httpx_client.is_closed
