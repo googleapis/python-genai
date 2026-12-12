@@ -353,3 +353,24 @@ def test_del_closes_httpx_client_once_nothing_uses_it():
   del client
   gc.collect()
   assert httpx_client.is_closed
+
+
+async def test_async_pager_reads_every_page_after_client_is_garbage_collected():
+  """`await Client(...).aio.models.list()` must read all pages after Client is GC'd."""
+  api_client.has_aiohttp = False
+  pages = iter([
+      {'models': [{'name': 'models/a'}], 'nextPageToken': '2'},
+      {'models': [{'name': 'models/b'}]},
+  ])
+  transport = httpx.MockTransport(
+      lambda request: httpx.Response(200, json=next(pages))
+  )
+  pager = await Client(
+      api_key='test_api_key',
+      http_options=api_client.HttpOptions(
+          async_client_args={'transport': transport}
+      ),
+  ).aio.models.list()
+  gc.collect()
+  names = [model.name async for model in pager]
+  assert names == ['models/a', 'models/b']
