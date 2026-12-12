@@ -20,6 +20,7 @@ import typing
 from typing import _GenericAlias, Any, Callable, get_args, get_origin, Literal, Optional, Union  # type: ignore[attr-defined]
 
 import pydantic
+import pydantic_core
 
 from . import _extra_utils
 from . import types
@@ -94,6 +95,10 @@ def _is_builtin_primitive_or_compound(
   return annotation in _py_builtin_type_to_schema_type.keys()
 
 
+def _to_jsonable_default(default: Any) -> Any:
+  return pydantic_core.to_jsonable_python(default)
+
+
 def _is_default_value_compatible(
     default_value: Any, annotation: inspect.Parameter.annotation  # type: ignore[valid-type]
 ) -> bool:
@@ -158,7 +163,7 @@ def _parse_schema_from_parameter(  # type: ignore[return]
     if param.default is not inspect.Parameter.empty:
       if not _is_default_value_compatible(param.default, param.annotation):
         raise ValueError(default_value_error_msg)
-      schema.default = param.default
+      schema.default = _to_jsonable_default(param.default)
     schema.type = _py_builtin_type_to_schema_type[param.annotation]
     return schema
   if (
@@ -199,7 +204,7 @@ def _parse_schema_from_parameter(  # type: ignore[return]
     ):
       if not _is_default_value_compatible(param.default, param.annotation):
         raise ValueError(default_value_error_msg)
-      schema.default = param.default
+      schema.default = _to_jsonable_default(param.default)
     return schema
   if isinstance(param.annotation, _GenericAlias) or isinstance(
       param.annotation, builtin_types.GenericAlias
@@ -211,7 +216,7 @@ def _parse_schema_from_parameter(  # type: ignore[return]
       if param.default is not inspect.Parameter.empty:
         if not _is_default_value_compatible(param.default, param.annotation):
           raise ValueError(default_value_error_msg)
-        schema.default = param.default
+        schema.default = _to_jsonable_default(param.default)
       return schema
     if origin is Literal:
       if not all(isinstance(arg, str) for arg in args):
@@ -223,7 +228,7 @@ def _parse_schema_from_parameter(  # type: ignore[return]
       if param.default is not inspect.Parameter.empty:
         if not _is_default_value_compatible(param.default, param.annotation):
           raise ValueError(default_value_error_msg)
-        schema.default = param.default
+        schema.default = _to_jsonable_default(param.default)
       return schema
     if origin is list:
       schema.type = _py_builtin_type_to_schema_type[list]
@@ -239,7 +244,7 @@ def _parse_schema_from_parameter(  # type: ignore[return]
       if param.default is not inspect.Parameter.empty:
         if not _is_default_value_compatible(param.default, param.annotation):
           raise ValueError(default_value_error_msg)
-        schema.default = param.default
+        schema.default = _to_jsonable_default(param.default)
       return schema
     if origin is Union:
       schema.any_of = []
@@ -288,7 +293,7 @@ def _parse_schema_from_parameter(  # type: ignore[return]
       ):
         if not _is_default_value_compatible(param.default, param.annotation):
           raise ValueError(default_value_error_msg)
-        schema.default = param.default
+        schema.default = _to_jsonable_default(param.default)
       return schema
       # all other generic alias will be invoked in raise branch
   if (
@@ -299,7 +304,7 @@ def _parse_schema_from_parameter(  # type: ignore[return]
         param.default is not inspect.Parameter.empty
         and param.default is not None
     ):
-      schema.default = param.default
+      schema.default = _to_jsonable_default(param.default)
     schema.type = _py_builtin_type_to_schema_type[dict]
     schema.properties = {}
     for field_name, field_info in param.annotation.model_fields.items():
@@ -380,7 +385,7 @@ def parse_function_declaration_json_schema(
         if 'definitions' in json_schema_dict:
           root_defs.update(json_schema_dict.pop('definitions'))
         if param.default is not inspect._empty:
-          json_schema_dict['default'] = param.default
+          json_schema_dict['default'] = _to_jsonable_default(param.default)
         parameters_properties_json_schema[name] = json_schema_dict
       except Exception as e:
         _raise_for_unsupported_param(

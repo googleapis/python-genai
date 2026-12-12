@@ -5415,7 +5415,11 @@ class FunctionDeclaration(_common.BaseModel):
                 api_option=api_option,
             )
             if param.default is not inspect.Parameter.empty:
-              schema.default = param.default
+              schema.default = (
+                  _automatic_function_calling_util._to_jsonable_default(
+                      param.default
+                  )
+              )
             parameters_properties[name] = schema
           except Exception as e:
             _automatic_function_calling_util._raise_for_unsupported_param(
