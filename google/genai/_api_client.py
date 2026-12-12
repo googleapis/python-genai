@@ -932,6 +932,23 @@ else:
         # lets the garbage collector release its sockets.
       await super().aclose()
 
+    def _schedule_loop_close(self) -> None:
+      """Schedules closing each per-loop inner client on its owning loop."""
+      with self._loop_clients_lock:
+        loop_clients, self._loop_clients = self._loop_clients, {}
+      try:
+        current_loop = asyncio.get_running_loop()
+      except RuntimeError:
+        current_loop = None
+      for loop, client in loop_clients.items():
+        if loop is current_loop:
+          current_loop.create_task(client.aclose())
+        elif loop.is_running():
+          try:
+            asyncio.run_coroutine_threadsafe(client.aclose(), loop)
+          except RuntimeError:
+            pass
+
     async def __aexit__(self, *args: Any, **kwargs: Any) -> None:
       """Closes every loop's connection pool, like the base class's aclose().
 
@@ -976,7 +993,10 @@ else:
         except Exception:
           pass
         try:
-          asyncio.get_running_loop().create_task(self.aclose())
+          if self._per_loop:
+            self._schedule_loop_close()
+          else:
+            asyncio.get_running_loop().create_task(self.aclose())
         except Exception:
           pass
 
@@ -1020,7 +1040,10 @@ else:
         except Exception:
           pass
         try:
-          asyncio.get_running_loop().create_task(self.aclose())
+          if self._per_loop:
+            self._schedule_loop_close()
+          else:
+            asyncio.get_running_loop().create_task(self.aclose())
         except Exception:
           pass
 
@@ -3187,7 +3210,30 @@ class BaseApiClient:
     try:
       if self._async_resources_are_closed():
         return
-      asyncio.get_running_loop().create_task(self.aclose())
+      try:
+        current_loop = asyncio.get_running_loop()
+      except RuntimeError:
+        current_loop = None
+
+      needs_current_loop_aclose = (
+          self._async_httpx_client is not None
+          and not self._http_options.httpx_async_client
+          and not self._async_httpx_client.is_closed
+      )
+      if self._aiohttp_sessions and not self._http_options.aiohttp_client:
+        for loop, session in list(self._aiohttp_sessions.items()):
+          if self._is_session_closed(session):
+            continue
+          if loop is current_loop:
+            needs_current_loop_aclose = True
+          elif loop.is_running():
+            try:
+              asyncio.run_coroutine_threadsafe(session.close(), loop)
+            except RuntimeError:
+              pass
+
+      if needs_current_loop_aclose and current_loop is not None:
+        current_loop.create_task(self.aclose())
     except Exception:  # pylint: disable=broad-except
       pass
 
