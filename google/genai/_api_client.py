@@ -23,6 +23,7 @@ import asyncio
 from collections.abc import AsyncIterable
 from collections.abc import Generator
 from collections.abc import Iterable
+import contextlib
 import copy
 from dataclasses import dataclass
 import inspect
@@ -572,6 +573,18 @@ class HttpResponse:
     except StopIteration:
       raise StopAsyncIteration
 
+  async def aclose(self) -> None:
+    """Closes the active segment iterator and underlying response stream."""
+    segment_iterator = getattr(self, 'segment_iterator', None)
+    if segment_iterator is not None:
+      self.segment_iterator = None
+      await segment_iterator.aclose()
+    elif self.response_stream is not None:
+      if hasattr(self.response_stream, 'aclose'):
+        await self.response_stream.aclose()
+      elif hasattr(self.response_stream, 'release'):
+        self.response_stream.release()
+
   @property
   def json(self) -> Any:
     # Handle case where response_stream is not a list (e.g., aiohttp.ClientResponse)
@@ -606,8 +619,9 @@ class HttpResponse:
         yield c
     else:
       # Iterator of objects retrieved from the API.
-      async for chunk in self._aiter_response_stream():
-        yield self._load_json_from_response(chunk)
+      async with contextlib.aclosing(self._aiter_response_stream()) as stream:  # type: ignore[type-var]
+        async for chunk in stream:
+          yield self._load_json_from_response(chunk)
 
   def byte_segments(self) -> Generator[Union[bytes, Any], None, None]:
     if isinstance(self.byte_stream, list):
@@ -2452,22 +2466,23 @@ class BaseApiClient:
     )
 
     async def async_generator():  # type: ignore[no-untyped-def]
-      async for chunk in response:
-        chunk_dump = json.dumps(chunk)
-        try:
-          if chunk_dump.startswith('{"error":'):
-            chunk_json = json.loads(chunk_dump)
-            await errors.APIError.raise_error_async(
-                chunk_json.get('error', {}).get('code'),
-                chunk_json,
-                response,
+      async with contextlib.aclosing(response):
+        async for chunk in response:
+          chunk_dump = json.dumps(chunk)
+          try:
+            if chunk_dump.startswith('{"error":'):
+              chunk_json = json.loads(chunk_dump)
+              await errors.APIError.raise_error_async(
+                  chunk_json.get('error', {}).get('code'),
+                  chunk_json,
+                  response,
+              )
+          except json.decoder.JSONDecodeError:
+            logger.debug(
+                'Failed to decode chunk that contains an error: %s' % chunk_dump
             )
-        except json.decoder.JSONDecodeError:
-          logger.debug(
-              'Failed to decode chunk that contains an error: %s' % chunk_dump
-          )
-          pass
-        yield SdkHttpResponse(headers=response.headers, body=chunk_dump)
+            pass
+          yield SdkHttpResponse(headers=response.headers, body=chunk_dump)
 
     return async_generator()  # type: ignore[no-untyped-call]
 
