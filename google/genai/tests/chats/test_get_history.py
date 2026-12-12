@@ -519,3 +519,67 @@ def test_chat_stream_with_empty_content(
   ]
   assert chat.get_history() == expected_comprehensive_history
   assert not chat.get_history(curated=True)
+
+
+def test_curated_history_drops_afc_exchange_on_invalid_follow_up_turn():
+  def get_weather(city: str) -> dict[str, int]:
+    return {'c': 21}
+
+  call_response = types.GenerateContentResponse(
+      candidates=[
+          types.Candidate(
+              content=types.Content(
+                  role='model',
+                  parts=[
+                      types.Part.from_function_call(
+                          name='get_weather', args={'city': 'Paris'}
+                      )
+                  ],
+              )
+          )
+      ]
+  )
+  blocked_response = types.GenerateContentResponse(
+      candidates=[types.Candidate(finish_reason=types.FinishReason.SAFETY)]
+  )
+  ok_response = types.GenerateContentResponse(
+      candidates=[
+          types.Candidate(
+              content=types.Content(
+                  role='model', parts=[types.Part(text='ok')]
+              )
+          )
+      ]
+  )
+
+  models_module = models.Models(mock_api_client)
+  chats_module = chats.Chats(modules=models_module)
+  chat = chats_module.create(
+      model='gemini-2.5-flash',
+      config=types.GenerateContentConfig(tools=[get_weather]),
+  )
+
+  sent_contents = []
+  responses = iter([call_response, blocked_response, ok_response])
+
+  def fake_generate_content(*, model, contents, config):
+    sent_contents.append(list(contents))
+    return next(responses)
+
+  with mock.patch.object(
+      chat._modules, 'generate_content', side_effect=fake_generate_content
+  ):
+    chat.send_message('what is the weather in Paris')
+    assert len(chat.get_history()) == 4
+    assert chat.get_history(curated=True) == []
+
+    chat.send_message('try again')
+    assert len(sent_contents[-1]) == 1
+    assert sent_contents[-1][0].parts[0].text == 'try again'
+
+  # Also verify _extract_curated_history via chats.create(history=...)
+  recreated = chats_module.create(
+      model='gemini-2.5-flash',
+      history=chat.get_history()[:4],
+  )
+  assert recreated.get_history(curated=True) == []
