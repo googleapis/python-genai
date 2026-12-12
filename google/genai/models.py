@@ -6978,43 +6978,47 @@ class AsyncModels(_api_module.BaseModule):
     )
 
     async def async_generator():  # type: ignore[no-untyped-def]
-      async for response in response_stream:
+      try:
+        async for response in response_stream:
 
-        response_dict = {} if not response.body else json.loads(response.body)
+          response_dict = {} if not response.body else json.loads(response.body)
 
-        if self._api_client.vertexai:
-          response_dict = _GenerateContentResponse_from_vertex(
-              response_dict, None, parameter_model
+          if self._api_client.vertexai:
+            response_dict = _GenerateContentResponse_from_vertex(
+                response_dict, None, parameter_model
+            )
+
+          if not self._api_client.vertexai:
+            response_dict = _GenerateContentResponse_from_mldev(
+                response_dict, None, parameter_model
+            )
+
+          return_value = types.GenerateContentResponse._from_response(
+              response=response_dict,
+              kwargs={
+                  'config': {
+                      'response_schema': getattr(
+                          parameter_model.config, 'response_schema', None
+                      ),
+                      'response_json_schema': getattr(
+                          parameter_model.config, 'response_json_schema', None
+                      ),
+                      'include_all_fields': getattr(
+                          parameter_model.config, 'include_all_fields', None
+                      ),
+                  }
+              }
+              if getattr(parameter_model, 'config', None)
+              else {},
           )
-
-        if not self._api_client.vertexai:
-          response_dict = _GenerateContentResponse_from_mldev(
-              response_dict, None, parameter_model
+          return_value.sdk_http_response = types.HttpResponse(
+              headers=response.headers
           )
-
-        return_value = types.GenerateContentResponse._from_response(
-            response=response_dict,
-            kwargs={
-                'config': {
-                    'response_schema': getattr(
-                        parameter_model.config, 'response_schema', None
-                    ),
-                    'response_json_schema': getattr(
-                        parameter_model.config, 'response_json_schema', None
-                    ),
-                    'include_all_fields': getattr(
-                        parameter_model.config, 'include_all_fields', None
-                    ),
-                }
-            }
-            if getattr(parameter_model, 'config', None)
-            else {},
-        )
-        return_value.sdk_http_response = types.HttpResponse(
-            headers=response.headers
-        )
-        self._api_client._verify_response(return_value)
-        yield return_value
+          self._api_client._verify_response(return_value)
+          yield return_value
+      finally:
+        if hasattr(response_stream, 'aclose'):
+          await response_stream.aclose()
 
     return async_generator()  # type: ignore[no-untyped-call, no-any-return]
 
@@ -8293,6 +8297,7 @@ class AsyncModels(_api_module.BaseModule):
     while True:
       call_config = state.start_hop()
       error: Optional[Exception] = None
+      response_stream = None
       try:
         response_stream = await self._generate_content_stream(
             model=model, contents=contents, config=call_config
@@ -8301,6 +8306,9 @@ class AsyncModels(_api_module.BaseModule):
           yield state.observe(chunk)
       except Exception as e:  # pylint: disable=broad-exception-caught
         error = e
+      finally:
+        if response_stream is not None and hasattr(response_stream, 'aclose'):
+          await response_stream.aclose()
       if not state.end_hop(error):
         return
 
@@ -8677,8 +8685,9 @@ class AsyncModels(_api_module.BaseModule):
           response = self._generate_content_stream_with_continuation(
               model=model, contents=contents, config=final_parsed_config
           )
-          async for chunk in response:  # type: ignore[attr-defined]
-            yield chunk
+          async with contextlib.aclosing(response):  # type: ignore[type-var]
+            async for chunk in response:  # type: ignore[attr-defined]
+              yield chunk
           return
 
         if incompatible_tools_indexes:
@@ -8688,8 +8697,9 @@ class AsyncModels(_api_module.BaseModule):
           response = self._generate_content_stream_with_continuation(
               model=model, contents=contents, config=final_parsed_config
           )
-          async for chunk in response:  # type: ignore[attr-defined]
-            yield chunk
+          async with contextlib.aclosing(response):  # type: ignore[type-var]
+            async for chunk in response:  # type: ignore[attr-defined]
+              yield chunk
           return
 
         _extra_utils.raise_error_for_afc_incompatible_config(
@@ -8757,34 +8767,35 @@ class AsyncModels(_api_module.BaseModule):
           model_output = []
           func_response_parts = []
 
-          async for chunk in response:  # type: ignore[attr-defined]
-            if (
-                _extra_utils.should_append_afc_history(final_parsed_config)
-                and automatic_function_calling_history
-            ):
-              chunk.automatic_function_calling_history = (
-                  automatic_function_calling_history
-              )
+          async with contextlib.aclosing(response):  # type: ignore[type-var]
+            async for chunk in response:  # type: ignore[attr-defined]
+              if (
+                  _extra_utils.should_append_afc_history(final_parsed_config)
+                  and automatic_function_calling_history
+              ):
+                chunk.automatic_function_calling_history = (
+                    automatic_function_calling_history
+                )
 
-            if (
-                not is_last_remote_call_afc
-                and function_map
-                and chunk.candidates
-                and chunk.candidates[0].content
-                and chunk.candidates[0].content.parts
-            ):
-              chunk_func_response_parts = (
-                  await _extra_utils.get_function_response_parts_async(
-                      chunk, function_map
-                  )
-              )
-              if chunk_func_response_parts:
-                func_response_parts.extend(chunk_func_response_parts)
+              if (
+                  not is_last_remote_call_afc
+                  and function_map
+                  and chunk.candidates
+                  and chunk.candidates[0].content
+                  and chunk.candidates[0].content.parts
+              ):
+                chunk_func_response_parts = (
+                    await _extra_utils.get_function_response_parts_async(
+                        chunk, function_map
+                    )
+                )
+                if chunk_func_response_parts:
+                  func_response_parts.extend(chunk_func_response_parts)
 
-            if chunk.candidates and chunk.candidates[0].content:
-              model_output.append(chunk.candidates[0].content)
+              if chunk.candidates and chunk.candidates[0].content:
+                model_output.append(chunk.candidates[0].content)
 
-            yield chunk
+              yield chunk
 
           if is_last_remote_call_afc:
             break
