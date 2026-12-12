@@ -519,3 +519,28 @@ def test_chat_stream_with_empty_content(
   ]
   assert chat.get_history() == expected_comprehensive_history
   assert not chat.get_history(curated=True)
+
+
+
+def test_get_history_returns_copy():
+  """Mutating the list returned by get_history() must not mutate the chat."""
+  chat = chats._BaseChat(
+      model='gemini-2.5-flash',
+      config=None,
+      history=[
+          types.Content(role='user', parts=[types.Part.from_text(text='hi')]),
+          types.Content(
+              role='model', parts=[types.Part.from_text(text='hello')]
+          ),
+      ],
+  )
+
+  comprehensive = chat.get_history()
+  comprehensive.append(
+      types.Content(role='user', parts=[types.Part.from_text(text='injected')])
+  )
+  curated = chat.get_history(curated=True)
+  curated.pop()
+
+  assert len(chat.get_history()) == 2
+  assert len(chat.get_history(curated=True)) == 2
