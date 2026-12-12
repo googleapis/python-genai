@@ -377,3 +377,34 @@ async def test_connect_agent_platform_mcp_url_and_headers(
     assert called_headers['Authorization'] == 'Bearer fake-oauth-token'
     assert called_headers['X-Goog-User-Project'] == 'test-project-123'
     assert 'mcp_used' in called_headers.get('x-goog-api-client', '')
+
+
+
+def test_mcp_adapter_forwards_is_agent_platform():
+  """McpToGenAiToolAdapter.tools must forward is_agent_platform."""
+  from ..._adapters import McpToGenAiToolAdapter
+
+  schema = {
+      'type': 'object',
+      'properties': {'query': {'type': 'string'}},
+      'x-custom': True,
+  }
+  mcp_tool = mcp_types.Tool(
+      name='search', description='Search docs', inputSchema=schema
+  )
+  list_tools_result = mcp_types.ListToolsResult(tools=[mcp_tool])
+  session = mock.MagicMock()
+
+  adapter_vertex = McpToGenAiToolAdapter(
+      session, list_tools_result, is_agent_platform=True
+  )
+  fd_vertex = adapter_vertex.tools[0].function_declarations[0]
+  assert fd_vertex.parameters_json_schema == schema
+  assert fd_vertex.parameters is None
+
+  adapter_default = McpToGenAiToolAdapter(
+      session, list_tools_result, is_agent_platform=False
+  )
+  fd_default = adapter_default.tools[0].function_declarations[0]
+  assert fd_default.parameters_json_schema is None
+  assert fd_default.parameters is not None
