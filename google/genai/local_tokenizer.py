@@ -373,10 +373,10 @@ class LocalTokenizer:
 
     text_accumulator = _TextsAccumulator()
     for content in processed_contents:
+      before = len(text_accumulator.get_texts())
       text_accumulator.add_content(content)
-      if content.parts:
-        for _ in content.parts:
-          roles.append(content.role)
+      added = len(text_accumulator.get_texts()) - before
+      roles.extend([content.role] * added)
 
     token_infos = []
     if self._tokenizer_name in loader.GEMMA_TOKENIZER_TO_MODEL_NAMES:
