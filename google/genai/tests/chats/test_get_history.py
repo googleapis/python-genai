@@ -519,3 +519,32 @@ def test_chat_stream_with_empty_content(
   ]
   assert chat.get_history() == expected_comprehensive_history
   assert not chat.get_history(curated=True)
+
+
+
+def test_curated_history_drops_all_user_contents_on_invalid_model_turn():
+  history = [
+      types.Content(role='user', parts=[types.Part.from_text(text='hi')]),
+      types.Content(role='model', parts=[types.Part.from_text(text='hello')]),
+      types.Content(
+          role='user',
+          parts=[types.Part.from_text(text='what is the weather')],
+      ),
+      types.Content(
+          role='user',
+          parts=[
+              types.Part.from_function_response(
+                  name='get_weather', response={'c': 21}
+              )
+          ],
+      ),
+      types.Content(role='model', parts=[]),
+  ]
+
+  models_module = models.Models(mock_api_client)
+  chat = chats.Chats(modules=models_module).create(
+      model='gemini-2.5-flash', history=history
+  )
+
+  assert chat.get_history() == history
+  assert chat.get_history(curated=True) == history[:2]
