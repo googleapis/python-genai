@@ -466,3 +466,71 @@ def test_json_schema_logs_only_once(caplog):
   assert json_schema3.type == types_module.JSONSchemaType('object')
 
   types_module._json_schema_warning_logged = False
+
+
+def test_from_callable_serializes_non_json_primitive_defaults():
+  import datetime
+  import enum
+  import json
+  import uuid
+  import pydantic
+  from ... import Client, types as types_module
+
+  class Unit(enum.Enum):
+    CELSIUS = 'celsius'
+
+  class Options(pydantic.BaseModel):
+    retries: int = 2
+
+  def get_weather(
+      unit: Unit = Unit.CELSIUS,
+      day: datetime.date = datetime.date(2025, 1, 1),
+      request_id: uuid.UUID = uuid.UUID(int=0),
+      tags: set[str] = {'a'},
+  ) -> str:
+    return 'ok'
+
+  def run_with_options(opts: Options = Options()) -> str:
+    return 'ok'
+
+  client = Client(api_key='test-key')
+
+  fd_json = types_module.FunctionDeclaration.from_callable(
+      client=client._api_client,
+      callable=get_weather,
+      use_json_schema=True,
+  )
+  dumped_json = json.dumps(fd_json.parameters_json_schema)
+  assert '"celsius"' in dumped_json
+  assert '"2025-01-01"' in dumped_json
+  assert '"00000000-0000-0000-0000-000000000000"' in dumped_json
+  assert '["a"]' in dumped_json
+
+  fd_opts_json = types_module.FunctionDeclaration.from_callable(
+      client=client._api_client,
+      callable=run_with_options,
+      use_json_schema=True,
+  )
+  assert fd_opts_json.parameters_json_schema['properties']['opts'][
+      'default'
+  ] == {'retries': 2}
+
+  fd_schema = types_module.FunctionDeclaration.from_callable(
+      client=client._api_client,
+      callable=get_weather,
+      use_json_schema=False,
+  )
+  assert fd_schema.parameters.properties['unit'].default == 'celsius'
+  assert fd_schema.parameters.properties['day'].default == '2025-01-01'
+  assert (
+      fd_schema.parameters.properties['request_id'].default
+      == '00000000-0000-0000-0000-000000000000'
+  )
+  assert fd_schema.parameters.properties['tags'].default == ['a']
+
+  fd_opts_schema = types_module.FunctionDeclaration.from_callable(
+      client=client._api_client,
+      callable=run_with_options,
+      use_json_schema=False,
+  )
+  assert fd_opts_schema.parameters.properties['opts'].default == {'retries': 2}
