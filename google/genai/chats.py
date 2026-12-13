@@ -62,10 +62,10 @@ def _validate_response(response: GenerateContentResponse) -> bool:
   return _validate_content(response.candidates[0].content)
 
 
-def _has_function_response(content: Content) -> bool:
+def _has_part_attr(content: Content, attr: str) -> bool:
   return bool(
       content.parts
-      and any(part.function_response is not None for part in content.parts)
+      and any(getattr(part, attr, None) is not None for part in content.parts)
   )
 
 
@@ -75,9 +75,10 @@ def _rollback_incomplete_afc_turns(
   """Removes earlier AFC function_call/input turns when a post-AFC turn is invalid."""
   current_input = invalid_user_input
   while (
-      _has_function_response(current_input)
+      _has_part_attr(current_input, "function_response")
       and len(curated_history) >= 2
       and curated_history[-1].role == "model"
+      and _has_part_attr(curated_history[-1], "function_call")
   ):
     curated_history.pop()
     current_input = curated_history.pop()
