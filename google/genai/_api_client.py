@@ -258,7 +258,7 @@ def populate_server_timeout_header(
     headers['X-Server-Timeout'] = str(math.ceil(timeout_in_seconds))
 
 
-def _strip_trailing_slash(url):
+def _strip_trailing_slash(url: str) -> str:
   """Removes a single trailing slash from a URL string, if present."""
   if isinstance(url, str) and url.endswith('/'):
     return url[:-1]
@@ -1920,7 +1920,7 @@ class BaseApiClient:
     url = url_parts._replace(scheme='wss').geturl()  # type: ignore[arg-type]
     if self._websocket_use_mtls_endpoint:
       url = to_mtls_url(url)  # type: ignore[arg-type]
-    return _strip_trailing_slash(url)  # type: ignore[return-value]
+    return _strip_trailing_slash(url)  # type: ignore[arg-type]
 
   def _access_token(self) -> str:
     """Retrieves the access token for the credentials."""
