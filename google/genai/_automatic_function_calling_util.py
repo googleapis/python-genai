@@ -14,6 +14,7 @@
 #
 
 import inspect
+import json
 import sys
 import types as builtin_types
 import typing
@@ -96,7 +97,10 @@ def _is_builtin_primitive_or_compound(
 
 
 def _to_jsonable_default(default: Any) -> Any:
-  return pydantic_core.to_jsonable_python(default)
+  converted = pydantic_core.to_jsonable_python(default)
+  if isinstance(default, (set, frozenset)) and isinstance(converted, list):
+    return sorted(converted, key=lambda item: json.dumps(item, sort_keys=True))
+  return converted
 
 
 def _is_default_value_compatible(

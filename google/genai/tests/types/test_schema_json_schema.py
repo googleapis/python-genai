@@ -486,7 +486,7 @@ def test_from_callable_serializes_non_json_primitive_defaults():
       unit: Unit = Unit.CELSIUS,
       day: datetime.date = datetime.date(2025, 1, 1),
       request_id: uuid.UUID = uuid.UUID(int=0),
-      tags: set[str] = {'a'},
+      tags: set[str] = {'c', 'a', 'b'},
   ) -> str:
     return 'ok'
 
@@ -504,7 +504,7 @@ def test_from_callable_serializes_non_json_primitive_defaults():
   assert '"celsius"' in dumped_json
   assert '"2025-01-01"' in dumped_json
   assert '"00000000-0000-0000-0000-000000000000"' in dumped_json
-  assert '["a"]' in dumped_json
+  assert '["a", "b", "c"]' in dumped_json
 
   fd_opts_json = types_module.FunctionDeclaration.from_callable(
       client=client._api_client,
@@ -526,7 +526,7 @@ def test_from_callable_serializes_non_json_primitive_defaults():
       fd_schema.parameters.properties['request_id'].default
       == '00000000-0000-0000-0000-000000000000'
   )
-  assert fd_schema.parameters.properties['tags'].default == ['a']
+  assert fd_schema.parameters.properties['tags'].default == ['a', 'b', 'c']
 
   fd_opts_schema = types_module.FunctionDeclaration.from_callable(
       client=client._api_client,
