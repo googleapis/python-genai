@@ -1697,6 +1697,31 @@ def test_pydantic_model_with_default_value():
   assert actual_schema_mldev == expected_schema
 
 
+
+def test_pydantic_model_nested_field_defaults():
+  """Nested model fields with defaults must stay optional (non-JSON schema path)."""
+
+  class Inner(pydantic.BaseModel):
+    name: str
+    count: int = 5
+    ratio: float = 1.5
+    note: Optional[str] = None
+
+  def tool_fn(item: Inner) -> str:
+    """Do a thing."""
+    return 'ok'
+
+  decl = types.FunctionDeclaration.from_callable_with_api_option(
+      callable=tool_fn, api_option='GEMINI_API', use_json_schema=False
+  )
+  item_schema = decl.parameters.properties['item']
+  assert item_schema.required == ['name']
+  assert item_schema.properties['count'].default == 5
+  assert item_schema.properties['ratio'].default == 1.5
+  assert item_schema.properties['note'].default is None
+  assert item_schema.properties['note'].nullable is True
+
+
 def test_custom_class():
 
   class MyClass:
