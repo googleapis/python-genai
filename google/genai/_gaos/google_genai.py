@@ -470,6 +470,7 @@ class GeminiNextGenInteractions(GeneratedInteractions):
         def create(
             self,
             *,
+            required_test_arg: str,
             request: Any = None,
             api_version: Optional[str] = None,
             extra_headers: Optional[Mapping[str, str]] = None,

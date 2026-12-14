@@ -224,7 +224,6 @@ class Agents(BaseSDK):
         agent_config: Optional[
             Union[agents_agentconfig.AgentConfig, agents_agentconfig.AgentConfigParam]
         ] = None,
-        base_agent: Optional[str] = None,
         base_environment: Optional[
             Union[
                 agents_baseenvironment.BaseEnvironment,
@@ -730,7 +729,6 @@ class Agents(BaseSDK):
         agent_config: Optional[
             Union[agents_agentconfig.AgentConfig, agents_agentconfig.AgentConfigParam]
         ] = None,
-        base_agent: Optional[str] = None,
         base_environment: Optional[
             Union[
                 agents_baseenvironment.BaseEnvironment,
@@ -1158,7 +1156,6 @@ class AsyncAgents(AsyncBaseSDK):
         agent_config: Optional[
             Union[agents_agentconfig.AgentConfig, agents_agentconfig.AgentConfigParam]
         ] = None,
-        base_agent: Optional[str] = None,
         base_environment: Optional[
             Union[
                 agents_baseenvironment.BaseEnvironment,
@@ -1673,7 +1670,6 @@ class AsyncAgents(AsyncBaseSDK):
         agent_config: Optional[
             Union[agents_agentconfig.AgentConfig, agents_agentconfig.AgentConfigParam]
         ] = None,
-        base_agent: Optional[str] = None,
         base_environment: Optional[
             Union[
                 agents_baseenvironment.BaseEnvironment,

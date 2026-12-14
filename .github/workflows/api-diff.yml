@@ -1,0 +1,253 @@
+name: API Compatibility Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  api-diff:
+    if: github.repository == 'googleapis/python-genai'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Install griffe
+        run: |
+          python -m pip install --upgrade pip
+          pip install "griffe==2.4.1"
+
+      - name: Check Python API compatibility
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HAS_BREAKING_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'breaking change allowed') }}
+          IS_SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          BASE_SHA=$(git rev-parse HEAD^1)
+          export BASE_SHA
+          set +e
+          python - << 'EOF'
+          import os
+          import re
+          import sys
+          import griffe
+
+          base_sha = os.environ["BASE_SHA"]
+          old_pkg = griffe.load_git(
+              "google.genai",
+              ref=base_sha,
+              search_paths=["."],
+              allow_inspection=False,
+              resolve_aliases=True,
+              resolve_external=False,
+          )
+          new_pkg = griffe.load(
+              "google.genai",
+              search_paths=["."],
+              allow_inspection=False,
+              resolve_aliases=True,
+              resolve_external=False,
+          )
+          # Match setup.cfg packaging exclusions so test-only changes do not fail API diff.
+          for pkg in (old_pkg, new_pkg):
+              if "tests" in pkg.members:
+                  pkg.del_member("tests")
+
+          def expose_interactions_exports(pkg):
+              """Make google.genai.interactions exports visible to Griffe.
+
+              interactions.py computes __all__ dynamically via sorted(...), which
+              Griffe's static extractor clears to [], and _gaos.types.interactions
+              imports its types under `if TYPE_CHECKING:` for lazy_getattr, so
+              Griffe skips wildcard expansion. Populate exports and aliases from
+              the static __all__ lists on _gaos.{types,resources}.interactions.
+              """
+              if "interactions" not in pkg.members:
+                  return
+              interactions_mod = pkg["interactions"]
+              internal_live = set()
+              if "_INTERNAL_LIVE_NAMES" in interactions_mod.members:
+                  val = getattr(interactions_mod.members["_INTERNAL_LIVE_NAMES"], "value", None)
+                  if val is not None:
+                      internal_live.update(re.findall(r"['\"]([A-Za-z0-9_]+)['\"]", str(val)))
+
+              exports = set()
+              for src_path in ("_gaos.types.interactions", "_gaos.resources.interactions"):
+                  try:
+                      src_mod = pkg[src_path]
+                  except KeyError:
+                      continue
+                  for name in src_mod.exports or ():
+                      if not isinstance(name, str) or name.startswith("_") or name in internal_live:
+                          continue
+                      if name not in src_mod.members:
+                          continue
+                      exports.add(name)
+                      if name not in interactions_mod.members:
+                          member = src_mod.members[name]
+                          if member.is_alias:
+                              target = member.target if member.resolved else member.target_path
+                          else:
+                              target = member
+                          interactions_mod.set_member(
+                              name,
+                              griffe.Alias(name, target, parent=interactions_mod),
+                          )
+
+              for name, member in list(interactions_mod.members.items()):
+                  if name.startswith("_") or name in internal_live:
+                      continue
+                  if not member.is_alias or (
+                      isinstance(member.target_path, str)
+                      and member.target_path.startswith("google.genai.")
+                  ):
+                      exports.add(name)
+
+              interactions_mod.exports = sorted(exports)
+
+          def _member_overloads(container, method_name, use_all_members=False):
+              """Return @overload Function objects for method_name on a class/base."""
+              members = container.all_members if use_all_members else container.members
+              member = members.get(method_name)
+              if member is not None:
+                  if member.is_alias:
+                      member = member.target if member.resolved else None
+                  if member is not None and getattr(member, "overloads", None):
+                      return list(member.overloads)
+              container_overloads = getattr(container, "overloads", None)
+              if container_overloads and method_name in container_overloads:
+                  return list(container_overloads[method_name])
+              return []
+
+          def get_overload_params(cls, method_name):
+              """Collect parameter names across all @overload signatures on cls or its bases."""
+              overloads = _member_overloads(cls, method_name, use_all_members=False)
+              if not overloads:
+                  for base in cls.resolved_bases:
+                      overloads = _member_overloads(base, method_name, use_all_members=True)
+                      if overloads:
+                          break
+              if not overloads:
+                  return None
+              return {
+                  p.name
+                  for ov in overloads
+                  for p in ov.parameters
+                  if p.name not in ("self", "cls")
+              }
+
+          def collect_gaos_client_breakages(old_pkg, new_pkg):
+              """Diff public (Async)?GeminiNextGen* client classes in _gaos.google_genai."""
+              lines = []
+              try:
+                  old_gaos = old_pkg["_gaos.google_genai"]
+              except KeyError:
+                  return lines
+              try:
+                  new_gaos = new_pkg["_gaos.google_genai"]
+              except KeyError:
+                  return ["::warning file=google/genai/_gaos/google_genai.py,line=0,title=_gaos.google_genai::Public GAOS client module was removed"]
+
+              seen_bases = set()
+              for cls_name, old_cls in old_gaos.members.items():
+                  if not cls_name.startswith(("GeminiNextGen", "AsyncGeminiNextGen")):
+                      continue
+                  if not old_cls.is_class:
+                      continue
+                  if cls_name not in new_gaos.members or not new_gaos.members[cls_name].is_class:
+                      lines.append(
+                          f"::warning file=google/genai/_gaos/google_genai.py,line=0,title={cls_name}::Public GAOS client class was removed"
+                      )
+                      continue
+                  new_cls = new_gaos.members[cls_name]
+                  for b in griffe.find_breaking_changes(old_cls, new_cls):
+                      lines.append(b.explain(style=griffe.ExplanationStyle.GITHUB))
+                  # Also diff generated _gaos base classes because GeminiNextGen*
+                  # overrides sit inside `if not TYPE_CHECKING: def ...(*args, **kwargs)`,
+                  # which otherwise shadows the generated typed signatures.
+                  new_bases_by_path = {
+                      b.path: b for b in new_cls.resolved_bases if b.is_class
+                  }
+                  for old_base in old_cls.resolved_bases:
+                      if (
+                          not old_base.is_class
+                          or old_base.path in seen_bases
+                          or not old_base.path.startswith("google.genai._gaos.")
+                          or old_base.name in ("BaseSDK", "AsyncBaseSDK")
+                      ):
+                          continue
+                      seen_bases.add(old_base.path)
+                      new_base = new_bases_by_path.get(old_base.path)
+                      if new_base is not None:
+                          for b in griffe.find_breaking_changes(old_base, new_base):
+                              lines.append(b.explain(style=griffe.ExplanationStyle.GITHUB))
+                  # Also catch removed typed @overload parameters on methods whose runtime
+                  # wrapper accepts **kwargs (e.g., GeminiNextGenInteractions.create).
+                  for m_name, old_m in old_cls.all_members.items():
+                      if m_name.startswith("_") or not old_m.is_function:
+                          continue
+                      if m_name not in new_cls.all_members:
+                          continue
+                      old_ov = get_overload_params(old_cls, m_name)
+                      if not old_ov:
+                          continue
+                      new_ov = get_overload_params(new_cls, m_name) or set()
+                      for removed_param in sorted(old_ov - new_ov):
+                          lines.append(
+                              f"::warning file=google/genai/_gaos/google_genai.py,line=0,title={cls_name}.{m_name}({removed_param})::Parameter was removed from @overload signatures"
+                          )
+              return lines
+
+          for pkg in (old_pkg, new_pkg):
+              expose_interactions_exports(pkg)
+
+          breakage_lines = [
+              b.explain(style=griffe.ExplanationStyle.GITHUB)
+              for b in griffe.find_breaking_changes(old_pkg, new_pkg)
+          ]
+          breakage_lines.extend(collect_gaos_client_breakages(old_pkg, new_pkg))
+          breakage_lines = list(dict.fromkeys(breakage_lines))
+
+          for line in breakage_lines:
+              print(line)
+          # Exit 3 for detected API breakages so unhandled Python exceptions (exit 1) fail CI.
+          sys.exit(3 if breakage_lines else 0)
+          EOF
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then
+            echo "No breaking Python API changes detected."
+            exit 0
+          fi
+          if [ "$rc" -eq 3 ]; then
+            PR_COMMIT_MSG=$(git log -1 --format=%B HEAD^2 2>/dev/null || true)
+            PR_COMMIT_SUBJECT=$(printf '%s\n' "$PR_COMMIT_MSG" | head -n 1)
+            if [ "$HAS_BREAKING_LABEL" = "true" ] || \
+               { [ "$IS_SAME_REPO" = "true" ] && { \
+                 printf '%s\n' "$PR_TITLE" | grep -qE '^[a-z]+(\([^)]+\))?!:' || \
+                 printf '%s\n' "$PR_BODY" | grep -qE '^[[:space:]]*(BREAKING[ -]CHANGE|ALLOW_BREAKING_API):[[:space:]]*[^[:space:]]' || \
+                 printf '%s\n' "$PR_COMMIT_SUBJECT" | grep -qE '^[a-z]+(\([^)]+\))?!:' || \
+                 printf '%s\n' "$PR_COMMIT_MSG" | grep -qE '^[[:space:]]*(BREAKING[ -]CHANGE|ALLOW_BREAKING_API):[[:space:]]*[^[:space:]]'; \
+               }; }; then
+              echo "Breaking Python API changes explicitly allowed via PR label or same-repo breaking-change marker."
+              exit 0
+            fi
+            echo "::error::Breaking Python API changes detected by griffe. Fix the breaking change, or explicitly opt in with the 'breaking change allowed' label (same-repo/Copybara PRs may also use feat!: / BREAKING CHANGE: / ALLOW_BREAKING_API: <reason>)."
+            exit 1
+          fi
+          echo "::error::griffe API compatibility check failed unexpectedly with exit code $rc."
+          exit "$rc"

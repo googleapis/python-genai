@@ -110,9 +110,6 @@ class AudioContent(BaseModel):
     processing: Optional[AudioProcessing] = None
     r"""How the model processes this audio for understanding."""
 
-    sample_rate: Optional[int] = None
-    r"""The sample rate of the audio."""
-
     type: Annotated[
         Annotated[Literal["audio"], AfterValidator(validate_const("audio"))],
         pydantic.Field(alias="type"),
