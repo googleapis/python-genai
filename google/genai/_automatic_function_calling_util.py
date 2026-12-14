@@ -13,6 +13,7 @@
 # limitations under the License.
 #
 
+import copy
 import inspect
 import sys
 import types as builtin_types
@@ -310,7 +311,12 @@ def _parse_schema_from_parameter(  # type: ignore[return]
         if field_info.default is not pydantic.fields.PydanticUndefined:
           field_default = field_info.default
         elif field_info.default_factory is not None:
+          # Evaluate once at schema-parse time. Mutable factory results
+          # (list/dict/set) would otherwise be shared by every Schema built
+          # from this declaration; shallow-copy so callers cannot leak state.
           field_default = field_info.default_factory()
+          if isinstance(field_default, (list, dict, set)):
+            field_default = copy.copy(field_default)
       schema.properties[field_name] = _parse_schema_from_parameter(
           api_option,
           inspect.Parameter(

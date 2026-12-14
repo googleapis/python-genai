@@ -1706,6 +1706,7 @@ def test_pydantic_model_nested_field_defaults():
     count: int = 5
     ratio: float = 1.5
     note: Optional[str] = None
+    tags: list[str] = pydantic.Field(default_factory=list)
 
   def tool_fn(item: Inner) -> str:
     """Do a thing."""
@@ -1720,6 +1721,8 @@ def test_pydantic_model_nested_field_defaults():
   assert item_schema.properties['ratio'].default == 1.5
   assert item_schema.properties['note'].default is None
   assert item_schema.properties['note'].nullable is True
+  assert item_schema.properties['tags'].default == []
+  assert 'tags' not in (item_schema.required or [])
 
 
 def test_custom_class():
