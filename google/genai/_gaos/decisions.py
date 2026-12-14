@@ -65,9 +65,7 @@ class Decisions(BaseSDK):
         context state.
 
         :param input: Required. Shared input prefix evaluated once across all decision questions.
-        :param model: Required. The name of the `Model` to use for evaluating the decisions.
-
-            Format: `models/{model}`.
+        :param model: Required. The name of the `Model` used for evaluating the decisions.
         :param questions: Required. The decision questions to evaluate, keyed by caller-defined unique question
             identifiers (at least 1 question).
         :param api_version: API version for request routing.
@@ -271,9 +269,7 @@ class AsyncDecisions(AsyncBaseSDK):
         context state.
 
         :param input: Required. Shared input prefix evaluated once across all decision questions.
-        :param model: Required. The name of the `Model` to use for evaluating the decisions.
-
-            Format: `models/{model}`.
+        :param model: Required. The name of the `Model` used for evaluating the decisions.
         :param questions: Required. The decision questions to evaluate, keyed by caller-defined unique question
             identifiers (at least 1 question).
         :param api_version: API version for request routing.
