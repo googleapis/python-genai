@@ -98,6 +98,16 @@ def test_nullable_false_does_not_add_null():
   assert dumped == {'type': 'string'}
 
 
+def test_nullable_false_without_type_does_not_add_null():
+  """nullable=False with no type must not invent a lone NULL type."""
+  schema = types.Schema(nullable=False)
+  json_schema = schema.json_schema
+  not_none_field_names = _get_not_none_fields(json_schema)
+
+  assert json_schema.type is None
+  assert not_none_field_names == []
+
+
 def test_property_conversion():
   """Test conversion of Schema.properties to JSONSchema.properties."""
   schema = types.Schema(
