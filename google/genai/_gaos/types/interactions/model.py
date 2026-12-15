@@ -96,8 +96,10 @@ Model = Union[
         "gemini-robotics-er-1.6-preview",
         # Gemini Robotics Embodied Reasoning 2 Preview
         "gemini-robotics-er-2-preview",
-        # Our flagship music generation model, optimized for full-length songs with complex structural coherence.
+        # Our previous-generation music generation model, optimized for full-length songs with complex structural coherence.
         "lyria-3.5",
+        # Our next-generation music generation model for full-length songs with instrumental audio references and multi-turn editing.
+        "lyria-4",
         # Gemini Omni 1.2 Flash - Our latest multimodal model for fast, conversational video generation, editing, and cinematic control.
         "gemini-omni-1.2-flash",
         # Our high-performance multimodal model designed for fast, conversational video generation, editing, and cinematic control.
