@@ -46,6 +46,7 @@ from .generationconfig import GenerationConfig, GenerationConfigParam
 from .imagecontent import ImageContent, ImageContentParam
 from .interactionsinput import InteractionsInput, InteractionsInputParam
 from .model import Model
+from .requestcachecontrol import RequestCacheControl, RequestCacheControlParam
 from .responseformat import ResponseFormat, ResponseFormatParam
 from .responsemodality import ResponseModality
 from .safetysetting import SafetySetting, SafetySettingParam
@@ -119,6 +120,28 @@ InteractionAgentConfig = Annotated[
 r"""Configuration parameters for the agent interaction."""
 
 
+InteractionCacheControlEnum = Union[Literal["off",], UnrecognizedStr]
+
+
+InteractionCacheControlTypedDict = TypeAliasType(
+    "InteractionCacheControlTypedDict",
+    Union[RequestCacheControlParam, InteractionCacheControlEnum],
+)
+r"""Input only. Request-level prefix caching controls for this turn. When omitted, the
+project or platform default applies. Not stored or inherited across
+`previous_interaction_id` turns.
+"""
+
+
+InteractionCacheControl = TypeAliasType(
+    "InteractionCacheControl", Union[RequestCacheControl, InteractionCacheControlEnum]
+)
+r"""Input only. Request-level prefix caching controls for this turn. When omitted, the
+project or platform default applies. Not stored or inherited across
+`previous_interaction_id` turns.
+"""
+
+
 InteractionEnvironmentTypedDict = TypeAliasType(
     "InteractionEnvironmentTypedDict", Union[EnvironmentParam, str]
 )
@@ -181,6 +204,11 @@ class InteractionTypedDict(TypedDict):
     r"""The agent to interact with."""
     agent_config: NotRequired[InteractionAgentConfigTypedDict]
     r"""Configuration parameters for the agent interaction."""
+    cache_control: NotRequired[InteractionCacheControlTypedDict]
+    r"""Input only. Request-level prefix caching controls for this turn. When omitted, the
+    project or platform default applies. Not stored or inherited across
+    `previous_interaction_id` turns.
+    """
     cached_content: NotRequired[str]
     r"""The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}"""
     continuation_ids: NotRequired[List[str]]
@@ -276,6 +304,12 @@ class Interaction(BaseModel):
 
     agent_config: Optional[InteractionAgentConfig] = None
     r"""Configuration parameters for the agent interaction."""
+
+    cache_control: Optional[InteractionCacheControl] = None
+    r"""Input only. Request-level prefix caching controls for this turn. When omitted, the
+    project or platform default applies. Not stored or inherited across
+    `previous_interaction_id` turns.
+    """
 
     cached_content: Annotated[
         Optional[str],
@@ -411,6 +445,7 @@ class Interaction(BaseModel):
             [
                 "agent",
                 "agent_config",
+                "cache_control",
                 "cached_content",
                 "continuation_ids",
                 "continuation_token",

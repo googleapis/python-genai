@@ -30,11 +30,12 @@ class ScoreAnswerTypedDict(TypedDict):
     r"""Calibrated result for a `ScoreQuestion`."""
 
     confidence: float
-    r"""Required. Output only. Closed-world confidence score in `[0, 1]`, equal to the calibrated
-    probability of the winning outcome:
+    r"""Required. Output only. Closed-world confidence score in `[0, 1]`:
     - `NoulAnswer`: `max(noul, 1 - noul)`
     - `ChoiceAnswer`: `p_max` (the probability of `choice`)
-    - `ScoreAnswer`: `p_max` (the highest probability in `probabilities`).
+    - `ScoreAnswer`: depending on the model, either how tightly predictions
+    cluster around `score`, or `p_max` (the highest probability in
+    `probabilities`).
     """
     legend: Dict[str, str]
     r"""Required. Output only. Rubric description for each non-empty 0-based level index."""
@@ -51,11 +52,12 @@ class ScoreAnswer(BaseModel):
     r"""Calibrated result for a `ScoreQuestion`."""
 
     confidence: float
-    r"""Required. Output only. Closed-world confidence score in `[0, 1]`, equal to the calibrated
-    probability of the winning outcome:
+    r"""Required. Output only. Closed-world confidence score in `[0, 1]`:
     - `NoulAnswer`: `max(noul, 1 - noul)`
     - `ChoiceAnswer`: `p_max` (the probability of `choice`)
-    - `ScoreAnswer`: `p_max` (the highest probability in `probabilities`).
+    - `ScoreAnswer`: depending on the model, either how tightly predictions
+    cluster around `score`, or `p_max` (the highest probability in
+    `probabilities`).
     """
 
     legend: Dict[str, str]

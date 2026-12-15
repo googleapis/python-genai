@@ -62,6 +62,8 @@ Model = Union[
         "gemini-3.1-flash-image",
         # Gemini Nano Banana 2.1.
         "gemini-nano-banana-2.1",
+        # Gemini Nano Banana 3.
+        "gemini-nano-banana-3",
         # Gemini 3.1 Flash TTS: Powerful, low-latency speech generation. Enjoy natural outputs, steerable prompts, and new expressive audio tags for precise narration control.
         "gemini-3.1-flash-tts-preview",
         # Gemini 3.5 Flash - Our earlier Flash model, built for speed and foundational performance across routine, high-throughput workloads.

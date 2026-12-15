@@ -32,11 +32,12 @@ class ChoiceAnswerTypedDict(TypedDict):
     choice: str
     r"""Required. Output only. The option ID with the highest probability."""
     confidence: float
-    r"""Required. Output only. Closed-world confidence score in `[0, 1]`, equal to the calibrated
-    probability of the winning outcome:
+    r"""Required. Output only. Closed-world confidence score in `[0, 1]`:
     - `NoulAnswer`: `max(noul, 1 - noul)`
     - `ChoiceAnswer`: `p_max` (the probability of `choice`)
-    - `ScoreAnswer`: `p_max` (the highest probability in `probabilities`).
+    - `ScoreAnswer`: depending on the model, either how tightly predictions
+    cluster around `score`, or `p_max` (the highest probability in
+    `probabilities`).
     """
     probabilities: Dict[str, float]
     r"""Required. Output only. Closed-world normalized probability in `[0, 1]` for each option ID."""
@@ -50,11 +51,12 @@ class ChoiceAnswer(BaseModel):
     r"""Required. Output only. The option ID with the highest probability."""
 
     confidence: float
-    r"""Required. Output only. Closed-world confidence score in `[0, 1]`, equal to the calibrated
-    probability of the winning outcome:
+    r"""Required. Output only. Closed-world confidence score in `[0, 1]`:
     - `NoulAnswer`: `max(noul, 1 - noul)`
     - `ChoiceAnswer`: `p_max` (the probability of `choice`)
-    - `ScoreAnswer`: `p_max` (the highest probability in `probabilities`).
+    - `ScoreAnswer`: depending on the model, either how tightly predictions
+    cluster around `score`, or `p_max` (the highest probability in
+    `probabilities`).
     """
 
     probabilities: Dict[str, float]

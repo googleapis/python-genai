@@ -492,6 +492,9 @@ def _Candidate_from_mldev(
         ),
     )
 
+  if getv(from_object, ['finishMessage']) is not None:
+    setv(to_object, ['finish_message'], getv(from_object, ['finishMessage']))
+
   if getv(from_object, ['tokenCount']) is not None:
     setv(to_object, ['token_count'], getv(from_object, ['tokenCount']))
 
@@ -1169,6 +1172,9 @@ def _GenerateContentConfig_to_mldev(
   if getv(from_object, ['store']) is not None:
     setv(parent_object, ['store'], getv(from_object, ['store']))
 
+  if getv(from_object, ['cache_control']) is not None:
+    setv(parent_object, ['cacheControl'], getv(from_object, ['cache_control']))
+
   return to_object
 
 
@@ -1334,6 +1340,12 @@ def _ImageConfig_to_mldev(
         'image_output_options parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
+
+  if getv(from_object, ['background']) is not None:
+    setv(to_object, ['background'], getv(from_object, ['background']))
+
+  if getv(from_object, ['task']) is not None:
+    setv(to_object, ['task'], getv(from_object, ['task']))
 
   return to_object
 
@@ -1622,6 +1634,9 @@ def _Part_to_mldev(
 
   if getv(from_object, ['audio_metadata']) is not None:
     setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
+
+  if getv(from_object, ['image_metadata']) is not None:
+    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
 
   return to_object
 
@@ -1959,9 +1974,8 @@ class Batches(_api_module.BaseModule):
     Args:
       name (str): A fully-qualified BatchJob resource name or ID.
         Example: "projects/.../locations/.../batchPredictionJobs/456" or "456"
-          when project and location are initialized in the Gemini Enterprise
-          Agent Platform client. Or "batches/abc" using the Gemini Developer AI
-          client.
+          when project and location are initialized in the Gemini platform
+          client. Or "batches/abc" using the Gemini Developer AI client.
 
     Returns:
       A BatchJob object that contains details about the batch job.
@@ -2297,11 +2311,10 @@ class Batches(_api_module.BaseModule):
 
     Args:
       model (str): The model to use for the batch job.
-      src: The source of the batch job. Currently Gemini Enterprise Agent
-        Platform supports GCS URI(-s) or BigQuery URI. Example:
-        "gs://path/to/input/data" or "bq://projectId.bqDatasetId.bqTableId".
-        Gemini Developer API supports List of inlined_request, or file name.
-        Example: "files/file_name".
+      src: The source of the batch job. Currently Gemini platform supports GCS
+        URI(-s) or BigQuery URI. Example: "gs://path/to/input/data" or
+        "bq://projectId.bqDatasetId.bqTableId". Gemini Developer API supports
+        List of inlined_request, or file name. Example: "files/file_name".
       config (CreateBatchJobConfig): Optional configuration for the batch job.
 
     Returns:
@@ -2583,9 +2596,8 @@ class AsyncBatches(_api_module.BaseModule):
     Args:
       name (str): A fully-qualified BatchJob resource name or ID.
         Example: "projects/.../locations/.../batchPredictionJobs/456" or "456"
-          when project and location are initialized in the Gemini Enterprise
-          Agent Platform client. Or "batches/abc" using the Gemini Developer AI
-          client.
+          when project and location are initialized in the Gemini platform
+          client. Or "batches/abc" using the Gemini Developer AI client.
 
     Returns:
       A BatchJob object that contains details about the batch job.
@@ -2927,11 +2939,10 @@ class AsyncBatches(_api_module.BaseModule):
 
     Args:
       model (str): The model to use for the batch job.
-      src: The source of the batch job. Currently Gemini Enterprise Agent
-        Platform supports GCS URI(-s) or BigQuery URI. Example:
-        "gs://path/to/input/data" or "bq://projectId.bqDatasetId.bqTableId".
-        Gemini Develop API supports List of inlined_request, or file name.
-        Example: "files/file_name".
+      src: The source of the batch job. Currently Gemini platform supports GCS
+        URI(-s) or BigQuery URI. Example: "gs://path/to/input/data" or
+        "bq://projectId.bqDatasetId.bqTableId". Gemini Develop API supports List
+        of inlined_request, or file name. Example: "files/file_name".
       config (CreateBatchJobConfig): Optional configuration for the batch job.
 
     Returns:

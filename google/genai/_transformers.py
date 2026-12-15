@@ -32,6 +32,7 @@ from . import _mcp_utils
 from ._mcp_utils import mcp_to_gemini_tool
 from ._common import get_value_by_path as getv
 from ._common import is_duck_type_of
+from ._common import validate_url_path_parameter
 
 if typing.TYPE_CHECKING:
   import PIL.Image
@@ -1249,7 +1250,13 @@ def t_file_name(
       raise ValueError(f'Could not extract file name from URI: {name}')
     name = match.group(0)
   elif name.startswith('files/'):
-    name = name.split('files/')[1]
+    name = name[len('files/') :]
+
+  if not name:
+    raise ValueError(f'Invalid file name: {name!r}')
+  validate_url_path_parameter('file', name)
+  if '/' in name or '%' in name or ':' in name:
+    raise ValueError(f'Invalid file name: {name!r}')
 
   return name
 

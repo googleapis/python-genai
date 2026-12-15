@@ -52,6 +52,10 @@ from ._hooks.google_genai_auth import (
 )
 from .agents import AsyncAgents as GeneratedAsyncAgents
 from .agents import Agents as GeneratedAgents
+from .templates import (
+    AsyncTemplates as GeneratedAsyncTemplates,
+    Templates as GeneratedTemplates,
+)
 from .auth_tokens import AsyncAuthTokens as GeneratedAsyncAuthTokens
 from .auth_tokens import AuthTokens as GeneratedAuthTokens
 from .interactions import AsyncInteractions as GeneratedAsyncInteractions
@@ -1324,18 +1328,8 @@ class AsyncGeminiNextGenDecisions(GeneratedAsyncDecisions):
             return await async_wrap_sdk_call(super().create, *args, **kwargs)
 
 
-class GeminiNextGenAgents(GeneratedAgents):
-    """Public agents resource backed by the NextGen client.
-
-    Subclasses the generated resource so every public method is wrapped in
-    `wrap_sdk_call`, translating per-operation `GenAiError` raises into the
-    status-code `APIError` hierarchy exposed at the
-    `google.genai._interactions` import surface.
-    """
-
-    def __init__(self, api_client: Any):
-        sdk = build_google_genai_client(api_client)
-        super().__init__(sdk.sdk_configuration, parent_ref=sdk)
+class GeminiNextGenAgentTemplates(GeneratedTemplates):
+    """Agent templates resource backed by the NextGen client."""
 
     if not TYPE_CHECKING:
         @property
@@ -1355,16 +1349,15 @@ class GeminiNextGenAgents(GeneratedAgents):
         def get(self, *args: Any, **kwargs: Any) -> Any:
             return wrap_sdk_call(super().get, *args, **kwargs)
 
+        def update(self, *args: Any, **kwargs: Any) -> Any:
+            return wrap_sdk_call(super().update, *args, **kwargs)
+
         def delete(self, *args: Any, **kwargs: Any) -> Any:
             return wrap_sdk_call(super().delete, *args, **kwargs)
 
 
-class AsyncGeminiNextGenAgents(GeneratedAsyncAgents):
-    """Async public agents resource backed by the NextGen client."""
-
-    def __init__(self, api_client: Any):
-        sdk = build_google_genai_async_client(api_client)
-        super().__init__(sdk.sdk_configuration, parent_ref=sdk)
+class AsyncGeminiNextGenAgentTemplates(GeneratedAsyncTemplates):
+    """Async agent templates resource backed by the NextGen client."""
 
     if not TYPE_CHECKING:
         @property
@@ -1383,6 +1376,95 @@ class AsyncGeminiNextGenAgents(GeneratedAsyncAgents):
 
         async def get(self, *args: Any, **kwargs: Any) -> Any:
             return await async_wrap_sdk_call(super().get, *args, **kwargs)
+
+        async def update(self, *args: Any, **kwargs: Any) -> Any:
+            return await async_wrap_sdk_call(super().update, *args, **kwargs)
+
+        async def delete(self, *args: Any, **kwargs: Any) -> Any:
+            return await async_wrap_sdk_call(super().delete, *args, **kwargs)
+
+
+class GeminiNextGenAgents(GeneratedAgents):
+    """Public agents resource backed by the NextGen client.
+
+    Subclasses the generated resource so every public method is wrapped in
+    `wrap_sdk_call`, translating per-operation `GenAiError` raises into the
+    status-code `APIError` hierarchy exposed at the
+    `google.genai._interactions` import surface.
+    """
+
+    templates: GeminiNextGenAgentTemplates
+
+    def __init__(self, api_client: Any):
+        sdk = build_google_genai_client(api_client)
+        super().__init__(sdk.sdk_configuration, parent_ref=sdk)
+
+    def _init_sdks(self) -> None:
+        self.templates = GeminiNextGenAgentTemplates(
+            self.sdk_configuration,
+            parent_ref=self.parent_ref,
+        )
+
+    if not TYPE_CHECKING:
+        @property
+        def with_raw_response(self):
+            return _RawResponseAccessorProxy(super().with_raw_response)
+
+        @property
+        def with_streaming_response(self):
+            return _RawResponseAccessorProxy(super().with_streaming_response)
+
+        def create(self, *args: Any, **kwargs: Any) -> Any:
+            return wrap_sdk_call(super().create, *args, **kwargs)
+
+        def list(self, *args: Any, **kwargs: Any) -> Any:
+            return wrap_sdk_call(super().list, *args, **kwargs)
+
+        def get(self, *args: Any, **kwargs: Any) -> Any:
+            return wrap_sdk_call(super().get, *args, **kwargs)
+
+        def update(self, *args: Any, **kwargs: Any) -> Any:
+            return wrap_sdk_call(super().update, *args, **kwargs)
+
+        def delete(self, *args: Any, **kwargs: Any) -> Any:
+            return wrap_sdk_call(super().delete, *args, **kwargs)
+
+
+class AsyncGeminiNextGenAgents(GeneratedAsyncAgents):
+    """Async public agents resource backed by the NextGen client."""
+
+    templates: AsyncGeminiNextGenAgentTemplates
+
+    def __init__(self, api_client: Any):
+        sdk = build_google_genai_async_client(api_client)
+        super().__init__(sdk.sdk_configuration, parent_ref=sdk)
+
+    def _init_sdks(self) -> None:
+        self.templates = AsyncGeminiNextGenAgentTemplates(
+            self.sdk_configuration,
+            parent_ref=self.parent_ref,
+        )
+
+    if not TYPE_CHECKING:
+        @property
+        def with_raw_response(self):
+            return _AsyncRawResponseAccessorProxy(super().with_raw_response)
+
+        @property
+        def with_streaming_response(self):
+            return _AsyncRawResponseAccessorProxy(super().with_streaming_response)
+
+        async def create(self, *args: Any, **kwargs: Any) -> Any:
+            return await async_wrap_sdk_call(super().create, *args, **kwargs)
+
+        async def list(self, *args: Any, **kwargs: Any) -> Any:
+            return await async_wrap_sdk_call(super().list, *args, **kwargs)
+
+        async def get(self, *args: Any, **kwargs: Any) -> Any:
+            return await async_wrap_sdk_call(super().get, *args, **kwargs)
+
+        async def update(self, *args: Any, **kwargs: Any) -> Any:
+            return await async_wrap_sdk_call(super().update, *args, **kwargs)
 
         async def delete(self, *args: Any, **kwargs: Any) -> Any:
             return await async_wrap_sdk_call(super().delete, *args, **kwargs)

@@ -113,6 +113,9 @@ def _Candidate_from_mldev(
         ),
     )
 
+  if getv(from_object, ['finishMessage']) is not None:
+    setv(to_object, ['finish_message'], getv(from_object, ['finishMessage']))
+
   if getv(from_object, ['tokenCount']) is not None:
     setv(to_object, ['token_count'], getv(from_object, ['tokenCount']))
 
@@ -1444,6 +1447,9 @@ def _GenerateContentConfig_to_mldev(
   if getv(from_object, ['store']) is not None:
     setv(parent_object, ['store'], getv(from_object, ['store']))
 
+  if getv(from_object, ['cache_control']) is not None:
+    setv(parent_object, ['cacheControl'], getv(from_object, ['cache_control']))
+
   return to_object
 
 
@@ -1560,7 +1566,13 @@ def _GenerateContentConfig_to_vertex(
     )
 
   if getv(from_object, ['tool_config']) is not None:
-    setv(parent_object, ['toolConfig'], getv(from_object, ['tool_config']))
+    setv(
+        parent_object,
+        ['toolConfig'],
+        _ToolConfig_to_vertex(
+            getv(from_object, ['tool_config']), to_object, root_object
+        ),
+    )
 
   if getv(from_object, ['labels']) is not None:
     setv(parent_object, ['labels'], getv(from_object, ['labels']))
@@ -1653,6 +1665,12 @@ def _GenerateContentConfig_to_vertex(
     raise ValueError(
         'store parameter is only supported in Gemini Developer API mode, not in'
         ' Gemini Enterprise Agent Platform mode.'
+    )
+
+  if getv(from_object, ['cache_control']) is not None:
+    raise ValueError(
+        'cache_control parameter is only supported in Gemini Developer API'
+        ' mode, not in Gemini Enterprise Agent Platform mode.'
     )
 
   return to_object
@@ -2623,6 +2641,12 @@ def _ImageConfig_to_mldev(
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
+  if getv(from_object, ['background']) is not None:
+    setv(to_object, ['background'], getv(from_object, ['background']))
+
+  if getv(from_object, ['task']) is not None:
+    setv(to_object, ['task'], getv(from_object, ['task']))
+
   return to_object
 
 
@@ -2670,6 +2694,12 @@ def _ImageConfig_to_vertex(
         ['imageOutputOptions'],
         getv(from_object, ['image_output_options']),
     )
+
+  if getv(from_object, ['background']) is not None:
+    setv(to_object, ['background'], getv(from_object, ['background']))
+
+  if getv(from_object, ['task']) is not None:
+    setv(to_object, ['task'], getv(from_object, ['task']))
 
   return to_object
 
@@ -3143,6 +3173,9 @@ def _Part_to_mldev(
   if getv(from_object, ['audio_metadata']) is not None:
     setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
 
+  if getv(from_object, ['image_metadata']) is not None:
+    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
+
   return to_object
 
 
@@ -3254,6 +3287,9 @@ def _Part_to_vertex(
 
   if getv(from_object, ['audio_metadata']) is not None:
     setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
+
+  if getv(from_object, ['image_metadata']) is not None:
+    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
 
   return to_object
 
@@ -3806,6 +3842,34 @@ def _ToolConfig_to_mldev(
             to_object,
             root_object,
         ),
+    )
+
+  if getv(from_object, ['include_server_side_tool_invocations']) is not None:
+    setv(
+        to_object,
+        ['includeServerSideToolInvocations'],
+        getv(from_object, ['include_server_side_tool_invocations']),
+    )
+
+  return to_object
+
+
+def _ToolConfig_to_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+    root_object: Optional[Union[dict[str, Any], object]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['retrieval_config']) is not None:
+    setv(
+        to_object, ['retrievalConfig'], getv(from_object, ['retrieval_config'])
+    )
+
+  if getv(from_object, ['function_calling_config']) is not None:
+    setv(
+        to_object,
+        ['functionCallingConfig'],
+        getv(from_object, ['function_calling_config']),
     )
 
   if getv(from_object, ['include_server_side_tool_invocations']) is not None:
@@ -6026,8 +6090,8 @@ class Models(_api_module.BaseModule):
   ) -> types.GenerateContentResponse:
     """Makes an API request to generate content using a model.
 
-    For the `model` parameter, supported formats for Gemini Enterprise Agent
-    Platform API include:
+    For the `model` parameter, supported formats for Gemini platform API
+    include:
     - The Gemini model ID, for example: 'gemini-3.8-flash'
     - The full resource name starts with 'projects/', for example:
       'projects/my-project-id/locations/us-central1/publishers/google/models/gemini-3.8-flash'
@@ -6205,8 +6269,8 @@ class Models(_api_module.BaseModule):
   ) -> Iterator[types.GenerateContentResponse]:
     """Makes an API request to generate content using a model and yields the model's response in chunks.
 
-    For the `model` parameter, supported formats for Gemini Enterprise Agent
-    Platform API include:
+    For the `model` parameter, supported formats for Gemini platform API
+    include:
     - The Gemini model ID, for example: 'gemini-3.8-flash'
     - The full resource name starts with 'projects/', for example:
       'projects/my-project-id/locations/us-central1/publishers/google/models/gemini-3.8-flash'
@@ -8473,8 +8537,8 @@ class AsyncModels(_api_module.BaseModule):
   ) -> AsyncIterator[types.GenerateContentResponse]:
     """Makes an API request to generate content using a model and yields the model's response in chunks.
 
-    For the `model` parameter, supported formats for Gemini Enterprise Agent
-    Platform API include:
+    For the `model` parameter, supported formats for Gemini platform API
+    include:
     - The Gemini model ID, for example: 'gemini-3.8-flash'
     - The full resource name starts with 'projects/', for example:
       'projects/my-project-id/locations/us-central1/publishers/google/models/gemini-3.8-flash'

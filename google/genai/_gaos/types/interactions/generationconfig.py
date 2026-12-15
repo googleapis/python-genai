@@ -74,6 +74,10 @@ class GenerationConfigParam(TypedDict):
     r"""Optional. Speech and multi-speaker configuration."""
     stop_sequences: NotRequired[List[str]]
     r"""A list of character sequences that will stop output interaction."""
+    stream_function_call_arguments: NotRequired[bool]
+    r"""When true, the arguments of a single function call stream out in multiple
+    `arguments_delta` pieces. Independent of the tool choice mode.
+    """
     temperature: NotRequired[float]
     r"""Controls the randomness of the output."""
     thinking_level: NotRequired[ThinkingLevel]
@@ -110,6 +114,11 @@ class GenerationConfig(BaseModel):
 
     stop_sequences: Optional[List[str]] = None
     r"""A list of character sequences that will stop output interaction."""
+
+    stream_function_call_arguments: Optional[bool] = None
+    r"""When true, the arguments of a single function call stream out in multiple
+    `arguments_delta` pieces. Independent of the tool choice mode.
+    """
 
     temperature: Annotated[
         Optional[float],
@@ -152,6 +161,7 @@ class GenerationConfig(BaseModel):
                 "seed",
                 "speech_config",
                 "stop_sequences",
+                "stream_function_call_arguments",
                 "temperature",
                 "thinking_level",
                 "thinking_summaries",

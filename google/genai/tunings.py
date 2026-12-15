@@ -1610,6 +1610,9 @@ def _Part_to_vertex(
   if getv(from_object, ['audio_metadata']) is not None:
     setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
 
+  if getv(from_object, ['image_metadata']) is not None:
+    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
+
   return to_object
 
 
@@ -4136,7 +4139,7 @@ class _IpythonUtils:
   def _display_link(
       text: str, url: str, icon: Optional[str] = 'open_in_new'
   ) -> None:
-    """Creates and displays the link to open the Gemini Enterprise Agent Platform resource.
+    """Creates and displays the link to open the Gemini platform resource.
 
     Args:
       text: The text displayed on the clickable button.
@@ -4186,12 +4189,11 @@ class _IpythonUtils:
 
   @staticmethod
   def display_experiment_button(experiment: str, project: str) -> None:
-    """Function to generate a link bound to the Gemini Enterprise Agent Platform experiment.
+    """Function to generate a link bound to the Gemini platform experiment.
 
     Args:
-      experiment: The Gemini Enterprise Agent Platform experiment name. Example
-        format:
-          projects/{project_id}/locations/{location}/metadataStores/default/contexts/{experiment_name}
+      experiment: The Gemini platform experiment name. Example format:
+        projects/{project_id}/locations/{location}/metadataStores/default/contexts/{experiment_name}
       project: The project (alphanumeric) name.
     """
     if (
@@ -4217,11 +4219,10 @@ class _IpythonUtils:
 
   @staticmethod
   def display_model_tuning_button(tuning_job_resource: str) -> None:
-    """Function to generate a link bound to the Gemini Enterprise Agent Platform model tuning job.
+    """Function to generate a link bound to the Gemini platform model tuning job.
 
     Args:
-      tuning_job_resource: The Gemini Enterprise Agent Platform tuning job name.
-        Example format:
+      tuning_job_resource: The Gemini platform tuning job name. Example format:
         projects/{project_id}/locations/{location}/tuningJobs/{tuning_job_id}
     """
     if not _IpythonUtils.is_ipython_available():

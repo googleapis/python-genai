@@ -85,6 +85,7 @@ class Interactions(BaseSDK):
         *,
         api_version: Optional[str] = None,
         background: bool = ...,
+        cache_control: interactions.CreateModelInteractionCacheControlParam = ...,
         cached_content: str = ...,
         continuation_token: str = ...,
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
@@ -113,6 +114,9 @@ class Interactions(BaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -154,6 +158,7 @@ class Interactions(BaseSDK):
         *,
         api_version: Optional[str] = None,
         background: bool = ...,
+        cache_control: interactions.CreateModelInteractionCacheControlParam = ...,
         cached_content: str = ...,
         continuation_token: str = ...,
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
@@ -182,6 +187,9 @@ class Interactions(BaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -370,6 +378,9 @@ class Interactions(BaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -424,6 +435,9 @@ class Interactions(BaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -460,6 +474,10 @@ class Interactions(BaseSDK):
         :param extra_body: Additional JSON object fields to merge into request bodies.
         :param timeout: Override the default request timeout configuration for this method in seconds
         """
+        if "cache_control" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'cache_control' and 'agent'.")
+        if "cache_control" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError("Cannot supply both 'cache_control' and 'agent_config'.")
         if "cached_content" in body_kwargs and "agent" in body_kwargs:
             raise ValueError("Cannot supply both 'cached_content' and 'agent'.")
         if "cached_content" in body_kwargs and "agent_config" in body_kwargs:
@@ -1388,6 +1406,7 @@ class AsyncInteractions(AsyncBaseSDK):
         *,
         api_version: Optional[str] = None,
         background: bool = ...,
+        cache_control: interactions.CreateModelInteractionCacheControlParam = ...,
         cached_content: str = ...,
         continuation_token: str = ...,
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
@@ -1416,6 +1435,9 @@ class AsyncInteractions(AsyncBaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -1457,6 +1479,7 @@ class AsyncInteractions(AsyncBaseSDK):
         *,
         api_version: Optional[str] = None,
         background: bool = ...,
+        cache_control: interactions.CreateModelInteractionCacheControlParam = ...,
         cached_content: str = ...,
         continuation_token: str = ...,
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
@@ -1485,6 +1508,9 @@ class AsyncInteractions(AsyncBaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -1673,6 +1699,9 @@ class AsyncInteractions(AsyncBaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -1727,6 +1756,9 @@ class AsyncInteractions(AsyncBaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -1763,6 +1795,10 @@ class AsyncInteractions(AsyncBaseSDK):
         :param extra_body: Additional JSON object fields to merge into request bodies.
         :param timeout: Override the default request timeout configuration for this method in seconds
         """
+        if "cache_control" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'cache_control' and 'agent'.")
+        if "cache_control" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError("Cannot supply both 'cache_control' and 'agent_config'.")
         if "cached_content" in body_kwargs and "agent" in body_kwargs:
             raise ValueError("Cannot supply both 'cached_content' and 'agent'.")
         if "cached_content" in body_kwargs and "agent_config" in body_kwargs:

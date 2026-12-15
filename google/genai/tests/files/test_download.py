@@ -532,4 +532,28 @@ async def test_async_httpx_destination_awaitable_writer(client):
   mock_response.aclose.assert_awaited_once()
 
 
+@pytest.mark.parametrize(
+    'invalid_name',
+    [
+        '',
+        'files/',
+        '..',
+        '.',
+        '..;foo',
+        '../models',
+        'files/../models',
+        'files/../models?',
+        'files/abc#frag',
+        'files/%2e%2e/models',
+        'files/a/b',
+        'files/a\\b',
+    ],
+)
+def test_t_file_name_invalid_rejected(client, invalid_name: str) -> None:
+  del client
+  with pytest.raises(ValueError, match='Invalid (file name|URL path parameter)'):
+    t.t_file_name(invalid_name)
+
+
+
 
