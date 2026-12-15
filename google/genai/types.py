@@ -204,6 +204,8 @@ class MediaProcessing(_common.CaseInSensitiveEnum):
   """Fixed-rate frame extraction. The model extracts frames at a fixed rate and places all of them into the context."""
   AGENTIC = 'AGENTIC'
   """Model-driven dynamic navigation. The model dynamically navigates the media. This is recommended for most use cases."""
+  AUTO = 'AUTO'
+  """The server picks STATIC or AGENTIC for each video based on its duration. Short videos are processed statically and long videos agentically."""
 
 
 class Outcome(_common.CaseInSensitiveEnum):
