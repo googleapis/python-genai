@@ -109,6 +109,7 @@ from ...types.interactions.pageprocessingoptions import PageProcessingOptions
 from ...types.interactions.placecitation import PlaceCitation
 from ...types.interactions.processingcallstep import ProcessingCallStep
 from ...types.interactions.processingresultstep import ProcessingResultStep
+from ...types.interactions.requestcachecontrol import RequestCacheControl
 from ...types.interactions.retrievalcallarguments import RetrievalCallArguments
 from ...types.interactions.retrievalcalldelta import RetrievalCallDelta
 from ...types.interactions.retrievalcallstep import RetrievalCallStep
@@ -166,7 +167,6 @@ from . import googlemapsresult
 from . import googlemapsresultstep
 from . import googlesearchcallstep
 from . import googlesearchresultstep
-from . import interaction
 from . import liveinteractioncompletedevent
 from . import placecitation
 from . import retrievalcalldelta
@@ -259,6 +259,7 @@ __all__ = [
     "PlaceCitation",
     "ProcessingCallStep",
     "ProcessingResultStep",
+    "RequestCacheControl",
     "RetrievalCallArguments",
     "RetrievalCallDelta",
     "RetrievalCallStep",
@@ -312,7 +313,6 @@ __all__ = [
     "googlemapsresultstep",
     "googlesearchcallstep",
     "googlesearchresultstep",
-    "interaction",
     "liveinteractioncompletedevent",
     "placecitation",
     "retrievalcalldelta",
