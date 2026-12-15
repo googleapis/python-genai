@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.10.0](https://github.com/googleapis/python-genai/compare/v3.9.0...v3.10.0) (2026-12-15)
+
+
+### Features
+
+* Add MediaProcessing.AUTO enum value for video processing ([db47898](https://github.com/googleapis/python-genai/commit/db478981c7b37044f4ebb8855a7b4cd90b7fffab))
+* **interactions:** Update sdk model enum ([0bdad3c](https://github.com/googleapis/python-genai/commit/0bdad3cdcca64aa7cf80410e13a16b2e748a79df))
+* Sync Speakeasy OpenAPI generator to v2.973.0 and regenerate SDKs ([cbe29ec](https://github.com/googleapis/python-genai/commit/cbe29ec383215774d20d4aa3d48421eccb4aa7f7))
+
+
+### Bug Fixes
+
+* **interactions:** Omit input-only cache_control from Interaction response models ([def9e34](https://github.com/googleapis/python-genai/commit/def9e34c1582221654863ef5beb700b380a7b654))
+* Validate URL path parameters in template formatting, Files, and downloadMedia ([ea7aaf6](https://github.com/googleapis/python-genai/commit/ea7aaf659be334c2754b8faecf1836690e8cadfc))
+
+
+### Documentation
+
+* Refresh discovery docstrings and Gemini platform support notes ([186acd2](https://github.com/googleapis/python-genai/commit/186acd2232d4b6c08e46a2f3bb507b903e7237ca))
+* Update Decisions API noul range and score confidence descriptions ([c9c1a29](https://github.com/googleapis/python-genai/commit/c9c1a29f21cd8d7cc878320d5186a735eed0f174))
+* Use platform-neutral description for CreateDecisionRequest.model ([8cfcd8d](https://github.com/googleapis/python-genai/commit/8cfcd8d0f507728f9138aedb8af53d4e73b8ad4d))
+
 ## [3.9.0](https://github.com/googleapis/python-genai/compare/v3.8.0...v3.9.0) (2026-12-09)
 
 
