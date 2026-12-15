@@ -109,6 +109,7 @@ from ...types.interactions.pageprocessingoptions import PageProcessingOptions
 from ...types.interactions.placecitation import PlaceCitation
 from ...types.interactions.processingcallstep import ProcessingCallStep
 from ...types.interactions.processingresultstep import ProcessingResultStep
+from ...types.interactions.recitationcitation import RecitationCitation
 from ...types.interactions.retrievalcallarguments import RetrievalCallArguments
 from ...types.interactions.retrievalcalldelta import RetrievalCallDelta
 from ...types.interactions.retrievalcallstep import RetrievalCallStep
@@ -259,6 +260,7 @@ __all__ = [
     "PlaceCitation",
     "ProcessingCallStep",
     "ProcessingResultStep",
+    "RecitationCitation",
     "RetrievalCallArguments",
     "RetrievalCallDelta",
     "RetrievalCallStep",
