@@ -191,6 +191,17 @@ class DocumentMetadataContentLayer(_common.CaseInSensitiveEnum):
   """Extracted page text."""
 
 
+class ImageReferenceType(_common.CaseInSensitiveEnum):
+  """How the model uses this image."""
+
+  REFERENCE_TYPE_UNSPECIFIED = 'REFERENCE_TYPE_UNSPECIFIED'
+  """Default value. No masked-editing role is assigned to the image."""
+  BASE_IMAGE = 'BASE_IMAGE'
+  """The image to edit; the mask is applied to it. At most one per turn. If no image is marked, the model selects the image to edit."""
+  MASK = 'MASK'
+  """A mask over the base image. White pixels mark the area to edit. Exactly one per masked edit; must match the base image's size."""
+
+
 class MediaProcessing(_common.CaseInSensitiveEnum):
   """The strategy used by the model to process this part's media.
 
@@ -499,6 +510,33 @@ class ProminentPeople(_common.CaseInSensitiveEnum):
   """Prevents the model from generating images of prominent people."""
 
 
+class Background(_common.CaseInSensitiveEnum):
+  """Background transparency mode for generated images."""
+
+  BACKGROUND_UNSPECIFIED = 'BACKGROUND_UNSPECIFIED'
+  """Default value. Treated as `AUTO`."""
+  AUTO = 'AUTO'
+  """The model automatically decides whether the background is transparent or opaque based on the prompt. Supported when the output MIME type is `image/png`, `image/jpeg`, or unset (when unset, transparent images are returned as `image/png` and opaque images as `image/jpeg`)."""
+  TRANSPARENT = 'TRANSPARENT'
+  """Generates an image with a transparent background. Supported when the output MIME type is `image/png` or unset (unset returns `image/png`); fails with `INVALID_ARGUMENT` when the output MIME type is `image/jpeg`."""
+  OPAQUE = 'OPAQUE'
+  """Generates an image with an opaque background."""
+
+
+class ImageTask(_common.CaseInSensitiveEnum):
+  """Optional image task.
+
+  If not set, the model decides what to do from the prompt and input images.
+  """
+
+  TASK_UNSPECIFIED = 'TASK_UNSPECIFIED'
+  """The model decides what to do from the prompt and input images."""
+  UPSCALE = 'UPSCALE'
+  """Upscales the input images to `image_size` without changing their content. Returns one image per input image, in input order."""
+  SVG_LAYERING = 'SVG_LAYERING'
+  """Generates an image as separate SVG layers."""
+
+
 class HarmCategory(_common.CaseInSensitiveEnum):
   """The harm category to be blocked."""
 
@@ -589,6 +627,19 @@ class AudioTranscriptionConfigMode(_common.CaseInSensitiveEnum):
   """Verbatim transcription mode."""
   SMART = 'SMART'
   """Smart transcription mode."""
+
+
+class RequestCacheControlMode(_common.CaseInSensitiveEnum):
+  """Request-level prefix caching mode.
+
+  Omitting `cache_control` applies the project or platform default. This enum is
+  not supported in Gemini platform.
+  """
+
+  MODE_UNSPECIFIED = 'MODE_UNSPECIFIED'
+  """Unspecified caching mode. Set `mode` explicitly when `cache_control` is provided on the request."""
+  OFF = 'OFF'
+  """Disables all cache writes for this request while still allowing cached-read lookups."""
 
 
 class FinishReason(_common.CaseInSensitiveEnum):
@@ -1173,17 +1224,6 @@ class PartMediaResolutionLevel(_common.CaseInSensitiveEnum):
   """Media resolution set to ultra high."""
 
 
-class ImageReferenceType(_common.CaseInSensitiveEnum):
-  """How the model uses this image."""
-
-  REFERENCE_TYPE_UNSPECIFIED = 'REFERENCE_TYPE_UNSPECIFIED'
-  """Default value. No masked-editing role is assigned to the image."""
-  BASE_IMAGE = 'BASE_IMAGE'
-  """The image to edit; the mask is applied to it. At most one per turn. If no image is marked, the model selects the image to edit."""
-  MASK = 'MASK'
-  """A mask over the base image. White pixels mark the area to edit. Exactly one per masked edit; must match the base image's size."""
-
-
 class ResourceScope(_common.CaseInSensitiveEnum):
   """Resource scope."""
 
@@ -1220,46 +1260,6 @@ class FeatureSelectionPreference(_common.CaseInSensitiveEnum):
   PRIORITIZE_QUALITY = 'PRIORITIZE_QUALITY'
   BALANCED = 'BALANCED'
   PRIORITIZE_COST = 'PRIORITIZE_COST'
-
-
-class Background(_common.CaseInSensitiveEnum):
-  """Background transparency mode for generated images."""
-
-  BACKGROUND_UNSPECIFIED = 'BACKGROUND_UNSPECIFIED'
-  """Default value. Treated as `AUTO`."""
-  AUTO = 'AUTO'
-  """The model automatically decides whether the background is transparent or opaque based on the prompt. Supported when the output MIME type is `image/png`, `image/jpeg`, or unset (when unset, transparent images are returned as `image/png` and opaque images as `image/jpeg`)."""
-  TRANSPARENT = 'TRANSPARENT'
-  """Generates an image with a transparent background. Supported when the output MIME type is `image/png` or unset (unset returns `image/png`); fails with `INVALID_ARGUMENT` when the output MIME type is `image/jpeg`."""
-  OPAQUE = 'OPAQUE'
-  """Generates an image with an opaque background."""
-
-
-class ImageTask(_common.CaseInSensitiveEnum):
-  """Optional image task.
-
-  If not set, the model decides what to do from the prompt and input images.
-  """
-
-  TASK_UNSPECIFIED = 'TASK_UNSPECIFIED'
-  """The model decides what to do from the prompt and input images."""
-  UPSCALE = 'UPSCALE'
-  """Upscales the input images to `image_size` without changing their content. Returns one image per input image, in input order."""
-  SVG_LAYERING = 'SVG_LAYERING'
-  """Generates an image as separate SVG layers."""
-
-
-class RequestCacheControlMode(_common.CaseInSensitiveEnum):
-  """Request-level prefix caching mode.
-
-  Omitting `cache_control` applies the project or platform default. This enum is
-  not supported in Gemini platform.
-  """
-
-  MODE_UNSPECIFIED = 'MODE_UNSPECIFIED'
-  """Unspecified caching mode. Set `mode` explicitly when `cache_control` is provided on the request."""
-  OFF = 'OFF'
-  """Disables all cache writes for this request while still allowing cached-read lookups."""
 
 
 class EmbeddingApiType(_common.CaseInSensitiveEnum):
@@ -6406,31 +6406,6 @@ GenerationOutputConfigOrDict = Union[
 ]
 
 
-class RequestCacheControl(_common.BaseModel):
-  """Request-level prefix caching controls.
-
-  This data type is not supported in Gemini platform.
-  """
-
-  mode: Optional[RequestCacheControlMode] = Field(
-      default=None,
-      description="""Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default.""",
-  )
-
-
-class RequestCacheControlDict(TypedDict, total=False):
-  """Request-level prefix caching controls.
-
-  This data type is not supported in Gemini platform.
-  """
-
-  mode: Optional[RequestCacheControlMode]
-  """Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default."""
-
-
-RequestCacheControlOrDict = Union[RequestCacheControl, RequestCacheControlDict]
-
-
 class FileStatus(_common.BaseModel):
   """Status of a File that uses a common error model."""
 
@@ -7010,6 +6985,31 @@ class AudioTranscriptionConfigDict(TypedDict, total=False):
 AudioTranscriptionConfigOrDict = Union[
     AudioTranscriptionConfig, AudioTranscriptionConfigDict
 ]
+
+
+class RequestCacheControl(_common.BaseModel):
+  """Request-level prefix caching controls.
+
+  This data type is not supported in Gemini platform.
+  """
+
+  mode: Optional[RequestCacheControlMode] = Field(
+      default=None,
+      description="""Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default.""",
+  )
+
+
+class RequestCacheControlDict(TypedDict, total=False):
+  """Request-level prefix caching controls.
+
+  This data type is not supported in Gemini platform.
+  """
+
+  mode: Optional[RequestCacheControlMode]
+  """Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default."""
+
+
+RequestCacheControlOrDict = Union[RequestCacheControl, RequestCacheControlDict]
 
 
 class GenerateContentConfig(_common.BaseModel):
