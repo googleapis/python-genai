@@ -2178,8 +2178,8 @@ def _TuningDataset_to_mldev(
 
   if getv(from_object, ['examples']) is not None:
     setv(
-        to_object,
-        ['examples', 'examples'],
+        parent_object,
+        ['tuningTask', 'trainingData', 'examples', 'examples'],
         [item for item in getv(from_object, ['examples'])],
     )
 
