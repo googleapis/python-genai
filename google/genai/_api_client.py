@@ -25,6 +25,7 @@ from collections.abc import Generator
 from collections.abc import Iterable
 import copy
 from dataclasses import dataclass
+import functools
 import inspect
 import io
 import json
@@ -32,6 +33,7 @@ import logging
 import math
 import os
 import random
+import socket
 import ssl
 import sys
 import threading
@@ -841,6 +843,86 @@ def retry_args(options: Optional[HttpRetryOptions]) -> _common.StringDict:
   }
 
 
+_TCP_KEEPALIVE_IDLE_SECONDS = 30
+_TCP_KEEPALIVE_INTERVAL_SECONDS = 30
+_TCP_KEEPALIVE_PROBES = 4
+
+
+@functools.lru_cache(maxsize=1)
+def _probe_tcp_keepalive_socket_options() -> tuple[tuple[int, int, int], ...]:
+  """Probes which TCP keepalive socket options the running kernel accepts.
+
+  Raises if the probe socket cannot be created. lru_cache does not cache
+  exceptions, so a failed probe is retried on the next call.
+  """
+  if not hasattr(socket, 'SO_KEEPALIVE'):
+    return ()
+  candidates: list[tuple[int, int, int]] = [
+      (socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+  ]
+  # macOS names the idle interval TCP_KEEPALIVE rather than TCP_KEEPIDLE.
+  idle_option = getattr(socket, 'TCP_KEEPIDLE', None)
+  if idle_option is None:
+    idle_option = getattr(socket, 'TCP_KEEPALIVE', None)
+  if idle_option is not None:
+    candidates.append(
+        (socket.IPPROTO_TCP, idle_option, _TCP_KEEPALIVE_IDLE_SECONDS)
+    )
+  for name, value in (
+      ('TCP_KEEPINTVL', _TCP_KEEPALIVE_INTERVAL_SECONDS),
+      ('TCP_KEEPCNT', _TCP_KEEPALIVE_PROBES),
+  ):
+    option = getattr(socket, name, None)
+    if option is not None:
+      candidates.append((socket.IPPROTO_TCP, option, value))
+
+  # Probe once on an unconnected socket because constants defined by Python can
+  # still be rejected by the running kernel.
+  accepted: list[tuple[int, int, int]] = []
+  with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+    for option in candidates:
+      try:
+        probe.setsockopt(*option)
+      except OSError:
+        if option == candidates[0]:
+          return ()
+      else:
+        accepted.append(option)
+  return tuple(accepted)
+
+
+def _get_tcp_keepalive_socket_options() -> tuple[tuple[int, int, int], ...]:
+  """Returns kernel-supported TCP keepalive socket options, or () if disabled.
+
+  Starts probing after 30s of inactivity so intermediate NATs/firewalls do not
+  silently expire idle connections during long generations, with 4 probes at
+  30s intervals so brief network blips do not abort healthy calls. Set
+  `GOOGLE_GENAI_TCP_KEEPALIVE` to `0`, `false`, or `off` to disable.
+  """
+  setting = os.environ.get('GOOGLE_GENAI_TCP_KEEPALIVE', '').strip().lower()
+  if setting in ('0', 'false', 'off'):
+    return ()
+  try:
+    return _probe_tcp_keepalive_socket_options()
+  except Exception as e:  # pylint: disable=broad-except
+    # Keepalive is best-effort and must never break client construction (for
+    # example, pytest-socket's --disable-socket raises RuntimeError here).
+    logger.debug('TCP keepalive disabled: socket option probe failed: %s', e)
+    return ()
+
+
+def _create_keepalive_socket(addr_info: Any) -> socket.socket:
+  """Creates a socket with default TCP keepalive options for aiohttp."""
+  family, type_, proto, _, _ = addr_info
+  sock = socket.socket(family=family, type=type_, proto=proto)
+  for option in _get_tcp_keepalive_socket_options():
+    try:
+      sock.setsockopt(*option)
+    except OSError:
+      pass  # Best effort: connect without an option this socket rejects.
+  return sock
+
+
 if TYPE_CHECKING:
 
   class SyncHttpxClient(httpx.Client):
@@ -941,10 +1023,41 @@ else:
       del args, kwargs
       await self.aclose()
 
+  class _TcpKeepaliveMixin:
+    """Applies default TCP keepalive options to SDK-created httpx transports.
+
+    Only direct connections are covered. httpcore and httpcore2 do not forward
+    socket options to proxy connections, so overriding `_init_proxy_transport`
+    would have no effect.
+    """
+
+    _transport_cls: Any
+
+    def _init_transport(self, *args: Any, **kwargs: Any) -> Any:
+      """Builds the default transport with TCP keepalive when supported."""
+      if not args and kwargs.get('transport') is None:
+        transport_kwargs = {k: v for k, v in kwargs.items() if k != 'transport'}
+        accepted = inspect.signature(self._transport_cls.__init__).parameters
+        if (
+            'socket_options' in accepted
+            and 'socket_options' not in transport_kwargs
+            and all(name in accepted for name in transport_kwargs)
+        ):
+          socket_options = _get_tcp_keepalive_socket_options()
+          if socket_options:
+            return self._transport_cls(
+                **transport_kwargs, socket_options=socket_options
+            )
+      # `_init_transport` is a private httpx hook; fall back to stock httpx on
+      # unrecognized call shapes or when keepalive is unavailable.
+      return super()._init_transport(*args, **kwargs)
+
   if httpx is not None:
 
-    class SyncHttpxClient(httpx.Client):
+    class SyncHttpxClient(_TcpKeepaliveMixin, httpx.Client):
       """Sync httpx client."""
+
+      _transport_cls = httpx.HTTPTransport
 
       def __init__(self, **kwargs: Any) -> None:
         """Initializes the httpx client."""
@@ -963,11 +1076,15 @@ else:
         except Exception:
           pass
 
+    class _InnerAsyncHttpxClient(_TcpKeepaliveMixin, httpx.AsyncClient):
+      """Per-loop async httpx client with default TCP keepalive."""
 
-    class AsyncHttpxClient(_PerLoopAsyncClientMixin, httpx.AsyncClient):
+      _transport_cls = httpx.AsyncHTTPTransport
+
+    class AsyncHttpxClient(_PerLoopAsyncClientMixin, _InnerAsyncHttpxClient):
       """Async httpx client that keeps one connection pool per event loop."""
 
-      _inner_client_cls = httpx.AsyncClient
+      _inner_client_cls = _InnerAsyncHttpxClient
 
       def __del__(self) -> None:
         try:
@@ -987,8 +1104,10 @@ else:
 
   if httpx2 is not None:
 
-    class SyncHttpx2Client(httpx2.Client):
+    class SyncHttpx2Client(_TcpKeepaliveMixin, httpx2.Client):
       """Sync httpx2 client."""
+
+      _transport_cls = httpx2.HTTPTransport
 
       def __init__(self, **kwargs: Any) -> None:
         """Initializes the httpx2 client."""
@@ -1007,11 +1126,15 @@ else:
         except Exception:
           pass
 
+    class _InnerAsyncHttpx2Client(_TcpKeepaliveMixin, httpx2.AsyncClient):
+      """Per-loop async httpx2 client with default TCP keepalive."""
 
-    class AsyncHttpx2Client(_PerLoopAsyncClientMixin, httpx2.AsyncClient):
+      _transport_cls = httpx2.AsyncHTTPTransport
+
+    class AsyncHttpx2Client(_PerLoopAsyncClientMixin, _InnerAsyncHttpx2Client):
       """Async httpx2 client that keeps one connection pool per event loop."""
 
-      _inner_client_cls = httpx2.AsyncClient
+      _inner_client_cls = _InnerAsyncHttpx2Client
 
       def __del__(self) -> None:
         try:
@@ -1622,8 +1745,15 @@ class BaseApiClient:
               context['source_traceback'] = self._source_traceback
             # Remove this self._loop.call_exception_handler(context)
 
+        connector_kwargs: dict[str, Any] = {'limit': 0}
+        if (
+            _get_tcp_keepalive_socket_options()
+            and 'socket_factory'
+            in inspect.signature(aiohttp.TCPConnector.__init__).parameters
+        ):
+          connector_kwargs['socket_factory'] = _create_keepalive_socket
         session = AiohttpClientSession(
-            connector=AiohttpTCPConnector(limit=0),
+            connector=AiohttpTCPConnector(**connector_kwargs),
             trust_env=True,
             read_bufsize=READ_BUFFER_SIZE,
         )
