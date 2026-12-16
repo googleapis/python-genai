@@ -25,7 +25,6 @@ from ..basemodel import (
     current_filtered_dump,
     current_serialization_methods_dump,
 )
-from .mediaresolution import MediaResolution
 import pydantic
 from pydantic import model_serializer
 from pydantic.functional_validators import AfterValidator
@@ -41,7 +40,6 @@ class VideoStreamAppendTypedDict(TypedDict):
     event_type: Literal["input.video.append"]
     mime_type: NotRequired[str]
     r"""The MIME type of the video or image frame (e.g. \"image/jpeg\")."""
-    resolution: NotRequired[MediaResolution]
     stream_id: NotRequired[str]
     r"""Stream identifier (e.g. \"camera\", \"screen\"). Optional for single stream."""
 
@@ -63,8 +61,6 @@ class VideoStreamAppend(BaseModel):
     mime_type: Optional[str] = None
     r"""The MIME type of the video or image frame (e.g. \"image/jpeg\")."""
 
-    resolution: Optional[MediaResolution] = None
-
     stream_id: Optional[str] = None
     r"""Stream identifier (e.g. \"camera\", \"screen\"). Optional for single stream."""
 
@@ -76,7 +72,7 @@ class VideoStreamAppend(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["data", "mime_type", "resolution", "stream_id"])
+        optional_fields = set(["data", "mime_type", "stream_id"])
         exclude_none = current_exclude_none()
         by_alias = current_by_alias()
         use_field_names = by_alias is False

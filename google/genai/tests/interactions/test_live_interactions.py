@@ -2707,7 +2707,6 @@ def test_api_websocket_error_hierarchy_and_exports():
 
 
 _PUBLIC_LIVE_MODEL_NAMES = (
-    "ActivityHandling",
     "AudioActivityEnd",
     "AudioActivityStart",
     "AudioConfig",
@@ -2717,7 +2716,6 @@ _PUBLIC_LIVE_MODEL_NAMES = (
     "AudioStreamStop",
     "AudioTiming",
     "EndOfSpeechSensitivity",
-    "FunctionBehavior",
     "FunctionInvocation",
     "FunctionResultEvent",
     "InputDeliveryMode",
@@ -2740,7 +2738,6 @@ _PUBLIC_LIVE_MODEL_NAMES = (
     "TranscriptEventStop",
     "TranscriptSource",
     "TranscriptionType",
-    "UsageUpdateEvent",
     "VadMode",
     "VideoStreamAppend",
 )
@@ -2846,16 +2843,6 @@ def test_live_models_are_exported_from_public_interactions(name):
                 "arguments": {"city": "Mountain View"},
             },
         ),
-        (
-            {
-                "event_type": "usage_update",
-                "total_tokens": 42,
-            },
-            interaction_types.UsageUpdateEvent,
-            {
-                "total_tokens": 42,
-            },
-        ),
     ],
 )
 def test_parse_server_event_returns_typed_live_events(
@@ -2922,7 +2909,6 @@ async def test_create_interaction_event_sends_live_generation_config():
       "input_mode": "silent",
       "generation_config": {
           "audio_config": {
-              "activity_handling": "start_of_activity_interrupts",
               "end_of_speech_sensitivity": "low",
               "prefix_padding_ms": 100,
               "silence_duration_ms": 300,
@@ -2943,7 +2929,6 @@ async def test_create_interaction_event_sends_live_generation_config():
       input_mode="silent",
       generation_config=interaction_types.GenerationConfig(
           audio_config=interaction_types.AudioConfig(
-              activity_handling="start_of_activity_interrupts",
               end_of_speech_sensitivity="low",
               prefix_padding_ms=100,
               silence_duration_ms=300,
@@ -2987,11 +2972,8 @@ async def test_create_interaction_event_sends_live_generation_config():
                         "type": "object",
                         "properties": {"city": {"type": "string"}},
                     },
-                    behavior="non_blocking",
                 ),
-                interaction_types.Function(
-                    name="end_call", behavior="blocking"
-                ),
+                interaction_types.Function(name="end_call"),
             ],
             [
                 {
@@ -3002,12 +2984,10 @@ async def test_create_interaction_event_sends_live_generation_config():
                         "type": "object",
                         "properties": {"city": {"type": "string"}},
                     },
-                    "behavior": "non_blocking",
                 },
                 {
                     "type": "function",
                     "name": "end_call",
-                    "behavior": "blocking",
                 },
             ],
         ),
@@ -3032,12 +3012,7 @@ async def test_interaction_config_update_sends_and_round_trips_tools(
   assert round_tripped.tools == tools
 
 
-def test_function_behavior_and_audio_timing_round_trip():
-  function = interaction_types.Function.model_validate(
-      {"type": "function", "name": "future_tool", "behavior": "future_mode"}
-  )
-  assert function.behavior == "future_mode"
-
+def test_audio_timing_and_usage_round_trip():
   timing_payload = {
       "type": "audio_timing",
       "step_index": 1,

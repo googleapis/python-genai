@@ -66,7 +66,6 @@ from .stepstop import StepStop, StepStopTypedDict
 from .transcripteventdelta import TranscriptEventDelta, TranscriptEventDeltaTypedDict
 from .transcripteventstart import TranscriptEventStart, TranscriptEventStartTypedDict
 from .transcripteventstop import TranscriptEventStop, TranscriptEventStopTypedDict
-from .usageupdateevent import UsageUpdateEvent, UsageUpdateEventTypedDict
 from pydantic import Discriminator, Tag
 from typing import Union
 from typing_extensions import Annotated, TypeAliasType
@@ -95,7 +94,6 @@ ServerEventTypedDict = TypeAliasType(
         StepDeltaTypedDict,
         StepStopTypedDict,
         InteractionStatusUpdateTypedDict,
-        UsageUpdateEventTypedDict,
     ],
 )
 r"""Top-level server->client wire message."""
@@ -123,7 +121,6 @@ ServerEvent = Annotated[
         Annotated[TranscriptEventDelta, Tag("output.transcript.delta")],
         Annotated[TranscriptEventStart, Tag("output.transcript.start")],
         Annotated[TranscriptEventStop, Tag("output.transcript.stop")],
-        Annotated[UsageUpdateEvent, Tag("usage_update")],
     ],
     Discriminator(lambda m: get_discriminator(m, "event_type", "event_type")),
 ]

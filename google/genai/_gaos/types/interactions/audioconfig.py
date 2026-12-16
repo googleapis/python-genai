@@ -37,24 +37,6 @@ from typing import List, Literal, Optional, Union
 from typing_extensions import NotRequired, TypeAliasType, TypedDict
 
 
-ActivityHandling = Union[
-    Literal[
-        "start_of_activity_interrupts",
-        "no_interruption",
-    ],
-    UnrecognizedStr,
-]
-r"""How user activity affects a model response that is being generated or
-played back.
-
-Only applies to turn-based live sessions; models that do not support
-`NO_INTERRUPTION` reject it with `INVALID_ARGUMENT`. Does not suppress
-non-speech interruptions such as `INTERRUPT` tool responses, client text
-inputs, or early `PlaybackComplete`. Leave unset to preserve the model
-default.
-"""
-
-
 EndOfSpeechSensitivity = Union[
     Literal[
         "high",
@@ -113,16 +95,6 @@ r"""Voice Activity Detection mode."""
 class AudioConfigParam(TypedDict):
     r"""Configuration for audio processing in interactions."""
 
-    activity_handling: NotRequired[ActivityHandling]
-    r"""How user activity affects a model response that is being generated or
-    played back.
-
-    Only applies to turn-based live sessions; models that do not support
-    `NO_INTERRUPTION` reject it with `INVALID_ARGUMENT`. Does not suppress
-    non-speech interruptions such as `INTERRUPT` tool responses, client text
-    inputs, or early `PlaybackComplete`. Leave unset to preserve the model
-    default.
-    """
     end_of_speech_sensitivity: NotRequired[EndOfSpeechSensitivity]
     r"""Sensitivity for automatic end-of-speech detection.
 
@@ -164,17 +136,6 @@ class AudioConfigParam(TypedDict):
 
 class AudioConfig(BaseModel):
     r"""Configuration for audio processing in interactions."""
-
-    activity_handling: Optional[ActivityHandling] = None
-    r"""How user activity affects a model response that is being generated or
-    played back.
-
-    Only applies to turn-based live sessions; models that do not support
-    `NO_INTERRUPTION` reject it with `INVALID_ARGUMENT`. Does not suppress
-    non-speech interruptions such as `INTERRUPT` tool responses, client text
-    inputs, or early `PlaybackComplete`. Leave unset to preserve the model
-    default.
-    """
 
     end_of_speech_sensitivity: Optional[EndOfSpeechSensitivity] = None
     r"""Sensitivity for automatic end-of-speech detection.
@@ -227,7 +188,6 @@ class AudioConfig(BaseModel):
     def serialize_model(self, handler):
         optional_fields = set(
             [
-                "activity_handling",
                 "end_of_speech_sensitivity",
                 "input_stream",
                 "prefix_padding_ms",

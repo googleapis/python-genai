@@ -47,9 +47,9 @@ ToolParam = TypeAliasType(
         GoogleMapsParam,
         ComputerUseParam,
         ToolSearchParam,
+        FunctionParam,
         MCPServerParam,
         RetrievalParam,
-        FunctionParam,
     ],
 )
 r"""A tool that can be used by the model."""

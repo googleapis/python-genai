@@ -69,8 +69,8 @@ ClientEventTypedDict = TypeAliasType(
         ConnectInteractionEventTypedDict,
         UserActionInputTypedDict,
         WorldSetupEventTypedDict,
-        FunctionResultEventTypedDict,
         VideoStreamAppendTypedDict,
+        FunctionResultEventTypedDict,
         CreateInteractionEventTypedDict,
     ],
 )

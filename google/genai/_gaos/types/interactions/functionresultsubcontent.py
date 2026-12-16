@@ -38,9 +38,9 @@ FunctionResultSubcontentParam = TypeAliasType(
     Union[
         TextContentParam,
         DocumentContentParam,
+        FunctionParam,
         ImageContentParam,
         AudioContentParam,
-        FunctionParam,
         VideoContentParam,
     ],
 )

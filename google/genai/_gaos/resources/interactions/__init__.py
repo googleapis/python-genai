@@ -170,7 +170,6 @@ from ...types.interactions.urlcontextcallstep import URLContextCallStep
 from ...types.interactions.urlcontextresult import URLContextResult
 from ...types.interactions.urlcontextresultstep import URLContextResultStep
 from ...types.interactions.usage import Usage
-from ...types.interactions.usageupdateevent import UsageUpdateEvent
 from ...types.interactions.useractioninput import UserActionInput
 from ...types.interactions.userinputstep import UserInputStep
 from ...types.interactions.videoconfig import VideoConfig
@@ -204,7 +203,6 @@ from . import transcriptionmode
 from . import urlcontextcallstep
 from . import urlcontextresultstep
 from . import usage
-from . import usageupdateevent
 from . import videocontent
 
 CreateAgentInteractionParamsStreaming = CreateAgentInteractionParamsNonStreaming
@@ -343,7 +341,6 @@ __all__ = [
     "URLContextResult",
     "URLContextResultStep",
     "Usage",
-    "UsageUpdateEvent",
     "UserActionInput",
     "UserInputStep",
     "VideoConfig",
@@ -377,6 +374,5 @@ __all__ = [
     "urlcontextcallstep",
     "urlcontextresultstep",
     "usage",
-    "usageupdateevent",
     "videocontent",
 ]

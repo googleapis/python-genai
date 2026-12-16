@@ -39,7 +39,6 @@ if TYPE_CHECKING:
     from .audioactivityend import AudioActivityEnd, AudioActivityEndTypedDict
     from .audioactivitystart import AudioActivityStart, AudioActivityStartTypedDict
     from .audioconfig import (
-        ActivityHandling,
         AudioConfig,
         AudioConfigInputStream,
         AudioConfigInputStreamParam,
@@ -205,7 +204,7 @@ if TYPE_CHECKING:
     from .filter_ import Filter, FilterParam
     from .findrequest import FindRequest, FindRequestParam, Mode
     from .fixrequest import FixRequest, FixRequestParam
-    from .function import Function, FunctionBehavior, FunctionParam
+    from .function import Function, FunctionParam
     from .functioncallstep import FunctionCallStep, FunctionCallStepParam
     from .functioninvocation import FunctionInvocation, FunctionInvocationTypedDict
     from .functionresultdelta import (
@@ -608,7 +607,6 @@ if TYPE_CHECKING:
     )
     from .urlcontextresultstep import URLContextResultStep, URLContextResultStepParam
     from .usage import Usage, UsageTypedDict
-    from .usageupdateevent import UsageUpdateEvent, UsageUpdateEventTypedDict
     from .useractioninput import (
         UserActionInput,
         UserActionInputTypedDict,
@@ -653,7 +651,6 @@ if TYPE_CHECKING:
     )
 
 __all__ = [
-    "ActivityHandling",
     "AgentOption",
     "AllowedTools",
     "AllowedToolsParam",
@@ -814,7 +811,6 @@ __all__ = [
     "FixRequest",
     "FixRequestParam",
     "Function",
-    "FunctionBehavior",
     "FunctionCallStep",
     "FunctionCallStepParam",
     "FunctionInvocation",
@@ -1184,8 +1180,6 @@ __all__ = [
     "UnknownTranscriptionMode",
     "Usage",
     "UsageTypedDict",
-    "UsageUpdateEvent",
-    "UsageUpdateEventTypedDict",
     "UserActionInput",
     "UserActionInputTypedDict",
     "UserActionKey",
@@ -1247,7 +1241,6 @@ _dynamic_imports: dict[str, str] = {
     "AudioActivityEndTypedDict": ".audioactivityend",
     "AudioActivityStart": ".audioactivitystart",
     "AudioActivityStartTypedDict": ".audioactivitystart",
-    "ActivityHandling": ".audioconfig",
     "AudioConfig": ".audioconfig",
     "AudioConfigInputStream": ".audioconfig",
     "AudioConfigInputStreamParam": ".audioconfig",
@@ -1402,7 +1395,6 @@ _dynamic_imports: dict[str, str] = {
     "FixRequest": ".fixrequest",
     "FixRequestParam": ".fixrequest",
     "Function": ".function",
-    "FunctionBehavior": ".function",
     "FunctionParam": ".function",
     "FunctionCallStep": ".functioncallstep",
     "FunctionCallStepParam": ".functioncallstep",
@@ -1757,8 +1749,6 @@ _dynamic_imports: dict[str, str] = {
     "URLContextResultStepParam": ".urlcontextresultstep",
     "Usage": ".usage",
     "UsageTypedDict": ".usage",
-    "UsageUpdateEvent": ".usageupdateevent",
-    "UsageUpdateEventTypedDict": ".usageupdateevent",
     "UserActionInput": ".useractioninput",
     "UserActionInputTypedDict": ".useractioninput",
     "UserActionKey": ".useractioninput",
