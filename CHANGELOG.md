@@ -1,5 +1,210 @@
 # Changelog
 
+## [3.10.0](https://github.com/googleapis/python-genai/compare/v3.9.0...v3.10.0) (2026-12-15)
+
+
+### Features
+
+* Add MediaProcessing.AUTO enum value for video processing ([db47898](https://github.com/googleapis/python-genai/commit/db478981c7b37044f4ebb8855a7b4cd90b7fffab))
+* **interactions:** Update sdk model enum ([0bdad3c](https://github.com/googleapis/python-genai/commit/0bdad3cdcca64aa7cf80410e13a16b2e748a79df))
+* Sync Speakeasy OpenAPI generator to v2.973.0 and regenerate SDKs ([cbe29ec](https://github.com/googleapis/python-genai/commit/cbe29ec383215774d20d4aa3d48421eccb4aa7f7))
+
+
+### Bug Fixes
+
+* **interactions:** Omit input-only cache_control from Interaction response models ([def9e34](https://github.com/googleapis/python-genai/commit/def9e34c1582221654863ef5beb700b380a7b654))
+* Validate URL path parameters in template formatting, Files, and downloadMedia ([ea7aaf6](https://github.com/googleapis/python-genai/commit/ea7aaf659be334c2754b8faecf1836690e8cadfc))
+
+
+### Documentation
+
+* Refresh discovery docstrings and Gemini platform support notes ([186acd2](https://github.com/googleapis/python-genai/commit/186acd2232d4b6c08e46a2f3bb507b903e7237ca))
+* Update Decisions API noul range and score confidence descriptions ([c9c1a29](https://github.com/googleapis/python-genai/commit/c9c1a29f21cd8d7cc878320d5186a735eed0f174))
+* Use platform-neutral description for CreateDecisionRequest.model ([8cfcd8d](https://github.com/googleapis/python-genai/commit/8cfcd8d0f507728f9138aedb8af53d4e73b8ad4d))
+
+## [3.9.0](https://github.com/googleapis/python-genai/compare/v3.8.0...v3.9.0) (2026-12-09)
+
+
+### Features
+
+* Add language_code to AudioTranscription and WordInfo ([21d0dbd](https://github.com/googleapis/python-genai/commit/21d0dbd27ac6e9c7e82f361c033d401c9e19d50c))
+* Expose `Agent.environment`, `Agent.environment_id`, and `AgentEnvironment` in the GenAI SDKs ([acd9695](https://github.com/googleapis/python-genai/commit/acd9695541a7b4b7fe50467ab5c107d469a80942))
+* Expose cache_control on GenerateContentConfig ([9a23587](https://github.com/googleapis/python-genai/commit/9a23587d9687dce04c041e8b3b2e5aa5bff99431))
+* **interactions:** Add request-level cache_control (mode = off) support ([6db8e6d](https://github.com/googleapis/python-genai/commit/6db8e6d6a3485e6faff0c198c5590ff3b42260d7))
+* Update discovery doc ([b33942f](https://github.com/googleapis/python-genai/commit/b33942f6ffbecf4444bdb9fb20113645d2df973a))
+
+
+### Bug Fixes
+
+* **sdk:** Automatically redact sensitive fields in Python repr/str and Java toString ([c50418d](https://github.com/googleapis/python-genai/commit/c50418dbe6d3310d580fed0e1e539781f0d958cf))
+
+
+### Documentation
+
+* Update AutomaticActivityDetection.prefix_padding_ms docstring ([71596a5](https://github.com/googleapis/python-genai/commit/71596a5b4ab408c9d29bebc08a7125e57e8271d5))
+
+## [3.8.0](https://github.com/googleapis/python-genai/compare/v3.7.0...v3.8.0) (2026-12-08)
+
+
+### Features
+
+* Add `ImageConfig.background`, `ImageConfig.task` and `Part.image_metadata` ([8b2a15a](https://github.com/googleapis/python-genai/commit/8b2a15a861bd33bfc186309cca4c417c800c8a6e))
+* Add image config, metadata, and citation fields to Interactions API ([fd02881](https://github.com/googleapis/python-genai/commit/fd02881cac7de2ff3ab361d24070be8983c42e25))
+* Retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried (this feature will be ready after Jan 15 2027) ([64da085](https://github.com/googleapis/python-genai/commit/64da085b30118872b95e840de9b870ace481f228))
+
+
+### Bug Fixes
+
+* Expose service_tier on GenerateContentResponseUsageMetadata ([d4c3c9e](https://github.com/googleapis/python-genai/commit/d4c3c9efa278a0022392baf8386b0a0e4dec5125))
+* Preserve Candidate.finishMessage in Gemini Developer API responses ([61afc27](https://github.com/googleapis/python-genai/commit/61afc2719e6c42cde1477b8f37421c030eca8ec0))
+
+
+### Documentation
+
+* Document index fields on StepStart, StepDelta, and StepStop ([f274359](https://github.com/googleapis/python-genai/commit/f2743590e4f5f6dd4f56677b265e0da1fcdbdcae))
+* Fix syntax errors in README.md from_uri examples ([ff42b52](https://github.com/googleapis/python-genai/commit/ff42b525b69cf48a5dcccb45d8ade9a3f3296729))
+
+## [3.7.0](https://github.com/googleapis/python-genai/compare/v3.6.1...v3.7.0) (2026-12-02)
+
+
+### Features
+
+* Add `stream_function_call_arguments` to `GenerationConfig` ([130b593](https://github.com/googleapis/python-genai/commit/130b59304aa184d35aecd7533b9ee7373c969b36))
+* Add `SystemInputStep` to the Interactions API ([26e7c22](https://github.com/googleapis/python-genai/commit/26e7c223c81c8901c60883d14c1e5d9ee7c456ee))
+* Add `text_normalization` to `SpeechConfig` (Gemini API). ([a6ad785](https://github.com/googleapis/python-genai/commit/a6ad78555367b38ec720d34fa04ab116a012208b))
+* Add Agent Templates (`client.agents.templates`) and `agents.update` to the GenAI SDKs ([97f9c63](https://github.com/googleapis/python-genai/commit/97f9c631465db800e953380d7de2f825b3beda92))
+* Add Client.is_default_api_version to detect unconfigured API version ([8d39b5f](https://github.com/googleapis/python-genai/commit/8d39b5f5597cf7ba57cc04331c376498f3829e7a))
+* **environments:** Expose CreateEnvironmentRequest.env on the Gemini platform ([074f507](https://github.com/googleapis/python-genai/commit/074f5070edfe1d93c675a01e2457b16c0b4d53ac))
+* **interactions:** Handle interaction.requires_reconnection on clean close ([915f05c](https://github.com/googleapis/python-genai/commit/915f05c89c758c05d27dda8c87fe2bcfe36c413b))
+* Support server-side tool invocations on the Gemini platform ([3c890e9](https://github.com/googleapis/python-genai/commit/3c890e9896cdc3134d5f514cb3d9688575b1479a))
+
+
+### Bug Fixes
+
+* Avoid spurious GOOGLE_API_KEY warning when env API keys are unused ([d519d95](https://github.com/googleapis/python-genai/commit/d519d958d13f135c5b3b85d5d5e0073ec2b2210e))
+* Default AuthorizedSession responses without charset to UTF-8 and align aiohttp SSE decoding ([5a7d7f0](https://github.com/googleapis/python-genai/commit/5a7d7f0da5c85b7f2b9e5bb8039601073de4d0cc))
+* **local_tokenizer:** Include Hugging Face tokenizer models in unsupported-model error message ([3a01abf](https://github.com/googleapis/python-genai/commit/3a01abf80df8a3f81afb987dea035d4eac33d3a3))
+* Pass the function call id to the function response in automatic function calling ([feb88ba](https://github.com/googleapis/python-genai/commit/feb88bae41da45e0451606266212ac139fc359f2)), refs [#3192](https://github.com/googleapis/python-genai/issues/3192)
+* Retry aiohttp timeouts and wrapped google-auth transport errors under HttpRetryOptions ([1026f1f](https://github.com/googleapis/python-genai/commit/1026f1f4fdcc579e6ec423c8b30228fb702d14dc)), refs [#3329](https://github.com/googleapis/python-genai/issues/3329)
+* Serialize deferred Pydantic model builds to fix a multithreaded first-use race ([ba539e0](https://github.com/googleapis/python-genai/commit/ba539e07d84301ba005ead8fc50ed51021ee7887)), refs [#2991](https://github.com/googleapis/python-genai/issues/2991)
+* Stop deep-copying MCP session tools in async generate_content ([10f479b](https://github.com/googleapis/python-genai/commit/10f479b29a9696555964b2664b8127b6d0b4fa90)), refs [#2669](https://github.com/googleapis/python-genai/issues/2669)
+
+
+### Documentation
+
+* Describe Interactions API operations in plain words instead of RPC names ([a8b851b](https://github.com/googleapis/python-genai/commit/a8b851b4714663901cf42705b38f3f9ce4480fa8))
+* Lead README with the Interactions API and add a tested quickstart ([c299244](https://github.com/googleapis/python-genai/commit/c2992447f97d06fdb31ae7c2ca73fc166e8ffca0))
+* Update README with latest Gemini models and Gemini platform naming ([2d4bb18](https://github.com/googleapis/python-genai/commit/2d4bb1864ec312dec880b0594e2376fbb7b79786))
+* Update the new brand name ([af26010](https://github.com/googleapis/python-genai/commit/af2601091e5579fe256c405627afbe82a1d54531))
+
+## [3.6.1](https://github.com/googleapis/python-genai/compare/v3.6.0...v3.6.1) (2026-11-18)
+
+
+### Bug Fixes
+
+* Update sdk enum ([4c4ab16](https://github.com/googleapis/python-genai/commit/4c4ab16bc8229415c548519a4cf400cd85936e91))
+
+## [3.6.0](https://github.com/googleapis/python-genai/compare/v3.5.0...v3.6.0) (2026-11-18)
+
+
+### Features
+
+* **sdk:** Add tool retrieval and function result schemas in public SDK ([34e62b1](https://github.com/googleapis/python-genai/commit/34e62b1c476959d0217fb5d53ec26e75f9fb2751))
+
+
+### Bug Fixes
+
+* **api_client:** Retry google.auth TransportError when retries are enabled ([6fc8357](https://github.com/googleapis/python-genai/commit/6fc835765bc6f16187719aa910dae1e7a0eb1499)), refs [#2869](https://github.com/googleapis/python-genai/issues/2869)
+* Exclude derived parsed field when reparsing merged continuation responses ([bbdca2a](https://github.com/googleapis/python-genai/commit/bbdca2a0d4aff88e4643ee431d7a01bed6e333b6)), refs [#3350](https://github.com/googleapis/python-genai/issues/3350)
+* Keep the response when parsed JSON has an oversized integer ([f32137d](https://github.com/googleapis/python-genai/commit/f32137da9614524430bfbbb363aef57662f38417)), refs [#2542](https://github.com/googleapis/python-genai/issues/2542)
+
+## [3.5.0](https://github.com/googleapis/python-genai/compare/v3.4.0...v3.5.0) (2026-11-18)
+
+
+### Features
+
+* **environments:** Introduce self-hosted BYOS mode, system_instruction, custom_config, and environment_key in SDKs and CLI ([d76a21d](https://github.com/googleapis/python-genai/commit/d76a21dafd22c99206579674222e9b0e0e87b4e8))
+* Generate Live Interactions types and auth-token client in the public SDKs. ([f209666](https://github.com/googleapis/python-genai/commit/f2096662fcfc958d8c30a08a71d812c2da46ca22))
+* **interactions:** Add experimental Live Interactions (WebSocket and WebRTC) SDK support ([8acd4f0](https://github.com/googleapis/python-genai/commit/8acd4f006437325ce917e97c74a10b47778f9686))
+
+
+### Bug Fixes
+
+* Parse datetime, date, time, timedelta and UUID string arguments in automatic function calling ([517fab7](https://github.com/googleapis/python-genai/commit/517fab7b23dbe611721e4c63679c22637e00d348)), refs [#3331](https://github.com/googleapis/python-genai/issues/3331)
+
+
+### Documentation
+
+* Note that the Live API and caches are not available on v1 ([384ef01](https://github.com/googleapis/python-genai/commit/384ef01a55c643cb69bb9ff52eb44b6e5914bfc7))
+
+## [3.4.0](https://github.com/googleapis/python-genai/compare/v3.3.0...v3.4.0) (2026-11-16)
+
+
+### Features
+
+* Add tool search types to the Interactions SDKs ([ce09088](https://github.com/googleapis/python-genai/commit/ce09088520ef15c10bbcf42b24ab5781dc419a63))
+* Deprecate non-interactions names in google.genai.interactions. ([f551f8f](https://github.com/googleapis/python-genai/commit/f551f8f5ecec428856877054b2c4acc22c66a384))
+* **interactions:** Expose static file processing options ([36c3c5f](https://github.com/googleapis/python-genai/commit/36c3c5fada2ccbf166dfc66fa7b58516f9ddef5e))
+* Support batch inputs and usage metadata for Gemini embedding models on Gemini Enterprise API ([a5f860d](https://github.com/googleapis/python-genai/commit/a5f860d1437d6a6ce93adbed6d36b7de0fb1f99f))
+
+
+### Bug Fixes
+
+* Await asyncio.sleep in async HTTPX upload retry backoff ([f0504ad](https://github.com/googleapis/python-genai/commit/f0504adab6dc2168b43eeb715911b3ec24519b4a)), refs [#2938](https://github.com/googleapis/python-genai/issues/2938)
+* Escape backslashes and delimiter-breaking quotes in generated Python docstrings ([e2f8345](https://github.com/googleapis/python-genai/commit/e2f8345c93350387b087292c781b2a679a002605))
+* Ignore braces inside JSON strings when buffering raw stream lines ([74ff9fe](https://github.com/googleapis/python-genai/commit/74ff9febe45d821ec32aa2cde058bdcecc9eb649)), refs [#2042](https://github.com/googleapis/python-genai/issues/2042)
+* Keep one httpx connection pool per event loop in AsyncHttpxClient and AsyncHttpx2Client ([411bb6f](https://github.com/googleapis/python-genai/commit/411bb6f3c614e8e613ea19afa35646f86624d9d2)), refs [#3157](https://github.com/googleapis/python-genai/issues/3157)
+* Merge case variants of User-Agent and x-goog-api-client headers ([e7f9ad3](https://github.com/googleapis/python-genai/commit/e7f9ad3cb33ad477b3ef40d0cba1474eb1ca06e9)), refs [#2309](https://github.com/googleapis/python-genai/issues/2309)
+* Remove the per-line length cap when reading aiohttp SSE streams ([a3d04bd](https://github.com/googleapis/python-genai/commit/a3d04bd5edc0e131267425506b025576de2d0242)), refs [#3244](https://github.com/googleapis/python-genai/issues/3244)
+* Resolve `$defs` references per path in `process_schema` for recursive union schemas ([8a9c9fd](https://github.com/googleapis/python-genai/commit/8a9c9fd1f7012346210b3ca8cfd9ba80f41aa4c7))
+* Resolve Vertex Live connect auth off the event loop and cache ADC credentials ([b027a42](https://github.com/googleapis/python-genai/commit/b027a422b5982a1edef9a46d63a4260cac09d8dd))
+* Split SSE stream lines on CR, LF and CRLF only ([6ae3ad1](https://github.com/googleapis/python-genai/commit/6ae3ad1b0ee47e24815631873472ef89ce5d9bae)), refs [#3243](https://github.com/googleapis/python-genai/issues/3243)
+* Stop the async client finalizer from scheduling an unawaited aclose task ([5c20251](https://github.com/googleapis/python-genai/commit/5c202514be96e17a1de82a65ebc637d39a3dfb1d)), refs [#1709](https://github.com/googleapis/python-genai/issues/1709)
+
+
+### Documentation
+
+* Note that some models are not available on v1 ([190d701](https://github.com/googleapis/python-genai/commit/190d701b9c103b205cd9e52dcce21b76b15d19f9))
+
+## [3.3.0](https://github.com/googleapis/python-genai/compare/v3.2.0...v3.3.0) (2026-11-12)
+
+
+### Features
+
+* Add --flavor=interactions-eap packaging and scrub private exports ([39f6abe](https://github.com/googleapis/python-genai/commit/39f6abee7ac9eb917f8b65b38e7f598ec510bfcd))
+* Add `XHIGH` and `xhigh` to `ThinkingLevel` across GenAI SDKs and CLI. ([300f12f](https://github.com/googleapis/python-genai/commit/300f12f060611cb92f2253e3cac31178ec870ca9))
+* Add missing enum values to FinishReason and ReinforcementTuningThinkingLevel ([b07a895](https://github.com/googleapis/python-genai/commit/b07a895b0e152fb2a71fc01c19fc9716a80df883))
+* **interactions:** Add gemini-4-hydrogen to Model enum ([4d868c5](https://github.com/googleapis/python-genai/commit/4d868c58585c1bf06a0d69a08dc7c2f9d706c8a5))
+
+
+### Documentation
+
+* Update README to reflect breaking changes in major version 3 ([9b13424](https://github.com/googleapis/python-genai/commit/9b1342402c931fd96b79636d5fd4e4080a4d7729))
+
+## [3.2.0](https://github.com/googleapis/python-genai/compare/v3.1.0...v3.2.0) (2026-11-11)
+
+
+### Features
+
+* Add the Decisions API (`client.decisions.create`) to the GenAI SDKs ([9efe1e4](https://github.com/googleapis/python-genai/commit/9efe1e4ac8831fd3bc793c0733320e6a0d3cd324))
+* **environments:** Introduce self-hosted BYOS mode, system_instruction, custom_config, and environment_key in SDKs and CLI ([96b79b3](https://github.com/googleapis/python-genai/commit/96b79b3a4434abedfa9953891e77a617acdd7c3f))
+
+## [3.1.0](https://github.com/googleapis/python-genai/compare/v3.0.0...v3.1.0) (2026-11-10)
+
+
+### Features
+
+* Add `gemini-omni-1.2-flash` and make it the `gemini-api video` default ([8e9cce3](https://github.com/googleapis/python-genai/commit/8e9cce37cfd6d10b62e7cbd3649ec96f1d63f6a4))
+* Add `proactive_video` to `ProactivityConfig` for the Live API. ([97d0678](https://github.com/googleapis/python-genai/commit/97d0678602c95caa268a819a1dffd01ce52c1580))
+* Add `xhigh` thinking level to Interactions ThinkingLevel ([0f29f4d](https://github.com/googleapis/python-genai/commit/0f29f4d16c1e37af293398b708d056f30599385d))
+* Add usage_metadata (including traffic_type) and truncated to EmbedContentResponse for Gemini Enterprise API ([2958fb1](https://github.com/googleapis/python-genai/commit/2958fb1a7ca559aa74329232ec3174ae09776143))
+* **interactions:** Add gemini-4-carbon and gemini-omni-1.2-flash to Model enum ([9610220](https://github.com/googleapis/python-genai/commit/96102204c4eb1d5b1612ca020dcfca1e547bd0bb))
+
+
+### Documentation
+
+* Update documentation links from ai.google.dev to aistudio.google.com. ([caf4c4f](https://github.com/googleapis/python-genai/commit/caf4c4f8203a116aa8822d48e12eb50ed146787b))
+
 ## [3.0.0](https://github.com/googleapis/python-genai/compare/v2.34.0...v3.0.0) (2026-11-06)
 
 
@@ -8,6 +213,8 @@
 * **Default Gemini Developer API version is now `v1` (was `v1beta`)** ([2d0f947](https://github.com/googleapis/python-genai/commit/2d0f9476ae5c7a6d3c90f81b056fad0315be5b60))
   * Clients targeting the **Gemini Developer API** now default to API version `v1` instead of `v1beta`.
   * **No effect on Gemini Enterprise (Vertex AI) defaults:** Clients with `vertexai=True` / `enterprise=True` are **unaffected** by this default change and continue to default to `v1beta1`.
+  * **Some models are not available on `v1`, notably:** the `gemini-flash-latest`, `gemini-flash-lite-latest` and `gemini-pro-latest` aliases, and some `-preview` models. They exist only on `v1beta`. To keep using them, use a specific stable model version, or switch back to `v1beta` as shown below.
+  * **The Live API and context caching (`caches`) are not available on `v1`.** The Gemini Developer API serves them only on `v1beta`. To keep using them, switch back to `v1beta` as shown below.
   * **How to configure or restore the previous default via environment variable:** Set `GOOGLE_GENAI_API_VERSION` (works for both Gemini Developer API and Enterprise / Vertex AI clients when no version is set in code):
     ```bash
     # Restores the beta default ('v1beta' on Gemini Developer API, 'v1beta1' on Enterprise / Vertex AI)

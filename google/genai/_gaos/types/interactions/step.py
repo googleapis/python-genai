@@ -43,7 +43,10 @@ from .processingcallstep import ProcessingCallStep, ProcessingCallStepParam
 from .processingresultstep import ProcessingResultStep, ProcessingResultStepParam
 from .retrievalcallstep import RetrievalCallStep, RetrievalCallStepParam
 from .retrievalresultstep import RetrievalResultStep, RetrievalResultStepParam
+from .systeminputstep import SystemInputStep, SystemInputStepParam
 from .thoughtstep import ThoughtStep, ThoughtStepParam
+from .toolsearchcallstep import ToolSearchCallStep, ToolSearchCallStepParam
+from .toolsearchresultstep import ToolSearchResultStep, ToolSearchResultStepParam
 from .urlcontextcallstep import URLContextCallStep, URLContextCallStepParam
 from .urlcontextresultstep import URLContextResultStep, URLContextResultStepParam
 from .userinputstep import UserInputStep, UserInputStepParam
@@ -59,23 +62,26 @@ StepParam = TypeAliasType(
     Union[
         UserInputStepParam,
         ThoughtStepParam,
-        FileSearchCallStepParam,
-        FileSearchResultStepParam,
-        ModelOutputStepParam,
-        ProcessingResultStepParam,
         ProcessingCallStepParam,
+        FileSearchResultStepParam,
+        ProcessingResultStepParam,
+        FileSearchCallStepParam,
+        ModelOutputStepParam,
+        SystemInputStepParam,
+        ToolSearchResultStepParam,
         GoogleMapsCallStepParam,
-        GoogleMapsResultStepParam,
-        RetrievalResultStepParam,
-        CodeExecutionCallStepParam,
         URLContextCallStepParam,
+        GoogleMapsResultStepParam,
+        ToolSearchCallStepParam,
+        CodeExecutionCallStepParam,
         FunctionCallStepParam,
-        MCPServerToolCallStepParam,
-        MCPServerToolResultStepParam,
+        RetrievalResultStepParam,
         RetrievalCallStepParam,
-        GoogleSearchResultStepParam,
+        MCPServerToolResultStepParam,
         GoogleSearchCallStepParam,
+        GoogleSearchResultStepParam,
         FunctionResultStepParam,
+        MCPServerToolCallStepParam,
         URLContextResultStepParam,
         CodeExecutionResultStepParam,
     ],
@@ -115,7 +121,10 @@ _STEP_VARIANTS: dict[str, Any] = {
     "processing_result": ProcessingResultStep,
     "retrieval_call": RetrievalCallStep,
     "retrieval_result": RetrievalResultStep,
+    "system_input": SystemInputStep,
     "thought": ThoughtStep,
+    "tool_search_call": ToolSearchCallStep,
+    "tool_search_result": ToolSearchResultStep,
     "url_context_call": URLContextCallStep,
     "url_context_result": URLContextResultStep,
     "user_input": UserInputStep,
@@ -141,7 +150,10 @@ Step = Annotated[
         ProcessingResultStep,
         RetrievalCallStep,
         RetrievalResultStep,
+        SystemInputStep,
         ThoughtStep,
+        ToolSearchCallStep,
+        ToolSearchResultStep,
         URLContextCallStep,
         URLContextResultStep,
         UserInputStep,

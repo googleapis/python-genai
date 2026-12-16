@@ -23,12 +23,14 @@ import functools
 import logging
 import re
 import sys
+import threading
 import typing
 from typing import Any, Callable, FrozenSet, Optional, Union, get_args, get_origin
 import uuid
 import warnings
 import pydantic
 from pydantic import alias_generators
+import pydantic.main
 from typing_extensions import TypeAlias
 
 logger = logging.getLogger('google_genai._common')
@@ -51,6 +53,38 @@ class ExperimentalWarning(Warning):
   """Warning for experimental features."""
 
 
+def validate_url_path_parameter(param_name: str, value: Optional[str]) -> None:
+  """Validates a URL path parameter against traversal and delimiter injection."""
+  if value is None:
+    return
+  for c in value:
+    code = ord(c)
+    if (
+        code <= 0x20
+        or code == 0x7F
+        or c in ('?', '#', '&', '\\', '{', '}')
+    ):
+      raise ValueError(
+          f"Invalid URL path parameter '{param_name}': contains disallowed"
+          ' character.'
+      )
+  lower = value.lower()
+  if any(
+      seq in lower for seq in ('%2f', '%5c', '%3f', '%23', '%00', '%25')
+  ):
+    raise ValueError(
+        f"Invalid URL path parameter '{param_name}': contains disallowed"
+        ' percent-encoded sequence.'
+    )
+  for segment in lower.split('/'):
+    base_segment = segment.split(';', 1)[0].replace('%2e', '.')
+    if base_segment in ('.', '..'):
+      raise ValueError(
+          f"Invalid URL path parameter '{param_name}': path traversal is not"
+          ' allowed.'
+      )
+
+
 def set_value_by_path(
     data: Optional[dict[Any, Any]], keys: list[str], value: Any
 ) -> None:
@@ -65,6 +99,8 @@ def set_value_by_path(
   """
   if value is None:
     return
+  if len(keys) >= 2 and keys[0] == '_url' and isinstance(value, str):
+    validate_url_path_parameter(keys[-1], value)
   for i, key in enumerate(keys[:-1]):
     if key.endswith('[]'):
       key_name = key[:-2]
@@ -597,6 +633,15 @@ def _format_collection(
   return f'{brackets[0]}\n' + ',\n'.join(elements) + f',\n{indent}{brackets[1]}'
 
 
+# Pydantic's model_rebuild() is not thread-safe; defer_build calls it lazily.
+# Pydantic 2.14+ serializes its own rebuilds with `pydantic.main._rebuild_lock`;
+# sharing that lock keeps plain `pydantic.BaseModel` rebuilds and ours from
+# taking two locks in opposite orders. Older versions have no such lock.
+_MODEL_BUILD_LOCK = (
+    getattr(pydantic.main, '_rebuild_lock', None) or threading.RLock()
+)
+
+
 class BaseModel(pydantic.BaseModel):
 
   model_config = pydantic.ConfigDict(
@@ -616,6 +661,30 @@ class BaseModel(pydantic.BaseModel):
       # most of what importing this package costs.
       defer_build=True,
   )
+
+  @classmethod
+  def model_rebuild(
+      cls,
+      *,
+      force: bool = False,
+      raise_errors: bool = True,
+      _parent_namespace_depth: int = 2,
+      _types_namespace: Optional[collections.abc.Mapping[str, Any]] = None,
+  ) -> Optional[bool]:
+    """Builds the model like Pydantic, but one thread at a time."""
+    # Pydantic sets `__pydantic_complete__` last, after the validator.
+    if not force and cls.__pydantic_complete__:
+      return None
+    with _MODEL_BUILD_LOCK:
+      return super().model_rebuild(
+          force=force,
+          raise_errors=raise_errors,
+          # This override adds one frame between the caller and Pydantic.
+          _parent_namespace_depth=(
+              _parent_namespace_depth + 1 if _parent_namespace_depth > 0 else 0
+          ),
+          _types_namespace=_types_namespace,
+      )
 
   @pydantic.model_validator(mode='before')
   @classmethod

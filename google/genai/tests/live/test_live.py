@@ -21,6 +21,7 @@ import inspect
 import json
 import os
 import ssl
+import threading
 import typing
 from typing import Any, AsyncIterator
 from unittest import mock
@@ -30,6 +31,7 @@ from unittest.mock import patch
 import warnings
 
 import certifi
+from google.auth import credentials as google_auth_credentials
 from google.oauth2.credentials import Credentials
 import pytest
 from websockets import client
@@ -121,6 +123,14 @@ def mock_api_client(vertexai=False, credentials=None, http_options=None):
 
   api_client._host = lambda: 'test_host'
   api_client._credentials = credentials
+  api_client._sync_auth_lock = threading.Lock()
+  api_client._async_auth_locks = {}
+  api_client._get_async_auth_lock = (
+      lambda: gl_client.BaseApiClient._get_async_auth_lock(api_client)
+  )
+  api_client._async_access_token = (
+      lambda: gl_client.BaseApiClient._async_access_token(api_client)
+  )
   api_client._http_options = types.HttpOptions.model_validate(
       {'headers': {}}
   )  # Ensure headers exist
@@ -859,7 +869,7 @@ async def test_bidi_setup_to_api_speech_config(vertexai):
               'mediaResolution': 'MEDIA_RESOLUTION_MEDIUM',
               'seed': 13,
           },
-          'proactivity': {'proactive_audio': True},
+          'proactivity': {'proactive_audio': True, 'proactive_video': True},
           'systemInstruction': {
               'parts': [
                   {
@@ -896,7 +906,7 @@ async def test_bidi_setup_to_api_speech_config(vertexai):
           'language_code': 'en-US',
       },
       'enable_affective_dialog': True,
-      'proactivity': {'proactive_audio': True},
+      'proactivity': {'proactive_audio': True, 'proactive_video': True},
       'temperature': 0.7,
       'top_p': 0.8,
       'top_k': 9,
@@ -924,7 +934,9 @@ async def test_bidi_setup_to_api_speech_config(vertexai):
           language_code='en-US',
       ),
       enable_affective_dialog=True,
-      proactivity=types.ProactivityConfig(proactive_audio=True),
+      proactivity=types.ProactivityConfig(
+          proactive_audio=True, proactive_video=True
+      ),
       temperature=0.7,
       top_p=0.8,
       top_k=9,
@@ -946,7 +958,121 @@ async def test_bidi_setup_to_api_speech_config(vertexai):
 
 @pytest.mark.parametrize('vertexai', [True, False])
 @pytest.mark.asyncio
-async def test_bidi_setup_error_if_multispeaker_voice_config(vertexai):
+async def test_bidi_setup_to_api_speech_config_text_normalization(vertexai):
+  """Tests that text_normalization is Gemini Developer API only."""
+  config = types.LiveConnectConfig(
+      speech_config=types.SpeechConfig(
+          voice_config=types.VoiceConfig(
+              prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                  voice_name='en-default'
+              )
+          ),
+          text_normalization=types.TextNormalization.DISABLED,
+      ),
+  )
+  if vertexai:
+    with pytest.raises(ValueError, match='text_normalization'):
+      await get_connect_message(
+          mock_api_client(vertexai=vertexai), model='test_model', config=config
+      )
+    return
+
+  expected_result = {
+      'setup': {
+          'model': 'models/test_model',
+          'generationConfig': {
+              'speechConfig': {
+                  'voice_config': {
+                      'prebuilt_voice_config': {'voice_name': 'en-default'}
+                  },
+                  'text_normalization': 'DISABLED',
+              },
+          },
+      }
+  }
+  result = await get_connect_message(
+      mock_api_client(vertexai=vertexai), model='test_model', config=config
+  )
+  assert types.LiveClientMessage._from_response(
+      response=result, kwargs=None
+  ) == types.LiveClientMessage._from_response(
+      response=expected_result, kwargs=None
+  )
+
+
+@pytest.mark.parametrize('vertexai', [True, False])
+@pytest.mark.asyncio
+async def test_bidi_setup_to_api_multispeaker_voice_config(vertexai):
+  """Tests that multi_speaker_voice_config is preserved in Live API setup."""
+  expected_result = {
+      'setup': {
+          'model': 'models/test_model',
+          'generationConfig': {
+              'speechConfig': {
+                  'multi_speaker_voice_config': {
+                      'speaker_voice_configs': [
+                          {
+                              'speaker': 'Alice',
+                              'voice_config': {
+                                  'prebuilt_voice_config': {
+                                      'voice_name': 'leda'
+                                  }
+                              },
+                          },
+                          {
+                              'speaker': 'Bob',
+                              'voice_config': {
+                                  'prebuilt_voice_config': {
+                                      'voice_name': 'kore'
+                                  }
+                              },
+                          },
+                      ],
+                  },
+              },
+              'temperature': 0.7,
+              'topP': 0.8,
+              'topK': 9.0,
+              'maxOutputTokens': 10,
+              'mediaResolution': 'MEDIA_RESOLUTION_MEDIUM',
+              'seed': 13,
+          },
+          'systemInstruction': {
+              'parts': [
+                  {
+                      'text': 'test instruction',
+                  },
+              ],
+              'role': 'user',
+          },
+      }
+  }
+  if vertexai:
+    expected_result['setup']['model'] = (
+        'projects/test_project/locations/us-central1/'
+        'publishers/google/models/test_model'
+    )
+    expected_result['setup']['generationConfig']['responseModalities'] = [
+        'AUDIO'
+    ]
+    expected_result['setup']['generationConfig']['speechConfig'] = {
+        'multiSpeakerVoiceConfig': {
+            'speakerVoiceConfigs': [
+                {
+                    'speaker': 'Alice',
+                    'voiceConfig': {
+                        'prebuiltVoiceConfig': {'voiceName': 'leda'}
+                    },
+                },
+                {
+                    'speaker': 'Bob',
+                    'voiceConfig': {
+                        'prebuiltVoiceConfig': {'voiceName': 'kore'}
+                    },
+                },
+            ],
+        },
+    }
 
   # Config is a dict
   config_dict = {
@@ -976,12 +1102,55 @@ async def test_bidi_setup_error_if_multispeaker_voice_config(vertexai):
       'system_instruction': 'test instruction',
       'media_resolution': 'MEDIA_RESOLUTION_MEDIUM',
   }
-  with pytest.raises(ValueError, match='.*multi_speaker_voice_config.*'):
-    result = await get_connect_message(
-        mock_api_client(vertexai=vertexai),
-        model='test_model',
-        config=config_dict,
-    )
+  result = await get_connect_message(
+      mock_api_client(vertexai=vertexai),
+      model='test_model',
+      config=config_dict,
+  )
+  assert types.LiveClientMessage.model_validate(
+      result
+  ) == types.LiveClientMessage.model_validate(expected_result)
+
+  # Config is a LiveConnectConfig
+  config = types.LiveConnectConfig(
+      speech_config=types.SpeechConfig(
+          multi_speaker_voice_config=types.MultiSpeakerVoiceConfig(
+              speaker_voice_configs=[
+                  types.SpeakerVoiceConfig(
+                      speaker='Alice',
+                      voice_config=types.VoiceConfig(
+                          prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                              voice_name='leda'
+                          )
+                      ),
+                  ),
+                  types.SpeakerVoiceConfig(
+                      speaker='Bob',
+                      voice_config=types.VoiceConfig(
+                          prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                              voice_name='kore'
+                          )
+                      ),
+                  ),
+              ],
+          ),
+      ),
+      temperature=0.7,
+      top_p=0.8,
+      top_k=9,
+      max_output_tokens=10,
+      media_resolution=types.MediaResolution.MEDIA_RESOLUTION_MEDIUM,
+      seed=13,
+      system_instruction='test instruction',
+  )
+  result = await get_connect_message(
+      mock_api_client(vertexai=vertexai),
+      model='test_model',
+      config=config,
+  )
+  assert types.LiveClientMessage.model_validate(
+      result
+  ) == types.LiveClientMessage.model_validate(expected_result)
 
 
 @pytest.mark.parametrize('vertexai', [True, False])
@@ -2363,6 +2532,130 @@ async def test_connect_no_user_project_without_quota_project(mock_websocket):
       pass
 
   assert 'x-goog-user-project' not in capture['headers']
+
+
+@pytest.mark.asyncio
+async def test_connect_vertex_adc_resolved_off_event_loop_and_cached(
+    mock_websocket,
+):
+  """ADC is resolved and refreshed once per client, off the event loop."""
+  client = gl_client.BaseApiClient(
+      vertexai=True, project='test-project', location='us-central1'
+  )
+  assert client._credentials is None
+  loop_thread = threading.get_ident()
+  adc_threads = []
+  refresh_threads = []
+  captured_headers = []
+
+  creds = mock.Mock(spec=google_auth_credentials.Credentials)
+  creds.token = None
+  creds.expired = False
+  creds.valid = False
+  creds.quota_project_id = None
+
+  def refresh(_):
+    refresh_threads.append(threading.get_ident())
+    creds.token = 'adc_token'
+    creds.valid = True
+
+  creds.refresh = Mock(side_effect=refresh)
+
+  def auth_default(**_):
+    adc_threads.append(threading.get_ident())
+    return creds, 'test-project'
+
+  @contextlib.asynccontextmanager
+  async def mock_connect(uri, additional_headers=None, **kwargs):
+    captured_headers.append(additional_headers)
+    yield mock_websocket
+
+  with patch('google.auth.default', new=Mock(side_effect=auth_default)):
+    with patch.object(live, 'ws_connect', new=mock_connect):
+      for _ in range(2):
+        async with live.AsyncLive(client).connect(model='test-model'):
+          pass
+
+  assert len(adc_threads) == 1
+  assert adc_threads[0] != loop_thread
+  assert len(refresh_threads) == 1
+  assert refresh_threads[0] != loop_thread
+  assert client._credentials is creds
+  assert [h['Authorization'] for h in captured_headers] == [
+      'Bearer adc_token',
+      'Bearer adc_token',
+  ]
+
+
+@pytest.mark.asyncio
+async def test_connect_vertex_refreshes_provided_credentials_off_event_loop(
+    mock_websocket,
+):
+  """Expired explicit credentials are refreshed off the event loop, not ADC."""
+  loop_thread = threading.get_ident()
+  refresh_threads = []
+  capture = {}
+
+  creds = mock.Mock(spec=google_auth_credentials.Credentials)
+  creds.token = None
+  creds.expired = True
+  creds.valid = False
+  creds.quota_project_id = None
+
+  def refresh(_):
+    refresh_threads.append(threading.get_ident())
+    creds.token = 'refreshed_token'
+    creds.expired = False
+    creds.valid = True
+
+  creds.refresh = Mock(side_effect=refresh)
+  client = gl_client.BaseApiClient(
+      vertexai=True,
+      project='test-project',
+      location='us-central1',
+      credentials=creds,
+  )
+
+  @contextlib.asynccontextmanager
+  async def mock_connect(uri, additional_headers=None, **kwargs):
+    capture['headers'] = additional_headers
+    yield mock_websocket
+
+  with patch(
+      'google.auth.default',
+      new=Mock(side_effect=AssertionError('ADC must not be used')),
+  ):
+    with patch.object(live, 'ws_connect', new=mock_connect):
+      async with live.AsyncLive(client).connect(model='test-model'):
+        pass
+
+  assert len(refresh_threads) == 1
+  assert refresh_threads[0] != loop_thread
+  assert capture['headers']['Authorization'] == 'Bearer refreshed_token'
+
+
+@pytest.mark.asyncio
+async def test_connect_vertex_raises_when_refresh_yields_no_token():
+  """A refresh that leaves no token fails before the websocket opens."""
+  creds = mock.Mock(spec=google_auth_credentials.Credentials)
+  creds.token = None
+  creds.expired = True
+  creds.quota_project_id = None
+  client = gl_client.BaseApiClient(
+      vertexai=True,
+      project='test-project',
+      location='us-central1',
+      credentials=creds,
+  )
+  mock_connect = Mock()
+
+  with patch.object(live, 'ws_connect', new=mock_connect):
+    with pytest.raises(RuntimeError, match='Could not resolve API token'):
+      async with live.AsyncLive(client).connect(model='test-model'):
+        pass
+
+  creds.refresh.assert_called_once()
+  mock_connect.assert_not_called()
 
 
 @pytest.mark.asyncio

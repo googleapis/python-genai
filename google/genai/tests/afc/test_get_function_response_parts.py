@@ -16,8 +16,10 @@
 
 """Tests for get_function_response_parts."""
 
+import datetime
 import typing
 from typing import Any
+import uuid
 import pytest
 from ..._extra_utils import get_function_response_parts, get_function_response_parts_async
 from ...errors import UnsupportedFunctionError
@@ -158,6 +160,131 @@ def test_string_value():
     assert actual_part.model_dump_json(
         exclude_none=True
     ) == expected_part.model_dump_json(exclude_none=True)
+
+
+def _function_call_with_id_response() -> GenerateContentResponse:
+  return GenerateContentResponse(
+      candidates=[
+          Candidate(
+              content=Content(
+                  parts=[
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_1',
+                              name='func_under_test',
+                              args={'a': 1},
+                          )
+                      ),
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_2',
+                              name='func_under_test',
+                              args={'a': 2},
+                          )
+                      ),
+                  ]
+              )
+          )
+      ]
+  )
+
+
+def test_function_call_id_is_propagated():
+  """Each function response preserves its corresponding function call id."""
+
+  def func_under_test(a: int) -> int:
+    return a + 1
+
+  function_map = {'func_under_test': func_under_test}
+  actual_parts = get_function_response_parts(
+      _function_call_with_id_response(), function_map
+  )
+
+  assert len(actual_parts) == 2
+  assert actual_parts[0].function_response.id == 'call_1'
+  assert actual_parts[0].function_response.name == 'func_under_test'
+  assert actual_parts[0].function_response.response == {'result': 2}
+  assert actual_parts[1].function_response.id == 'call_2'
+  assert actual_parts[1].function_response.name == 'func_under_test'
+  assert actual_parts[1].function_response.response == {'result': 3}
+
+
+@pytest.mark.asyncio
+async def test_function_call_id_is_propagated_async():
+  """The async path preserves each corresponding function call id."""
+
+  def func_under_test(a: int) -> int:
+    return a + 1
+
+  function_map = {'func_under_test': func_under_test}
+  actual_parts = await get_function_response_parts_async(
+      _function_call_with_id_response(), function_map
+  )
+
+  assert len(actual_parts) == 2
+  assert actual_parts[0].function_response.id == 'call_1'
+  assert actual_parts[0].function_response.name == 'func_under_test'
+  assert actual_parts[0].function_response.response == {'result': 2}
+  assert actual_parts[1].function_response.id == 'call_2'
+  assert actual_parts[1].function_response.name == 'func_under_test'
+  assert actual_parts[1].function_response.response == {'result': 3}
+
+
+def _datetime_and_uuid_response() -> GenerateContentResponse:
+  return GenerateContentResponse(
+      candidates=[
+          Candidate(
+              content=Content(
+                  parts=[
+                      Part(
+                          function_call=FunctionCall(
+                              name='func_under_test',
+                              args={
+                                  'when': '2026-11-10T09:30:00Z',
+                                  'job_id': (
+                                      '12345678-1234-5678-1234-567812345678'
+                                  ),
+                              },
+                          )
+                      )
+                  ]
+              )
+          )
+      ]
+  )
+
+
+def _datetime_and_uuid_func(when: datetime.datetime, job_id: uuid.UUID) -> str:
+  assert isinstance(when, datetime.datetime)
+  assert isinstance(job_id, uuid.UUID)
+  return f'{when.isoformat()} {job_id}'
+
+
+def test_datetime_and_uuid_values():
+  """The tool receives datetime and UUID objects parsed from JSON strings."""
+  function_map = {'func_under_test': _datetime_and_uuid_func}
+  actual_parts = get_function_response_parts(
+      _datetime_and_uuid_response(), function_map
+  )
+
+  assert len(actual_parts) == 1
+  assert actual_parts[0].function_response.response == {
+      'result': '2026-11-10T09:30:00+00:00 12345678-1234-5678-1234-567812345678'
+  }
+
+
+@pytest.mark.asyncio
+async def test_datetime_and_uuid_values_async():
+  """The async path parses datetime and UUID strings the same way."""
+  function_map = {'func_under_test': _datetime_and_uuid_func}
+  actual_parts = await get_function_response_parts_async(
+      _datetime_and_uuid_response(), function_map
+  )
+
+  assert len(actual_parts) == 1
+  assert actual_parts[0].function_response.response == {
+      'result': '2026-11-10T09:30:00+00:00 12345678-1234-5678-1234-567812345678'
+  }
 
 
 @pytest.mark.asyncio

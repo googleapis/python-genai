@@ -39,6 +39,14 @@ from .pagers import AsyncPager, Pager
 logger = logging.getLogger('google_genai.models')
 
 
+def _ToolType_to_vertex_enum_validate(enum_value: Any) -> None:
+  if enum_value in set(['FILE_SEARCH']):
+    raise ValueError(
+        f'{enum_value} enum value is only supported in Gemini Developer API'
+        ' mode, not in Gemini Enterprise Agent Platform mode.'
+    )
+
+
 def _AuthConfig_to_mldev(
     from_object: Union[dict[str, Any], object],
     parent_object: Optional[dict[str, Any]] = None,
@@ -104,6 +112,9 @@ def _Candidate_from_mldev(
             getv(from_object, ['citationMetadata']), to_object, root_object
         ),
     )
+
+  if getv(from_object, ['finishMessage']) is not None:
+    setv(to_object, ['finish_message'], getv(from_object, ['finishMessage']))
 
   if getv(from_object, ['tokenCount']) is not None:
     setv(to_object, ['token_count'], getv(from_object, ['tokenCount']))
@@ -810,6 +821,13 @@ def _EmbedContentConfig_to_vertex(
           ['embedContentConfig', 'taskType'],
           getv(from_object, ['task_type']),
       )
+  elif discriminator == 'BATCH_EMBED_CONTENTS':
+    if getv(from_object, ['task_type']) is not None:
+      setv(
+          parent_object,
+          ['requests[]', 'embedContentConfig', 'taskType'],
+          getv(from_object, ['task_type']),
+      )
 
   discriminator = getv(root_object, ['embedding_api_type'])
   if discriminator is None:
@@ -824,6 +842,13 @@ def _EmbedContentConfig_to_vertex(
       setv(
           parent_object,
           ['embedContentConfig', 'title'],
+          getv(from_object, ['title']),
+      )
+  elif discriminator == 'BATCH_EMBED_CONTENTS':
+    if getv(from_object, ['title']) is not None:
+      setv(
+          parent_object,
+          ['requests[]', 'embedContentConfig', 'title'],
           getv(from_object, ['title']),
       )
 
@@ -842,6 +867,13 @@ def _EmbedContentConfig_to_vertex(
       setv(
           parent_object,
           ['embedContentConfig', 'outputDimensionality'],
+          getv(from_object, ['output_dimensionality']),
+      )
+  elif discriminator == 'BATCH_EMBED_CONTENTS':
+    if getv(from_object, ['output_dimensionality']) is not None:
+      setv(
+          parent_object,
+          ['requests[]', 'embedContentConfig', 'outputDimensionality'],
           getv(from_object, ['output_dimensionality']),
       )
 
@@ -873,6 +905,13 @@ def _EmbedContentConfig_to_vertex(
           ['embedContentConfig', 'autoTruncate'],
           getv(from_object, ['auto_truncate']),
       )
+  elif discriminator == 'BATCH_EMBED_CONTENTS':
+    if getv(from_object, ['auto_truncate']) is not None:
+      setv(
+          parent_object,
+          ['requests[]', 'embedContentConfig', 'autoTruncate'],
+          getv(from_object, ['auto_truncate']),
+      )
 
   discriminator = getv(root_object, ['embedding_api_type'])
   if discriminator is None:
@@ -884,6 +923,13 @@ def _EmbedContentConfig_to_vertex(
           ['embedContentConfig', 'documentOcr'],
           getv(from_object, ['document_ocr']),
       )
+  elif discriminator == 'BATCH_EMBED_CONTENTS':
+    if getv(from_object, ['document_ocr']) is not None:
+      setv(
+          parent_object,
+          ['requests[]', 'embedContentConfig', 'documentOcr'],
+          getv(from_object, ['document_ocr']),
+      )
 
   discriminator = getv(root_object, ['embedding_api_type'])
   if discriminator is None:
@@ -893,6 +939,13 @@ def _EmbedContentConfig_to_vertex(
       setv(
           parent_object,
           ['embedContentConfig', 'audioTrackExtraction'],
+          getv(from_object, ['audio_track_extraction']),
+      )
+  elif discriminator == 'BATCH_EMBED_CONTENTS':
+    if getv(from_object, ['audio_track_extraction']) is not None:
+      setv(
+          parent_object,
+          ['requests[]', 'embedContentConfig', 'audioTrackExtraction'],
           getv(from_object, ['audio_track_extraction']),
       )
 
@@ -928,6 +981,12 @@ def _EmbedContentParametersPrivate_to_mldev(
   if getv(from_object, ['content']) is not None:
     _Content_to_mldev(
         t.t_content(getv(from_object, ['content'])), to_object, root_object
+    )
+
+  if getv(from_object, ['batch_contents']) is not None:
+    raise ValueError(
+        'batch_contents parameter is only supported in Gemini Enterprise Agent'
+        ' Platform mode, not in Gemini Developer API mode.'
     )
 
   if getv(from_object, ['config']) is not None:
@@ -988,6 +1047,20 @@ def _EmbedContentParametersPrivate_to_vertex(
           ),
       )
 
+  discriminator = getv(root_object, ['embedding_api_type'])
+  if discriminator is None:
+    discriminator = 'PREDICT'
+  if discriminator == 'BATCH_EMBED_CONTENTS':
+    if getv(from_object, ['batch_contents']) is not None:
+      setv(
+          to_object,
+          ['requests[]', 'content'],
+          [
+              _Content_to_vertex(item, to_object, root_object)
+              for item in t.t_contents(getv(from_object, ['batch_contents']))
+          ],
+      )
+
   if getv(from_object, ['config']) is not None:
     _EmbedContentConfig_to_vertex(
         getv(from_object, ['config']), to_object, root_object
@@ -1017,6 +1090,9 @@ def _EmbedContentResponse_from_mldev(
   if getv(from_object, ['metadata']) is not None:
     setv(to_object, ['metadata'], getv(from_object, ['metadata']))
 
+  if getv(from_object, ['usageMetadata']) is not None:
+    setv(to_object, ['usage_metadata'], getv(from_object, ['usageMetadata']))
+
   return to_object
 
 
@@ -1044,6 +1120,18 @@ def _EmbedContentResponse_from_vertex(
   if getv(from_object, ['metadata']) is not None:
     setv(to_object, ['metadata'], getv(from_object, ['metadata']))
 
+  if getv(from_object, ['truncated']) is not None:
+    setv(to_object, ['truncated'], getv(from_object, ['truncated']))
+
+  if getv(from_object, ['usageMetadata']) is not None:
+    setv(
+        to_object,
+        ['usage_metadata'],
+        _UsageMetadata_from_vertex(
+            getv(from_object, ['usageMetadata']), to_object, root_object
+        ),
+    )
+
   if getv(root_object, ['embedding_api_type']) == 'EMBED_CONTENT':
     embedding = getv(from_object, ['embedding'])
     usage_metadata = getv(from_object, ['usageMetadata'])
@@ -1058,6 +1146,17 @@ def _EmbedContentResponse_from_vertex(
         stats['truncated'] = truncated
       embedding['statistics'] = stats
       setv(to_object, ['embeddings'], [embedding])
+  elif getv(root_object, ['embedding_api_type']) == 'BATCH_EMBED_CONTENTS':
+    embeddings = getv(from_object, ['embeddings'])
+    if embeddings is not None:
+      setv(
+          to_object,
+          ['embeddings'],
+          [
+              _ContentEmbedding_from_vertex(item, to_object, root_object)
+              for item in embeddings
+          ],
+      )
 
   return to_object
 
@@ -1130,64 +1229,6 @@ def _FunctionCallingConfig_to_mldev(
         'stream_function_call_arguments parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
-
-  return to_object
-
-
-def _FunctionResponsePart_to_vertex(
-    from_object: Union[dict[str, Any], object],
-    parent_object: Optional[dict[str, Any]] = None,
-    root_object: Optional[Union[dict[str, Any], object]] = None,
-) -> dict[str, Any]:
-  to_object: dict[str, Any] = {}
-  if getv(from_object, ['inline_data']) is not None:
-    setv(to_object, ['inlineData'], getv(from_object, ['inline_data']))
-
-  if getv(from_object, ['file_data']) is not None:
-    setv(to_object, ['fileData'], getv(from_object, ['file_data']))
-
-  if getv(from_object, ['media_processing']) is not None:
-    raise ValueError(
-        'media_processing parameter is only supported in Gemini Developer API'
-        ' mode, not in Gemini Enterprise Agent Platform mode.'
-    )
-
-  return to_object
-
-
-def _FunctionResponse_to_vertex(
-    from_object: Union[dict[str, Any], object],
-    parent_object: Optional[dict[str, Any]] = None,
-    root_object: Optional[Union[dict[str, Any], object]] = None,
-) -> dict[str, Any]:
-  to_object: dict[str, Any] = {}
-  if getv(from_object, ['will_continue']) is not None:
-    raise ValueError(
-        'will_continue parameter is only supported in Gemini Developer API'
-        ' mode, not in Gemini Enterprise Agent Platform mode.'
-    )
-
-  if getv(from_object, ['scheduling']) is not None:
-    setv(to_object, ['scheduling'], getv(from_object, ['scheduling']))
-
-  if getv(from_object, ['parts']) is not None:
-    setv(
-        to_object,
-        ['parts'],
-        [
-            _FunctionResponsePart_to_vertex(item, to_object, root_object)
-            for item in getv(from_object, ['parts'])
-        ],
-    )
-
-  if getv(from_object, ['id']) is not None:
-    setv(to_object, ['id'], getv(from_object, ['id']))
-
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
-
-  if getv(from_object, ['response']) is not None:
-    setv(to_object, ['response'], getv(from_object, ['response']))
 
   return to_object
 
@@ -1406,6 +1447,9 @@ def _GenerateContentConfig_to_mldev(
   if getv(from_object, ['store']) is not None:
     setv(parent_object, ['store'], getv(from_object, ['store']))
 
+  if getv(from_object, ['cache_control']) is not None:
+    setv(parent_object, ['cacheControl'], getv(from_object, ['cache_control']))
+
   return to_object
 
 
@@ -1621,6 +1665,12 @@ def _GenerateContentConfig_to_vertex(
     raise ValueError(
         'store parameter is only supported in Gemini Developer API mode, not in'
         ' Gemini Enterprise Agent Platform mode.'
+    )
+
+  if getv(from_object, ['cache_control']) is not None:
+    raise ValueError(
+        'cache_control parameter is only supported in Gemini Developer API'
+        ' mode, not in Gemini Enterprise Agent Platform mode.'
     )
 
   return to_object
@@ -2591,6 +2641,12 @@ def _ImageConfig_to_mldev(
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
+  if getv(from_object, ['background']) is not None:
+    setv(to_object, ['background'], getv(from_object, ['background']))
+
+  if getv(from_object, ['task']) is not None:
+    setv(to_object, ['task'], getv(from_object, ['task']))
+
   return to_object
 
 
@@ -2638,6 +2694,12 @@ def _ImageConfig_to_vertex(
         ['imageOutputOptions'],
         getv(from_object, ['image_output_options']),
     )
+
+  if getv(from_object, ['background']) is not None:
+    setv(to_object, ['background'], getv(from_object, ['background']))
+
+  if getv(from_object, ['task']) is not None:
+    setv(to_object, ['task'], getv(from_object, ['task']))
 
   return to_object
 
@@ -3094,6 +3156,26 @@ def _Part_to_mldev(
   if getv(from_object, ['speech_metadata']) is not None:
     setv(to_object, ['speechMetadata'], getv(from_object, ['speech_metadata']))
 
+  if getv(from_object, ['document_metadata']) is not None:
+    setv(
+        to_object,
+        ['documentMetadata'],
+        getv(from_object, ['document_metadata']),
+    )
+
+  if getv(from_object, ['spreadsheet_metadata']) is not None:
+    setv(
+        to_object,
+        ['spreadsheetMetadata'],
+        getv(from_object, ['spreadsheet_metadata']),
+    )
+
+  if getv(from_object, ['audio_metadata']) is not None:
+    setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
+
+  if getv(from_object, ['image_metadata']) is not None:
+    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
+
   return to_object
 
 
@@ -3128,9 +3210,7 @@ def _Part_to_vertex(
     setv(
         to_object,
         ['functionResponse'],
-        _FunctionResponse_to_vertex(
-            getv(from_object, ['function_response']), to_object, root_object
-        ),
+        getv(from_object, ['function_response']),
     )
 
   if getv(from_object, ['inline_data']) is not None:
@@ -3153,15 +3233,21 @@ def _Part_to_vertex(
     setv(to_object, ['videoMetadata'], getv(from_object, ['video_metadata']))
 
   if getv(from_object, ['tool_call']) is not None:
-    raise ValueError(
-        'tool_call parameter is only supported in Gemini Developer API mode,'
-        ' not in Gemini Enterprise Agent Platform mode.'
+    setv(
+        to_object,
+        ['toolCall'],
+        _ToolCall_to_vertex(
+            getv(from_object, ['tool_call']), to_object, root_object
+        ),
     )
 
   if getv(from_object, ['tool_response']) is not None:
-    raise ValueError(
-        'tool_response parameter is only supported in Gemini Developer API'
-        ' mode, not in Gemini Enterprise Agent Platform mode.'
+    setv(
+        to_object,
+        ['toolResponse'],
+        _ToolResponse_to_vertex(
+            getv(from_object, ['tool_response']), to_object, root_object
+        ),
     )
 
   if getv(from_object, ['part_metadata']) is not None:
@@ -3184,6 +3270,26 @@ def _Part_to_vertex(
 
   if getv(from_object, ['speech_metadata']) is not None:
     setv(to_object, ['speechMetadata'], getv(from_object, ['speech_metadata']))
+
+  if getv(from_object, ['document_metadata']) is not None:
+    setv(
+        to_object,
+        ['documentMetadata'],
+        getv(from_object, ['document_metadata']),
+    )
+
+  if getv(from_object, ['spreadsheet_metadata']) is not None:
+    setv(
+        to_object,
+        ['spreadsheetMetadata'],
+        getv(from_object, ['spreadsheet_metadata']),
+    )
+
+  if getv(from_object, ['audio_metadata']) is not None:
+    setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
+
+  if getv(from_object, ['image_metadata']) is not None:
+    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
 
   return to_object
 
@@ -3682,6 +3788,37 @@ def _SpeechConfig_to_vertex(
         ),
     )
 
+  if getv(from_object, ['text_normalization']) is not None:
+    raise ValueError(
+        'text_normalization parameter is only supported in Gemini Developer API'
+        ' mode, not in Gemini Enterprise Agent Platform mode.'
+    )
+
+  return to_object
+
+
+def _ToolCall_to_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+    root_object: Optional[Union[dict[str, Any], object]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['id']) is not None:
+    setv(to_object, ['id'], getv(from_object, ['id']))
+
+  if getv(from_object, ['tool_type']) is not None:
+    _ToolType_to_vertex_enum_validate(getv(from_object, ['tool_type']))
+    setv(to_object, ['toolType'], getv(from_object, ['tool_type']))
+
+  if getv(from_object, ['args']) is not None:
+    setv(to_object, ['args'], getv(from_object, ['args']))
+
+  if getv(from_object, ['tool_name']) is not None:
+    raise ValueError(
+        'tool_name parameter is only supported in Gemini Developer API mode,'
+        ' not in Gemini Enterprise Agent Platform mode.'
+    )
+
   return to_object
 
 
@@ -3736,11 +3873,30 @@ def _ToolConfig_to_vertex(
     )
 
   if getv(from_object, ['include_server_side_tool_invocations']) is not None:
-    raise ValueError(
-        'include_server_side_tool_invocations parameter is only supported in'
-        ' Gemini Developer API mode, not in Gemini Enterprise Agent Platform'
-        ' mode.'
+    setv(
+        to_object,
+        ['includeServerSideToolInvocations'],
+        getv(from_object, ['include_server_side_tool_invocations']),
     )
+
+  return to_object
+
+
+def _ToolResponse_to_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+    root_object: Optional[Union[dict[str, Any], object]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['id']) is not None:
+    setv(to_object, ['id'], getv(from_object, ['id']))
+
+  if getv(from_object, ['tool_type']) is not None:
+    _ToolType_to_vertex_enum_validate(getv(from_object, ['tool_type']))
+    setv(to_object, ['toolType'], getv(from_object, ['tool_type']))
+
+  if getv(from_object, ['response']) is not None:
+    setv(to_object, ['response'], getv(from_object, ['response']))
 
   return to_object
 
@@ -4180,6 +4336,86 @@ def _UpscaleImageResponse_from_vertex(
   return to_object
 
 
+def _UsageMetadata_from_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+    root_object: Optional[Union[dict[str, Any], object]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['promptTokenCount']) is not None:
+    setv(
+        to_object,
+        ['prompt_token_count'],
+        getv(from_object, ['promptTokenCount']),
+    )
+
+  if getv(from_object, ['cachedContentTokenCount']) is not None:
+    setv(
+        to_object,
+        ['cached_content_token_count'],
+        getv(from_object, ['cachedContentTokenCount']),
+    )
+
+  if getv(from_object, ['candidatesTokenCount']) is not None:
+    setv(
+        to_object,
+        ['response_token_count'],
+        getv(from_object, ['candidatesTokenCount']),
+    )
+
+  if getv(from_object, ['toolUsePromptTokenCount']) is not None:
+    setv(
+        to_object,
+        ['tool_use_prompt_token_count'],
+        getv(from_object, ['toolUsePromptTokenCount']),
+    )
+
+  if getv(from_object, ['thoughtsTokenCount']) is not None:
+    setv(
+        to_object,
+        ['thoughts_token_count'],
+        getv(from_object, ['thoughtsTokenCount']),
+    )
+
+  if getv(from_object, ['totalTokenCount']) is not None:
+    setv(
+        to_object, ['total_token_count'], getv(from_object, ['totalTokenCount'])
+    )
+
+  if getv(from_object, ['promptTokensDetails']) is not None:
+    setv(
+        to_object,
+        ['prompt_tokens_details'],
+        [item for item in getv(from_object, ['promptTokensDetails'])],
+    )
+
+  if getv(from_object, ['cacheTokensDetails']) is not None:
+    setv(
+        to_object,
+        ['cache_tokens_details'],
+        [item for item in getv(from_object, ['cacheTokensDetails'])],
+    )
+
+  if getv(from_object, ['candidatesTokensDetails']) is not None:
+    setv(
+        to_object,
+        ['response_tokens_details'],
+        [item for item in getv(from_object, ['candidatesTokensDetails'])],
+    )
+
+  if getv(from_object, ['toolUsePromptTokensDetails']) is not None:
+    setv(
+        to_object,
+        ['tool_use_prompt_tokens_details'],
+        [item for item in getv(from_object, ['toolUsePromptTokensDetails'])],
+    )
+
+  if getv(from_object, ['trafficType']) is not None:
+    setv(to_object, ['traffic_type'], getv(from_object, ['trafficType']))
+
+  return to_object
+
+
 def _VideoGenerationMask_to_vertex(
     from_object: Union[dict[str, Any], object],
     parent_object: Optional[dict[str, Any]] = None,
@@ -4502,6 +4738,9 @@ class Models(_api_module.BaseModule):
           Union[types.ContentUnion, types.ContentUnionDict]
       ] = None,
       embedding_api_type: Optional[types.EmbeddingApiType] = None,
+      batch_contents: Optional[
+          Union[types.ContentListUnion, types.ContentListUnionDict]
+      ] = None,
       config: Optional[types.EmbedContentConfigOrDict] = None,
   ) -> types.EmbedContentResponse:
     """Calculates embeddings for the given contents. Only text is supported.
@@ -4532,6 +4771,7 @@ class Models(_api_module.BaseModule):
         contents=contents,
         content=content,
         embedding_api_type=embedding_api_type,
+        batch_contents=batch_contents,
         config=config,
     )
 
@@ -4542,7 +4782,18 @@ class Models(_api_module.BaseModule):
           self._api_client, parameter_model, None, parameter_model
       )
       request_url_dict = request_dict.get('_url')
-      endpoint_url = '{model}:embedContent' if t.t_is_vertex_embed_content_model(parameter_model.model) else '{model}:predict'  # type: ignore[arg-type]
+      if (
+          parameter_model.embedding_api_type
+          == types.EmbeddingApiType.BATCH_EMBED_CONTENTS
+      ):
+        endpoint_url = '{model}:batchEmbedContents'
+      elif (
+          parameter_model.embedding_api_type
+          == types.EmbeddingApiType.EMBED_CONTENT
+      ):
+        endpoint_url = '{model}:embedContent'
+      else:
+        endpoint_url = '{model}:predict'
       if request_url_dict:
         path = endpoint_url.format_map(request_url_dict)
       else:
@@ -5750,20 +6001,26 @@ class Models(_api_module.BaseModule):
       )
     """
     if not self._api_client.vertexai:
-      if 'gemini-embedding-2' in model:
+      if t.t_is_multimodal_embedding_model(model):
         contents = t.t_contents(contents)  # type: ignore[assignment]
       return self._embed_content(model=model, contents=contents, config=config)
 
     if t.t_is_vertex_embed_content_model(model):
-      normalized_contents = t.t_contents(contents)
+      normalized_contents = t.t_embed_contents(model, contents)
       if len(normalized_contents) > 1:
-        raise ValueError(
-            'The embedContent API for this model only supports one content at a'
-            ' time.'
+        if t.t_is_vertex_maas_model(model):
+          raise ValueError(
+              'The embedContent API for this model only supports one content at'
+              ' a time.'
+          )
+        return self._embed_content(
+            model=model,
+            batch_contents=normalized_contents,
+            embedding_api_type=types.EmbeddingApiType.BATCH_EMBED_CONTENTS,
+            config=config,
         )
       return self._embed_content(
           model=model,
-          contents=None,
           content=normalized_contents[0],
           embedding_api_type=types.EmbeddingApiType.EMBED_CONTENT,
           config=config,
@@ -5771,7 +6028,6 @@ class Models(_api_module.BaseModule):
     else:
       return self._embed_content(
           model=model,
-          content=None,
           contents=contents,
           embedding_api_type=types.EmbeddingApiType.PREDICT,
           config=config,
@@ -5834,8 +6090,8 @@ class Models(_api_module.BaseModule):
   ) -> types.GenerateContentResponse:
     """Makes an API request to generate content using a model.
 
-    For the `model` parameter, supported formats for Gemini Enterprise Agent
-    Platform API include:
+    For the `model` parameter, supported formats for Gemini platform API
+    include:
     - The Gemini model ID, for example: 'gemini-3.8-flash'
     - The full resource name starts with 'projects/', for example:
       'projects/my-project-id/locations/us-central1/publishers/google/models/gemini-3.8-flash'
@@ -6013,8 +6269,8 @@ class Models(_api_module.BaseModule):
   ) -> Iterator[types.GenerateContentResponse]:
     """Makes an API request to generate content using a model and yields the model's response in chunks.
 
-    For the `model` parameter, supported formats for Gemini Enterprise Agent
-    Platform API include:
+    For the `model` parameter, supported formats for Gemini platform API
+    include:
     - The Gemini model ID, for example: 'gemini-3.8-flash'
     - The full resource name starts with 'projects/', for example:
       'projects/my-project-id/locations/us-central1/publishers/google/models/gemini-3.8-flash'
@@ -6205,8 +6461,7 @@ class Models(_api_module.BaseModule):
       'The generate_images method is deprecated and will be removed in the '
       'next major release (not before Jan. 1 2027). Please use the '
       'generate_content method with image models instead. '
-      'See https://ai.google.dev/gemini-api/docs/deprecations#imagen-models'
-      ' and '
+      'See https://aistudio.google.com/docs/deprecations#imagen-models and '
       'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-generation#generate-images',
   )
   def generate_images(
@@ -6774,6 +7029,9 @@ class AsyncModels(_api_module.BaseModule):
           Union[types.ContentUnion, types.ContentUnionDict]
       ] = None,
       embedding_api_type: Optional[types.EmbeddingApiType] = None,
+      batch_contents: Optional[
+          Union[types.ContentListUnion, types.ContentListUnionDict]
+      ] = None,
       config: Optional[types.EmbedContentConfigOrDict] = None,
   ) -> types.EmbedContentResponse:
     """Calculates embeddings for the given contents. Only text is supported.
@@ -6804,6 +7062,7 @@ class AsyncModels(_api_module.BaseModule):
         contents=contents,
         content=content,
         embedding_api_type=embedding_api_type,
+        batch_contents=batch_contents,
         config=config,
     )
 
@@ -6814,7 +7073,18 @@ class AsyncModels(_api_module.BaseModule):
           self._api_client, parameter_model, None, parameter_model
       )
       request_url_dict = request_dict.get('_url')
-      endpoint_url = '{model}:embedContent' if t.t_is_vertex_embed_content_model(parameter_model.model) else '{model}:predict'  # type: ignore[arg-type]
+      if (
+          parameter_model.embedding_api_type
+          == types.EmbeddingApiType.BATCH_EMBED_CONTENTS
+      ):
+        endpoint_url = '{model}:batchEmbedContents'
+      elif (
+          parameter_model.embedding_api_type
+          == types.EmbeddingApiType.EMBED_CONTENT
+      ):
+        endpoint_url = '{model}:embedContent'
+      else:
+        endpoint_url = '{model}:predict'
       if request_url_dict:
         path = endpoint_url.format_map(request_url_dict)
       else:
@@ -8093,7 +8363,7 @@ class AsyncModels(_api_module.BaseModule):
     elif isinstance(config, dict):
       parsed_config = types.GenerateContentConfig(**config)
     else:
-      parsed_config = config.model_copy(deep=True)
+      parsed_config = _extra_utils.deep_copy_config_except_tools(config)
 
     # Use AsyncExitStack to keep MCP connections alive across the entire AFC loop
     async with contextlib.AsyncExitStack() as stack:
@@ -8267,8 +8537,8 @@ class AsyncModels(_api_module.BaseModule):
   ) -> AsyncIterator[types.GenerateContentResponse]:
     """Makes an API request to generate content using a model and yields the model's response in chunks.
 
-    For the `model` parameter, supported formats for Gemini Enterprise Agent
-    Platform API include:
+    For the `model` parameter, supported formats for Gemini platform API
+    include:
     - The Gemini model ID, for example: 'gemini-3.8-flash'
     - The full resource name starts with 'projects/', for example:
       'projects/my-project-id/locations/us-central1/publishers/google/models/gemini-3.8-flash'
@@ -8337,7 +8607,7 @@ class AsyncModels(_api_module.BaseModule):
     elif isinstance(config, dict):
       parsed_config = types.GenerateContentConfig(**config)
     else:
-      parsed_config = config.model_copy(deep=True)
+      parsed_config = _extra_utils.deep_copy_config_except_tools(config)
 
     incompatible_tools_indexes = (
         _extra_utils.find_afc_incompatible_tool_indexes(
@@ -8657,8 +8927,7 @@ class AsyncModels(_api_module.BaseModule):
       'The generate_images method is deprecated and will be removed in the '
       'next major release (not before Jan. 1 2027). Please use the '
       'generate_content method with image models instead. '
-      'See https://ai.google.dev/gemini-api/docs/deprecations#imagen-models'
-      ' and '
+      'See https://aistudio.google.com/docs/deprecations#imagen-models and '
       'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-generation#generate-images',
   )
   async def generate_images(
@@ -8941,21 +9210,27 @@ class AsyncModels(_api_module.BaseModule):
       )
     """
     if not self._api_client.vertexai:
-      if 'gemini-embedding-2' in model:
+      if t.t_is_multimodal_embedding_model(model):
         contents = t.t_contents(contents)  # type: ignore[assignment]
       return await self._embed_content(
           model=model, contents=contents, config=config
       )
     if t.t_is_vertex_embed_content_model(model):
-      normalized_contents = t.t_contents(contents)
+      normalized_contents = t.t_embed_contents(model, contents)
       if len(normalized_contents) > 1:
-        raise ValueError(
-            'The embedContent API for this model only supports one content at a'
-            ' time.'
+        if t.t_is_vertex_maas_model(model):
+          raise ValueError(
+              'The embedContent API for this model only supports one content at'
+              ' a time.'
+          )
+        return await self._embed_content(
+            model=model,
+            batch_contents=normalized_contents,
+            embedding_api_type=types.EmbeddingApiType.BATCH_EMBED_CONTENTS,
+            config=config,
         )
       return await self._embed_content(
           model=model,
-          contents=contents,
           content=normalized_contents[0],
           embedding_api_type=types.EmbeddingApiType.EMBED_CONTENT,
           config=config,

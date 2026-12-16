@@ -34,22 +34,33 @@ from ...types.interactions.annotation import Annotation
 from ...types.interactions.antigravityagentconfig import AntigravityAgentConfig
 from ...types.interactions.audiocontent import AudioContent
 from ...types.interactions.audioresponseformat import AudioResponseFormat
+from ...types.interactions.audiostaticmediaprocessing import AudioStaticMediaProcessing
+from ...types.interactions.cancelinteractionevent import CancelInteractionEvent
+from ...types.interactions.clientevent import ClientEvent
 from ...types.interactions.codeexecutioncallarguments import CodeExecutionCallArguments
 from ...types.interactions.codeexecutioncallstep import CodeExecutionCallStep
 from ...types.interactions.codeexecutionresultstep import CodeExecutionResultStep
 from ...types.interactions.codemenderagentconfig import CodeMenderAgentConfig
+from ...types.interactions.completeinteractionevent import CompleteInteractionEvent
+from ...types.interactions.connectinteractionevent import ConnectInteractionEvent
 from ...types.interactions.content import Content
 from ...types.interactions.createagentinteraction import (
     CreateAgentInteractionParam as CreateAgentInteractionParamsNonStreaming,
 )
+from ...types.interactions.createinteractionevent import CreateInteractionEvent
 from ...types.interactions.createmodelinteraction import (
     CreateModelInteractionParam as CreateModelInteractionParamsNonStreaming,
 )
 from ...types.interactions.deepresearchagentconfig import DeepResearchAgentConfig
+from ...types.interactions.disconnectevent import DisconnectEvent
 from ...types.interactions.documentcontent import DocumentContent
+from ...types.interactions.documentstaticmediaprocessing import (
+    DocumentStaticMediaProcessing,
+)
 from ...types.interactions.dynamicagentconfig import DynamicAgentConfig
 from ...types.interactions.empty import Empty as InteractionDeleteResponse
 from ...types.interactions.environment import Environment
+from ...types.interactions.environmentmode import EnvironmentMode
 from ...types.interactions.error import Error
 from ...types.interactions.errorevent import ErrorEvent
 from ...types.interactions.filecitation import FileCitation
@@ -68,31 +79,53 @@ from ...types.interactions.googlesearchcallstep import GoogleSearchCallStep
 from ...types.interactions.googlesearchresult import GoogleSearchResult
 from ...types.interactions.googlesearchresultstep import GoogleSearchResultStep
 from ...types.interactions.harmcategory import HarmCategory
+from ...types.interactions.imageannotation import ImageAnnotation
+from ...types.interactions.imageconfig import ImageConfig
 from ...types.interactions.imagecontent import ImageContent
+from ...types.interactions.imagemetadata import ImageMetadata
 from ...types.interactions.imageresponseformat import ImageResponseFormat
+from ...types.interactions.imageurlcitation import ImageURLCitation
+from ...types.interactions.inputevent import InputEvent
 from ...types.interactions.interaction import Interaction
+from ...types.interactions.interactionauthtoken import InteractionAuthToken
+from ...types.interactions.interactioncancelledevent import InteractionCancelledEvent
 from ...types.interactions.interactioncompletedevent import InteractionCompletedEvent
+from ...types.interactions.interactionconnectedevent import InteractionConnectedEvent
 from ...types.interactions.interactioncreatedevent import InteractionCreatedEvent
 from ...types.interactions.interactionsseevent import InteractionSSEEvent
 from ...types.interactions.interactionstatusupdate import InteractionStatusUpdate
+from ...types.interactions.liveinteractioncompletedevent import (
+    LiveInteractionCompletedEvent,
+)
+from ...types.interactions.liveinteractioncreatedevent import (
+    LiveInteractionCreatedEvent,
+)
 from ...types.interactions.mcpservertoolcallstep import MCPServerToolCallStep
 from ...types.interactions.mcpservertoolresultstep import MCPServerToolResultStep
+from ...types.interactions.mediaresolution import MediaResolution
 from ...types.interactions.model import Model
 from ...types.interactions.modeloutputstep import ModelOutputStep
+from ...types.interactions.pageprocessingoptions import PageProcessingOptions
 from ...types.interactions.placecitation import PlaceCitation
 from ...types.interactions.processingcallstep import ProcessingCallStep
 from ...types.interactions.processingresultstep import ProcessingResultStep
+from ...types.interactions.requestcachecontrol import RequestCacheControl
 from ...types.interactions.retrievalcallarguments import RetrievalCallArguments
 from ...types.interactions.retrievalcalldelta import RetrievalCallDelta
 from ...types.interactions.retrievalcallstep import RetrievalCallStep
 from ...types.interactions.retrievalresultdelta import RetrievalResultDelta
 from ...types.interactions.retrievalresultstep import RetrievalResultStep
 from ...types.interactions.safetysetting import SafetySetting
+from ...types.interactions.serverevent import ServerEvent
 from ...types.interactions.speechconfig import SpeechConfig
+from ...types.interactions.spreadsheetprocessingoptions import (
+    SpreadsheetProcessingOptions,
+)
 from ...types.interactions.step import Step
 from ...types.interactions.stepdelta import StepDelta
 from ...types.interactions.stepstart import StepStart
 from ...types.interactions.stepstop import StepStop
+from ...types.interactions.systeminputstep import SystemInputStep
 from ...types.interactions.textcontent import TextContent
 from ...types.interactions.textresponseformat import TextResponseFormat
 from ...types.interactions.thinkinglevel import ThinkingLevel
@@ -100,6 +133,11 @@ from ...types.interactions.thoughtstep import ThoughtStep
 from ...types.interactions.tool import Tool
 from ...types.interactions.toolchoiceconfig import ToolChoiceConfig
 from ...types.interactions.toolchoicetype import ToolChoiceType
+from ...types.interactions.toolsearchcallstep import ToolSearchCallStep
+from ...types.interactions.toolsearchcallsteparguments import (
+    ToolSearchCallStepArguments,
+)
+from ...types.interactions.toolsearchresultstep import ToolSearchResultStep
 from ...types.interactions.transcriptionconfig import TranscriptionConfig
 from ...types.interactions.transcriptionmode import TranscriptionMode
 from ...types.interactions.urlcitation import URLCitation
@@ -108,13 +146,18 @@ from ...types.interactions.urlcontextcallstep import URLContextCallStep
 from ...types.interactions.urlcontextresult import URLContextResult
 from ...types.interactions.urlcontextresultstep import URLContextResultStep
 from ...types.interactions.usage import Usage
+from ...types.interactions.useractioninput import UserActionInput
 from ...types.interactions.userinputstep import UserInputStep
 from ...types.interactions.videoconfig import VideoConfig
 from ...types.interactions.videocontent import VideoContent
 from ...types.interactions.videoresponseformat import VideoResponseFormat
 from ...types.interactions.webhookconfig import WebhookConfig
 from ...types.interactions.wordinfo import WordInfo
+from ...types.interactions.worldpromptcontent import WorldPromptContent
+from ...types.interactions.worldreferenceimage import WorldReferenceImage
+from ...types.interactions.worldsetupevent import WorldSetupEvent
 from . import annotation
+from . import auth_tokens
 from . import codeexecutioncallstep
 from . import codemenderagentconfig
 from . import environment
@@ -124,10 +167,12 @@ from . import googlemapsresult
 from . import googlemapsresultstep
 from . import googlesearchcallstep
 from . import googlesearchresultstep
+from . import liveinteractioncompletedevent
 from . import placecitation
 from . import retrievalcalldelta
 from . import retrievalcallstep
 from . import stepdelta
+from . import systeminputstep
 from . import tool
 from . import transcriptionmode
 from . import urlcontextcallstep
@@ -143,19 +188,28 @@ __all__ = [
     "AntigravityAgentConfig",
     "AudioContent",
     "AudioResponseFormat",
+    "AudioStaticMediaProcessing",
+    "CancelInteractionEvent",
+    "ClientEvent",
     "CodeExecutionCallArguments",
     "CodeExecutionCallStep",
     "CodeExecutionResultStep",
     "CodeMenderAgentConfig",
+    "CompleteInteractionEvent",
+    "ConnectInteractionEvent",
     "Content",
     "CreateAgentInteractionParamsNonStreaming",
     "CreateAgentInteractionParamsStreaming",
+    "CreateInteractionEvent",
     "CreateModelInteractionParamsNonStreaming",
     "CreateModelInteractionParamsStreaming",
     "DeepResearchAgentConfig",
+    "DisconnectEvent",
     "DocumentContent",
+    "DocumentStaticMediaProcessing",
     "DynamicAgentConfig",
     "Environment",
+    "EnvironmentMode",
     "Error",
     "ErrorEvent",
     "FileCitation",
@@ -174,11 +228,19 @@ __all__ = [
     "GoogleSearchResult",
     "GoogleSearchResultStep",
     "HarmCategory",
+    "ImageAnnotation",
+    "ImageConfig",
     "ImageContent",
+    "ImageMetadata",
     "ImageResponseFormat",
+    "ImageURLCitation",
+    "InputEvent",
     "Interaction",
+    "InteractionAuthToken",
     "InteractionCancelParams",
+    "InteractionCancelledEvent",
     "InteractionCompletedEvent",
+    "InteractionConnectedEvent",
     "InteractionCreateParams",
     "InteractionCreatedEvent",
     "InteractionDeleteParams",
@@ -186,24 +248,32 @@ __all__ = [
     "InteractionGetParams",
     "InteractionSSEEvent",
     "InteractionStatusUpdate",
+    "LiveInteractionCompletedEvent",
+    "LiveInteractionCreatedEvent",
     "MCPServerToolCallStep",
     "MCPServerToolResultStep",
+    "MediaResolution",
     "Model",
     "ModelOutputStep",
+    "PageProcessingOptions",
     "PlaceCitation",
     "ProcessingCallStep",
     "ProcessingResultStep",
+    "RequestCacheControl",
     "RetrievalCallArguments",
     "RetrievalCallDelta",
     "RetrievalCallStep",
     "RetrievalResultDelta",
     "RetrievalResultStep",
     "SafetySetting",
+    "ServerEvent",
     "SpeechConfig",
+    "SpreadsheetProcessingOptions",
     "Step",
     "StepDelta",
     "StepStart",
     "StepStop",
+    "SystemInputStep",
     "TextContent",
     "TextResponseFormat",
     "ThinkingLevel",
@@ -211,6 +281,9 @@ __all__ = [
     "Tool",
     "ToolChoiceConfig",
     "ToolChoiceType",
+    "ToolSearchCallStep",
+    "ToolSearchCallStepArguments",
+    "ToolSearchResultStep",
     "TranscriptionConfig",
     "TranscriptionMode",
     "URLCitation",
@@ -219,13 +292,18 @@ __all__ = [
     "URLContextResult",
     "URLContextResultStep",
     "Usage",
+    "UserActionInput",
     "UserInputStep",
     "VideoConfig",
     "VideoContent",
     "VideoResponseFormat",
     "WebhookConfig",
     "WordInfo",
+    "WorldPromptContent",
+    "WorldReferenceImage",
+    "WorldSetupEvent",
     "annotation",
+    "auth_tokens",
     "codeexecutioncallstep",
     "codemenderagentconfig",
     "environment",
@@ -235,10 +313,12 @@ __all__ = [
     "googlemapsresultstep",
     "googlesearchcallstep",
     "googlesearchresultstep",
+    "liveinteractioncompletedevent",
     "placecitation",
     "retrievalcalldelta",
     "retrievalcallstep",
     "stepdelta",
+    "systeminputstep",
     "tool",
     "transcriptionmode",
     "urlcontextcallstep",

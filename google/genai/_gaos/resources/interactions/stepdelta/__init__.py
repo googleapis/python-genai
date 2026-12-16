@@ -47,6 +47,7 @@ from ....types.interactions.googlesearchcalldelta import (
 from ....types.interactions.googlesearchresultdelta import (
     GoogleSearchResultDelta as GoogleSearchResult,
 )
+from ....types.interactions.imageannotationdelta import ImageAnnotationDelta
 from ....types.interactions.imagedelta import ImageDelta as Image
 from ....types.interactions.mcpservertoolcalldelta import (
     MCPServerToolCallDelta as MCPServerToolCall,
@@ -68,6 +69,12 @@ from ....types.interactions.thoughtsignaturedelta import (
 )
 from ....types.interactions.thoughtsummarydelta import (
     ThoughtSummaryDelta as ThoughtSummary,
+)
+from ....types.interactions.toolsearchcalldelta import (
+    ToolSearchCallDelta as ToolSearchCall,
+)
+from ....types.interactions.toolsearchresultdelta import (
+    ToolSearchResultDelta as ToolSearchResult,
 )
 from ....types.interactions.urlcontextcalldelta import (
     URLContextCallDelta as URLContextCall,
@@ -91,6 +98,7 @@ __all__ = [
     "GoogleSearchCall",
     "GoogleSearchResult",
     "Image",
+    "ImageAnnotationDelta",
     "MCPServerToolCall",
     "MCPServerToolResult",
     "Metadata",
@@ -100,6 +108,8 @@ __all__ = [
     "TextAnnotationDelta",
     "ThoughtSignature",
     "ThoughtSummary",
+    "ToolSearchCall",
+    "ToolSearchResult",
     "URLContextCall",
     "URLContextResult",
     "Video",

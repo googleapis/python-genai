@@ -25,19 +25,21 @@ from ..basemodel import (
     current_serialization_methods_dump,
 )
 from pydantic import model_serializer
-from typing import Optional
+from typing import ClassVar, FrozenSet, Optional
 from typing_extensions import NotRequired, TypedDict
 
 
 class WebhookRotateSigningSecretResponseTypedDict(TypedDict):
-    r"""Response message for WebhookService.RotateSigningSecret."""
+    r"""Response for rotating a webhook's signing secret."""
 
     secret: NotRequired[str]
     r"""Output only. The newly generated signing secret."""
 
 
 class WebhookRotateSigningSecretResponse(BaseModel):
-    r"""Response message for WebhookService.RotateSigningSecret."""
+    r"""Response for rotating a webhook's signing secret."""
+
+    _sensitive_fields: ClassVar[FrozenSet[str]] = frozenset({"secret"})
 
     secret: Optional[str] = None
     r"""Output only. The newly generated signing secret."""

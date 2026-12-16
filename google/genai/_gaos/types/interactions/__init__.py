@@ -36,14 +36,33 @@ if TYPE_CHECKING:
         AntigravityAgentConfigParam,
     )
     from .argumentsdelta import ArgumentsDelta, ArgumentsDeltaTypedDict
-    from .audiocontent import AudioContent, AudioContentMimeType, AudioContentParam
+    from .audiocontent import (
+        AudioContent,
+        AudioContentMimeType,
+        AudioContentParam,
+        AudioProcessing,
+        AudioProcessingEnum,
+        AudioProcessingParam,
+    )
     from .audiodelta import AudioDelta, AudioDeltaMimeType, AudioDeltaTypedDict
+    from .audiomediaprocessing import AudioMediaProcessing, AudioMediaProcessingParam
     from .audioresponseformat import (
         AudioResponseFormat,
         AudioResponseFormatDelivery,
         AudioResponseFormatMimeType,
         AudioResponseFormatParam,
     )
+    from .audiostaticmediaprocessing import (
+        AudioStaticMediaProcessing,
+        AudioStaticMediaProcessingParam,
+    )
+    from .cancelinteractionevent import (
+        CancelInteractionEvent,
+        CancelInteractionEventTypedDict,
+    )
+    from .clientevent import ClientEvent, ClientEventTypedDict
+    from .clienteventbatch import ClientEventBatch, ClientEventBatchTypedDict
+    from .clienteventlist import ClientEventList, ClientEventListTypedDict
     from .codeexecution import CodeExecution, CodeExecutionParam
     from .codeexecutioncallarguments import (
         CodeExecutionCallArguments,
@@ -66,11 +85,19 @@ if TYPE_CHECKING:
         CodeExecutionResultStepResultParam,
     )
     from .codemenderagentconfig import CodeMenderAgentConfig, CodeMenderAgentConfigParam
+    from .completeinteractionevent import (
+        CompleteInteractionEvent,
+        CompleteInteractionEventTypedDict,
+    )
     from .computeruse import (
         ComputerUse,
         ComputerUseParam,
         DisabledSafetyPolicy,
         EnvironmentEnum,
+    )
+    from .connectinteractionevent import (
+        ConnectInteractionEvent,
+        ConnectInteractionEventTypedDict,
     )
     from .content import Content, ContentParam, UnknownContent
     from .createagentinteraction import (
@@ -83,28 +110,47 @@ if TYPE_CHECKING:
         CreateAgentInteractionResponseFormat,
         CreateAgentInteractionResponseFormatParam,
     )
+    from .createinteractionevent import (
+        CreateInteractionEvent,
+        CreateInteractionEventTypedDict,
+    )
     from .createmodelinteraction import (
         CreateModelInteraction,
+        CreateModelInteractionCacheControl,
+        CreateModelInteractionCacheControlParam,
         CreateModelInteractionEnvironment,
         CreateModelInteractionEnvironmentParam,
         CreateModelInteractionParam,
         CreateModelInteractionResponseFormat,
         CreateModelInteractionResponseFormatParam,
+        ModelInteractionCacheControlEnum,
     )
     from .deepresearchagentconfig import (
         DeepResearchAgentConfig,
         DeepResearchAgentConfigParam,
         Visualization,
     )
+    from .disconnectevent import DisconnectEvent, DisconnectEventTypedDict
     from .documentcontent import (
         DocumentContent,
         DocumentContentMimeType,
         DocumentContentParam,
+        DocumentProcessing,
+        DocumentProcessingEnum,
+        DocumentProcessingParam,
     )
     from .documentdelta import (
         DocumentDelta,
         DocumentDeltaMimeType,
         DocumentDeltaTypedDict,
+    )
+    from .documentmediaprocessing import (
+        DocumentMediaProcessing,
+        DocumentMediaProcessingParam,
+    )
+    from .documentstaticmediaprocessing import (
+        DocumentStaticMediaProcessing,
+        DocumentStaticMediaProcessingParam,
     )
     from .dynamicagentconfig import DynamicAgentConfig, DynamicAgentConfigParam
     from .empty import Empty, EmptyTypedDict
@@ -117,6 +163,7 @@ if TYPE_CHECKING:
         NetworkEnum,
         NetworkParam,
     )
+    from .environmentmode import EnvironmentMode
     from .environmentnetworkegressallowlist import (
         Allowlist,
         AllowlistParam,
@@ -220,15 +267,29 @@ if TYPE_CHECKING:
     )
     from .harmcategory import HarmCategory
     from .hybridsearch import HybridSearch, HybridSearchParam
+    from .imageannotation import (
+        ImageAnnotation,
+        ImageAnnotationParam,
+        UnknownImageAnnotation,
+    )
+    from .imageannotationdelta import (
+        ImageAnnotationDelta,
+        ImageAnnotationDeltaTypedDict,
+    )
     from .imageconfig import (
         ImageConfig,
         ImageConfigAspectRatio,
         ImageConfigImageSize,
         ImageConfigParam,
+        ImageConfigTask,
+        PersonGeneration,
+        ProminentPeople,
     )
     from .imagecontent import ImageContent, ImageContentMimeType, ImageContentParam
     from .imagedelta import ImageDelta, ImageDeltaMimeType, ImageDeltaTypedDict
+    from .imagemetadata import ImageMetadata, ImageMetadataParam, ImageReferenceType
     from .imageresponseformat import (
+        ImageBackground,
         ImageResponseFormat,
         ImageResponseFormatAspectRatio,
         ImageResponseFormatDelivery,
@@ -236,6 +297,8 @@ if TYPE_CHECKING:
         ImageResponseFormatMimeType,
         ImageResponseFormatParam,
     )
+    from .imageurlcitation import ImageURLCitation, ImageURLCitationParam
+    from .inputevent import InputEvent, InputEventTypedDict
     from .interaction import (
         Interaction,
         InteractionAgentConfig,
@@ -248,9 +311,25 @@ if TYPE_CHECKING:
         InteractionTypedDict,
         UnknownInteractionAgentConfig,
     )
+    from .interactionauthtoken import (
+        InteractionAuthToken,
+        InteractionAuthTokenTypedDict,
+    )
+    from .interactionauthtokencreateparams import (
+        InteractionAuthTokenCreateParams,
+        InteractionAuthTokenCreateParamsParam,
+    )
+    from .interactioncancelledevent import (
+        InteractionCancelledEvent,
+        InteractionCancelledEventTypedDict,
+    )
     from .interactioncompletedevent import (
         InteractionCompletedEvent,
         InteractionCompletedEventTypedDict,
+    )
+    from .interactionconnectedevent import (
+        InteractionConnectedEvent,
+        InteractionConnectedEventTypedDict,
     )
     from .interactioncreatedevent import (
         InteractionCreatedEvent,
@@ -275,6 +354,14 @@ if TYPE_CHECKING:
         InteractionStatusUpdate,
         InteractionStatusUpdateStatus,
         InteractionStatusUpdateTypedDict,
+    )
+    from .liveinteractioncompletedevent import (
+        LiveInteractionCompletedEvent,
+        LiveInteractionCompletedEventTypedDict,
+    )
+    from .liveinteractioncreatedevent import (
+        LiveInteractionCreatedEvent,
+        LiveInteractionCreatedEventTypedDict,
     )
     from .mcpserver import MCPServer, MCPServerParam
     from .mcpservertoolcalldelta import (
@@ -303,6 +390,11 @@ if TYPE_CHECKING:
     from .modalitytokens import ModalityTokens, ModalityTokensTypedDict
     from .model import Model
     from .modeloutputstep import ModelOutputStep, ModelOutputStepParam
+    from .pageprocessingoptions import (
+        PageProcessingOptions,
+        PageProcessingOptionsContentLayer,
+        PageProcessingOptionsParam,
+    )
     from .parallelaisearchconfig import (
         ParallelAISearchConfig,
         ParallelAISearchConfigParam,
@@ -320,6 +412,11 @@ if TYPE_CHECKING:
     from .ragstoreconfig import RagStoreConfig, RagStoreConfigParam
     from .ranking import Ranking, RankingParam
     from .rankservice import RankService, RankServiceParam
+    from .requestcachecontrol import (
+        RequestCacheControl,
+        RequestCacheControlMode,
+        RequestCacheControlParam,
+    )
     from .responseformat import ResponseFormat, ResponseFormatParam
     from .responsemodality import ResponseModality
     from .retrieval import Retrieval, RetrievalParam, RetrievalRetrievalType
@@ -344,6 +441,7 @@ if TYPE_CHECKING:
     from .retrievalresultstep import RetrievalResultStep, RetrievalResultStepParam
     from .reviewsnippet import ReviewSnippet, ReviewSnippetParam
     from .safetysetting import Method, SafetySetting, SafetySettingParam, Threshold
+    from .serverevent import ServerEvent, ServerEventTypedDict
     from .servicetier import ServiceTier
     from .sessionconfig import SessionConfig, SessionConfigParam
     from .smarttranscriptionmode import (
@@ -351,10 +449,19 @@ if TYPE_CHECKING:
         SmartTranscriptionModeParam,
     )
     from .source import Source, SourceParam, SourceType
-    from .speakerconfig import SpeakerConfig, SpeakerConfigParam
+    from .speakerconfig import SpeakerConfig, SpeakerConfigParam, TextNormalization
     from .speechannotation import SpeechAnnotation, SpeechAnnotationParam
     from .speechconfig import SpeechConfig, SpeechConfigParam
-    from .staticmediaprocessing import StaticMediaProcessing, StaticMediaProcessingParam
+    from .spreadsheetprocessingoptions import (
+        SpreadsheetProcessingOptions,
+        SpreadsheetProcessingOptionsContentLayer,
+        SpreadsheetProcessingOptionsParam,
+    )
+    from .staticmediaprocessing import (
+        StaticMediaProcessing,
+        StaticMediaProcessingContentLayer,
+        StaticMediaProcessingParam,
+    )
     from .status import Status, StatusParam
     from .step import Step, StepParam, UnknownStep
     from .stepdelta import StepDelta, StepDeltaTypedDict
@@ -366,6 +473,7 @@ if TYPE_CHECKING:
     from .stepdeltametadata import StepDeltaMetadata, StepDeltaMetadataTypedDict
     from .stepstart import StepStart, StepStartTypedDict
     from .stepstop import StepStop, StepStopTypedDict
+    from .systeminputstep import SystemInputStep, SystemInputStepParam
     from .textannotationdelta import TextAnnotationDelta, TextAnnotationDeltaTypedDict
     from .textcontent import TextContent, TextContentParam
     from .textdelta import TextDelta, TextDeltaTypedDict
@@ -390,6 +498,18 @@ if TYPE_CHECKING:
     from .tool import Tool, ToolParam, UnknownTool
     from .toolchoiceconfig import ToolChoiceConfig, ToolChoiceConfigParam
     from .toolchoicetype import ToolChoiceType
+    from .toolsearch import Execution, ToolSearch, ToolSearchParam
+    from .toolsearchcalldelta import ToolSearchCallDelta, ToolSearchCallDeltaTypedDict
+    from .toolsearchcallstep import ToolSearchCallStep, ToolSearchCallStepParam
+    from .toolsearchcallsteparguments import (
+        ToolSearchCallStepArguments,
+        ToolSearchCallStepArgumentsParam,
+    )
+    from .toolsearchresultdelta import (
+        ToolSearchResultDelta,
+        ToolSearchResultDeltaTypedDict,
+    )
+    from .toolsearchresultstep import ToolSearchResultStep, ToolSearchResultStepParam
     from .transcriptionconfig import (
         TranscriptionConfig,
         TranscriptionConfigMode,
@@ -421,6 +541,14 @@ if TYPE_CHECKING:
     )
     from .urlcontextresultstep import URLContextResultStep, URLContextResultStepParam
     from .usage import Usage, UsageTypedDict
+    from .useractioninput import (
+        UserActionInput,
+        UserActionInputTypedDict,
+        UserActionKey,
+        UserActionTarget,
+        UserActionTargetTypedDict,
+        UserActionType,
+    )
     from .userinputstep import UserInputStep, UserInputStepParam
     from .verbatimtranscriptionmode import (
         VerbatimTranscriptionMode,
@@ -446,6 +574,14 @@ if TYPE_CHECKING:
     )
     from .webhookconfig import WebhookConfig, WebhookConfigParam
     from .wordinfo import WordInfo, WordInfoParam
+    from .worldpromptcontent import WorldPromptContent, WorldPromptContentTypedDict
+    from .worldreferenceimage import WorldReferenceImage, WorldReferenceImageTypedDict
+    from .worldsetupevent import (
+        WorldPrompt,
+        WorldPromptTypedDict,
+        WorldSetupEvent,
+        WorldSetupEventTypedDict,
+    )
 
 __all__ = [
     "AgentOption",
@@ -467,10 +603,25 @@ __all__ = [
     "AudioDelta",
     "AudioDeltaMimeType",
     "AudioDeltaTypedDict",
+    "AudioMediaProcessing",
+    "AudioMediaProcessingParam",
+    "AudioProcessing",
+    "AudioProcessingEnum",
+    "AudioProcessingParam",
     "AudioResponseFormat",
     "AudioResponseFormatDelivery",
     "AudioResponseFormatMimeType",
     "AudioResponseFormatParam",
+    "AudioStaticMediaProcessing",
+    "AudioStaticMediaProcessingParam",
+    "CancelInteractionEvent",
+    "CancelInteractionEventTypedDict",
+    "ClientEvent",
+    "ClientEventBatch",
+    "ClientEventBatchTypedDict",
+    "ClientEventList",
+    "ClientEventListTypedDict",
+    "ClientEventTypedDict",
     "CodeExecution",
     "CodeExecutionCallArguments",
     "CodeExecutionCallArgumentsParam",
@@ -487,8 +638,12 @@ __all__ = [
     "CodeExecutionResultStepResultParam",
     "CodeMenderAgentConfig",
     "CodeMenderAgentConfigParam",
+    "CompleteInteractionEvent",
+    "CompleteInteractionEventTypedDict",
     "ComputerUse",
     "ComputerUseParam",
+    "ConnectInteractionEvent",
+    "ConnectInteractionEventTypedDict",
     "Content",
     "ContentParam",
     "CreateAgentInteraction",
@@ -499,7 +654,11 @@ __all__ = [
     "CreateAgentInteractionParam",
     "CreateAgentInteractionResponseFormat",
     "CreateAgentInteractionResponseFormatParam",
+    "CreateInteractionEvent",
+    "CreateInteractionEventTypedDict",
     "CreateModelInteraction",
+    "CreateModelInteractionCacheControl",
+    "CreateModelInteractionCacheControlParam",
     "CreateModelInteractionEnvironment",
     "CreateModelInteractionEnvironmentParam",
     "CreateModelInteractionParam",
@@ -509,12 +668,21 @@ __all__ = [
     "DeepResearchAgentConfigParam",
     "Disabled",
     "DisabledSafetyPolicy",
+    "DisconnectEvent",
+    "DisconnectEventTypedDict",
     "DocumentContent",
     "DocumentContentMimeType",
     "DocumentContentParam",
     "DocumentDelta",
     "DocumentDeltaMimeType",
     "DocumentDeltaTypedDict",
+    "DocumentMediaProcessing",
+    "DocumentMediaProcessingParam",
+    "DocumentProcessing",
+    "DocumentProcessingEnum",
+    "DocumentProcessingParam",
+    "DocumentStaticMediaProcessing",
+    "DocumentStaticMediaProcessingParam",
     "DynamicAgentConfig",
     "DynamicAgentConfigParam",
     "Empty",
@@ -525,6 +693,7 @@ __all__ = [
     "EnvVarParam",
     "Environment",
     "EnvironmentEnum",
+    "EnvironmentMode",
     "EnvironmentNetworkEgressAllowlist",
     "EnvironmentNetworkEgressAllowlistParam",
     "EnvironmentParam",
@@ -534,6 +703,7 @@ __all__ = [
     "ErrorTypedDict",
     "ExaAISearchConfig",
     "ExaAISearchConfigParam",
+    "Execution",
     "FileCitation",
     "FileCitationParam",
     "FileContent",
@@ -614,27 +784,48 @@ __all__ = [
     "HarmCategory",
     "HybridSearch",
     "HybridSearchParam",
+    "ImageAnnotation",
+    "ImageAnnotationDelta",
+    "ImageAnnotationDeltaTypedDict",
+    "ImageAnnotationParam",
+    "ImageBackground",
     "ImageConfig",
     "ImageConfigAspectRatio",
     "ImageConfigImageSize",
     "ImageConfigParam",
+    "ImageConfigTask",
     "ImageContent",
     "ImageContentMimeType",
     "ImageContentParam",
     "ImageDelta",
     "ImageDeltaMimeType",
     "ImageDeltaTypedDict",
+    "ImageMetadata",
+    "ImageMetadataParam",
+    "ImageReferenceType",
     "ImageResponseFormat",
     "ImageResponseFormatAspectRatio",
     "ImageResponseFormatDelivery",
     "ImageResponseFormatImageSize",
     "ImageResponseFormatMimeType",
     "ImageResponseFormatParam",
+    "ImageURLCitation",
+    "ImageURLCitationParam",
+    "InputEvent",
+    "InputEventTypedDict",
     "Interaction",
     "InteractionAgentConfig",
     "InteractionAgentConfigTypedDict",
+    "InteractionAuthToken",
+    "InteractionAuthTokenCreateParams",
+    "InteractionAuthTokenCreateParamsParam",
+    "InteractionAuthTokenTypedDict",
+    "InteractionCancelledEvent",
+    "InteractionCancelledEventTypedDict",
     "InteractionCompletedEvent",
     "InteractionCompletedEventTypedDict",
+    "InteractionConnectedEvent",
+    "InteractionConnectedEventTypedDict",
     "InteractionCreatedEvent",
     "InteractionCreatedEventTypedDict",
     "InteractionEnvironment",
@@ -656,6 +847,10 @@ __all__ = [
     "InteractionsInput",
     "InteractionsInputParam",
     "Language",
+    "LiveInteractionCompletedEvent",
+    "LiveInteractionCompletedEventTypedDict",
+    "LiveInteractionCreatedEvent",
+    "LiveInteractionCreatedEventTypedDict",
     "MCPServer",
     "MCPServerParam",
     "MCPServerToolCallDelta",
@@ -682,13 +877,18 @@ __all__ = [
     "ModalityTokensTypedDict",
     "Mode",
     "Model",
+    "ModelInteractionCacheControlEnum",
     "ModelOutputStep",
     "ModelOutputStepParam",
     "Network",
     "NetworkEnum",
     "NetworkParam",
+    "PageProcessingOptions",
+    "PageProcessingOptionsContentLayer",
+    "PageProcessingOptionsParam",
     "ParallelAISearchConfig",
     "ParallelAISearchConfigParam",
+    "PersonGeneration",
     "PlaceCitation",
     "PlaceCitationParam",
     "Processing",
@@ -702,6 +902,7 @@ __all__ = [
     "ProcessingResultDeltaTypedDict",
     "ProcessingResultStep",
     "ProcessingResultStepParam",
+    "ProminentPeople",
     "RagResource",
     "RagResourceParam",
     "RagRetrievalConfig",
@@ -712,6 +913,9 @@ __all__ = [
     "RankServiceParam",
     "Ranking",
     "RankingParam",
+    "RequestCacheControl",
+    "RequestCacheControlMode",
+    "RequestCacheControlParam",
     "Resolution",
     "ResponseFormat",
     "ResponseFormatParam",
@@ -735,6 +939,8 @@ __all__ = [
     "ReviewSnippetParam",
     "SafetySetting",
     "SafetySettingParam",
+    "ServerEvent",
+    "ServerEventTypedDict",
     "ServiceTier",
     "SessionConfig",
     "SessionConfigParam",
@@ -751,7 +957,11 @@ __all__ = [
     "SpeechConfigParam",
     "SpeechConfigUnion",
     "SpeechConfigUnionParam",
+    "SpreadsheetProcessingOptions",
+    "SpreadsheetProcessingOptionsContentLayer",
+    "SpreadsheetProcessingOptionsParam",
     "StaticMediaProcessing",
+    "StaticMediaProcessingContentLayer",
     "StaticMediaProcessingParam",
     "Status",
     "StatusParam",
@@ -767,6 +977,8 @@ __all__ = [
     "StepStartTypedDict",
     "StepStop",
     "StepStopTypedDict",
+    "SystemInputStep",
+    "SystemInputStepParam",
     "Task",
     "TextAnnotationDelta",
     "TextAnnotationDeltaTypedDict",
@@ -774,6 +986,7 @@ __all__ = [
     "TextContentParam",
     "TextDelta",
     "TextDeltaTypedDict",
+    "TextNormalization",
     "TextResponseFormat",
     "TextResponseFormatMimeType",
     "TextResponseFormatParam",
@@ -795,6 +1008,18 @@ __all__ = [
     "ToolChoiceParam",
     "ToolChoiceType",
     "ToolParam",
+    "ToolSearch",
+    "ToolSearchCallDelta",
+    "ToolSearchCallDeltaTypedDict",
+    "ToolSearchCallStep",
+    "ToolSearchCallStepArguments",
+    "ToolSearchCallStepArgumentsParam",
+    "ToolSearchCallStepParam",
+    "ToolSearchParam",
+    "ToolSearchResultDelta",
+    "ToolSearchResultDeltaTypedDict",
+    "ToolSearchResultStep",
+    "ToolSearchResultStepParam",
     "TranscriptionConfig",
     "TranscriptionConfigMode",
     "TranscriptionConfigModeEnum",
@@ -824,6 +1049,7 @@ __all__ = [
     "UnknownAnnotation",
     "UnknownContent",
     "UnknownFunctionResultSubcontent",
+    "UnknownImageAnnotation",
     "UnknownInteractionAgentConfig",
     "UnknownInteractionSSEEvent",
     "UnknownStep",
@@ -833,6 +1059,12 @@ __all__ = [
     "UnknownTranscriptionMode",
     "Usage",
     "UsageTypedDict",
+    "UserActionInput",
+    "UserActionInputTypedDict",
+    "UserActionKey",
+    "UserActionTarget",
+    "UserActionTargetTypedDict",
+    "UserActionType",
     "UserInputStep",
     "UserInputStepParam",
     "VerbatimTranscriptionMode",
@@ -856,6 +1088,14 @@ __all__ = [
     "WebhookConfigParam",
     "WordInfo",
     "WordInfoParam",
+    "WorldPrompt",
+    "WorldPromptContent",
+    "WorldPromptContentTypedDict",
+    "WorldPromptTypedDict",
+    "WorldReferenceImage",
+    "WorldReferenceImageTypedDict",
+    "WorldSetupEvent",
+    "WorldSetupEventTypedDict",
 ]
 
 _dynamic_imports: dict[str, str] = {
@@ -876,13 +1116,28 @@ _dynamic_imports: dict[str, str] = {
     "AudioContent": ".audiocontent",
     "AudioContentMimeType": ".audiocontent",
     "AudioContentParam": ".audiocontent",
+    "AudioProcessing": ".audiocontent",
+    "AudioProcessingEnum": ".audiocontent",
+    "AudioProcessingParam": ".audiocontent",
     "AudioDelta": ".audiodelta",
     "AudioDeltaMimeType": ".audiodelta",
     "AudioDeltaTypedDict": ".audiodelta",
+    "AudioMediaProcessing": ".audiomediaprocessing",
+    "AudioMediaProcessingParam": ".audiomediaprocessing",
     "AudioResponseFormat": ".audioresponseformat",
     "AudioResponseFormatDelivery": ".audioresponseformat",
     "AudioResponseFormatMimeType": ".audioresponseformat",
     "AudioResponseFormatParam": ".audioresponseformat",
+    "AudioStaticMediaProcessing": ".audiostaticmediaprocessing",
+    "AudioStaticMediaProcessingParam": ".audiostaticmediaprocessing",
+    "CancelInteractionEvent": ".cancelinteractionevent",
+    "CancelInteractionEventTypedDict": ".cancelinteractionevent",
+    "ClientEvent": ".clientevent",
+    "ClientEventTypedDict": ".clientevent",
+    "ClientEventBatch": ".clienteventbatch",
+    "ClientEventBatchTypedDict": ".clienteventbatch",
+    "ClientEventList": ".clienteventlist",
+    "ClientEventListTypedDict": ".clienteventlist",
     "CodeExecution": ".codeexecution",
     "CodeExecutionParam": ".codeexecution",
     "CodeExecutionCallArguments": ".codeexecutioncallarguments",
@@ -900,10 +1155,14 @@ _dynamic_imports: dict[str, str] = {
     "CodeExecutionResultStepResultParam": ".codeexecutionresultstep",
     "CodeMenderAgentConfig": ".codemenderagentconfig",
     "CodeMenderAgentConfigParam": ".codemenderagentconfig",
+    "CompleteInteractionEvent": ".completeinteractionevent",
+    "CompleteInteractionEventTypedDict": ".completeinteractionevent",
     "ComputerUse": ".computeruse",
     "ComputerUseParam": ".computeruse",
     "DisabledSafetyPolicy": ".computeruse",
     "EnvironmentEnum": ".computeruse",
+    "ConnectInteractionEvent": ".connectinteractionevent",
+    "ConnectInteractionEventTypedDict": ".connectinteractionevent",
     "Content": ".content",
     "ContentParam": ".content",
     "UnknownContent": ".content",
@@ -915,21 +1174,35 @@ _dynamic_imports: dict[str, str] = {
     "CreateAgentInteractionParam": ".createagentinteraction",
     "CreateAgentInteractionResponseFormat": ".createagentinteraction",
     "CreateAgentInteractionResponseFormatParam": ".createagentinteraction",
+    "CreateInteractionEvent": ".createinteractionevent",
+    "CreateInteractionEventTypedDict": ".createinteractionevent",
     "CreateModelInteraction": ".createmodelinteraction",
+    "CreateModelInteractionCacheControl": ".createmodelinteraction",
+    "CreateModelInteractionCacheControlParam": ".createmodelinteraction",
     "CreateModelInteractionEnvironment": ".createmodelinteraction",
     "CreateModelInteractionEnvironmentParam": ".createmodelinteraction",
     "CreateModelInteractionParam": ".createmodelinteraction",
     "CreateModelInteractionResponseFormat": ".createmodelinteraction",
     "CreateModelInteractionResponseFormatParam": ".createmodelinteraction",
+    "ModelInteractionCacheControlEnum": ".createmodelinteraction",
     "DeepResearchAgentConfig": ".deepresearchagentconfig",
     "DeepResearchAgentConfigParam": ".deepresearchagentconfig",
     "Visualization": ".deepresearchagentconfig",
+    "DisconnectEvent": ".disconnectevent",
+    "DisconnectEventTypedDict": ".disconnectevent",
     "DocumentContent": ".documentcontent",
     "DocumentContentMimeType": ".documentcontent",
     "DocumentContentParam": ".documentcontent",
+    "DocumentProcessing": ".documentcontent",
+    "DocumentProcessingEnum": ".documentcontent",
+    "DocumentProcessingParam": ".documentcontent",
     "DocumentDelta": ".documentdelta",
     "DocumentDeltaMimeType": ".documentdelta",
     "DocumentDeltaTypedDict": ".documentdelta",
+    "DocumentMediaProcessing": ".documentmediaprocessing",
+    "DocumentMediaProcessingParam": ".documentmediaprocessing",
+    "DocumentStaticMediaProcessing": ".documentstaticmediaprocessing",
+    "DocumentStaticMediaProcessingParam": ".documentstaticmediaprocessing",
     "DynamicAgentConfig": ".dynamicagentconfig",
     "DynamicAgentConfigParam": ".dynamicagentconfig",
     "Empty": ".empty",
@@ -941,6 +1214,7 @@ _dynamic_imports: dict[str, str] = {
     "Network": ".environment",
     "NetworkEnum": ".environment",
     "NetworkParam": ".environment",
+    "EnvironmentMode": ".environmentmode",
     "Allowlist": ".environmentnetworkegressallowlist",
     "AllowlistParam": ".environmentnetworkegressallowlist",
     "Disabled": ".environmentnetworkegressallowlist",
@@ -1040,22 +1314,38 @@ _dynamic_imports: dict[str, str] = {
     "HarmCategory": ".harmcategory",
     "HybridSearch": ".hybridsearch",
     "HybridSearchParam": ".hybridsearch",
+    "ImageAnnotation": ".imageannotation",
+    "ImageAnnotationParam": ".imageannotation",
+    "UnknownImageAnnotation": ".imageannotation",
+    "ImageAnnotationDelta": ".imageannotationdelta",
+    "ImageAnnotationDeltaTypedDict": ".imageannotationdelta",
     "ImageConfig": ".imageconfig",
     "ImageConfigAspectRatio": ".imageconfig",
     "ImageConfigImageSize": ".imageconfig",
     "ImageConfigParam": ".imageconfig",
+    "ImageConfigTask": ".imageconfig",
+    "PersonGeneration": ".imageconfig",
+    "ProminentPeople": ".imageconfig",
     "ImageContent": ".imagecontent",
     "ImageContentMimeType": ".imagecontent",
     "ImageContentParam": ".imagecontent",
     "ImageDelta": ".imagedelta",
     "ImageDeltaMimeType": ".imagedelta",
     "ImageDeltaTypedDict": ".imagedelta",
+    "ImageMetadata": ".imagemetadata",
+    "ImageMetadataParam": ".imagemetadata",
+    "ImageReferenceType": ".imagemetadata",
+    "ImageBackground": ".imageresponseformat",
     "ImageResponseFormat": ".imageresponseformat",
     "ImageResponseFormatAspectRatio": ".imageresponseformat",
     "ImageResponseFormatDelivery": ".imageresponseformat",
     "ImageResponseFormatImageSize": ".imageresponseformat",
     "ImageResponseFormatMimeType": ".imageresponseformat",
     "ImageResponseFormatParam": ".imageresponseformat",
+    "ImageURLCitation": ".imageurlcitation",
+    "ImageURLCitationParam": ".imageurlcitation",
+    "InputEvent": ".inputevent",
+    "InputEventTypedDict": ".inputevent",
     "Interaction": ".interaction",
     "InteractionAgentConfig": ".interaction",
     "InteractionAgentConfigTypedDict": ".interaction",
@@ -1066,8 +1356,16 @@ _dynamic_imports: dict[str, str] = {
     "InteractionStatus": ".interaction",
     "InteractionTypedDict": ".interaction",
     "UnknownInteractionAgentConfig": ".interaction",
+    "InteractionAuthToken": ".interactionauthtoken",
+    "InteractionAuthTokenTypedDict": ".interactionauthtoken",
+    "InteractionAuthTokenCreateParams": ".interactionauthtokencreateparams",
+    "InteractionAuthTokenCreateParamsParam": ".interactionauthtokencreateparams",
+    "InteractionCancelledEvent": ".interactioncancelledevent",
+    "InteractionCancelledEventTypedDict": ".interactioncancelledevent",
     "InteractionCompletedEvent": ".interactioncompletedevent",
     "InteractionCompletedEventTypedDict": ".interactioncompletedevent",
+    "InteractionConnectedEvent": ".interactionconnectedevent",
+    "InteractionConnectedEventTypedDict": ".interactionconnectedevent",
     "InteractionCreatedEvent": ".interactioncreatedevent",
     "InteractionCreatedEventTypedDict": ".interactioncreatedevent",
     "InteractionsInput": ".interactionsinput",
@@ -1083,6 +1381,10 @@ _dynamic_imports: dict[str, str] = {
     "InteractionStatusUpdate": ".interactionstatusupdate",
     "InteractionStatusUpdateStatus": ".interactionstatusupdate",
     "InteractionStatusUpdateTypedDict": ".interactionstatusupdate",
+    "LiveInteractionCompletedEvent": ".liveinteractioncompletedevent",
+    "LiveInteractionCompletedEventTypedDict": ".liveinteractioncompletedevent",
+    "LiveInteractionCreatedEvent": ".liveinteractioncreatedevent",
+    "LiveInteractionCreatedEventTypedDict": ".liveinteractioncreatedevent",
     "MCPServer": ".mcpserver",
     "MCPServerParam": ".mcpserver",
     "MCPServerToolCallDelta": ".mcpservertoolcalldelta",
@@ -1109,6 +1411,9 @@ _dynamic_imports: dict[str, str] = {
     "Model": ".model",
     "ModelOutputStep": ".modeloutputstep",
     "ModelOutputStepParam": ".modeloutputstep",
+    "PageProcessingOptions": ".pageprocessingoptions",
+    "PageProcessingOptionsContentLayer": ".pageprocessingoptions",
+    "PageProcessingOptionsParam": ".pageprocessingoptions",
     "ParallelAISearchConfig": ".parallelaisearchconfig",
     "ParallelAISearchConfigParam": ".parallelaisearchconfig",
     "PlaceCitation": ".placecitation",
@@ -1131,6 +1436,9 @@ _dynamic_imports: dict[str, str] = {
     "RankingParam": ".ranking",
     "RankService": ".rankservice",
     "RankServiceParam": ".rankservice",
+    "RequestCacheControl": ".requestcachecontrol",
+    "RequestCacheControlMode": ".requestcachecontrol",
+    "RequestCacheControlParam": ".requestcachecontrol",
     "ResponseFormat": ".responseformat",
     "ResponseFormatParam": ".responseformat",
     "ResponseModality": ".responsemodality",
@@ -1155,6 +1463,8 @@ _dynamic_imports: dict[str, str] = {
     "SafetySetting": ".safetysetting",
     "SafetySettingParam": ".safetysetting",
     "Threshold": ".safetysetting",
+    "ServerEvent": ".serverevent",
+    "ServerEventTypedDict": ".serverevent",
     "ServiceTier": ".servicetier",
     "SessionConfig": ".sessionconfig",
     "SessionConfigParam": ".sessionconfig",
@@ -1165,11 +1475,16 @@ _dynamic_imports: dict[str, str] = {
     "SourceType": ".source",
     "SpeakerConfig": ".speakerconfig",
     "SpeakerConfigParam": ".speakerconfig",
+    "TextNormalization": ".speakerconfig",
     "SpeechAnnotation": ".speechannotation",
     "SpeechAnnotationParam": ".speechannotation",
     "SpeechConfig": ".speechconfig",
     "SpeechConfigParam": ".speechconfig",
+    "SpreadsheetProcessingOptions": ".spreadsheetprocessingoptions",
+    "SpreadsheetProcessingOptionsContentLayer": ".spreadsheetprocessingoptions",
+    "SpreadsheetProcessingOptionsParam": ".spreadsheetprocessingoptions",
     "StaticMediaProcessing": ".staticmediaprocessing",
+    "StaticMediaProcessingContentLayer": ".staticmediaprocessing",
     "StaticMediaProcessingParam": ".staticmediaprocessing",
     "Status": ".status",
     "StatusParam": ".status",
@@ -1187,6 +1502,8 @@ _dynamic_imports: dict[str, str] = {
     "StepStartTypedDict": ".stepstart",
     "StepStop": ".stepstop",
     "StepStopTypedDict": ".stepstop",
+    "SystemInputStep": ".systeminputstep",
+    "SystemInputStepParam": ".systeminputstep",
     "TextAnnotationDelta": ".textannotationdelta",
     "TextAnnotationDeltaTypedDict": ".textannotationdelta",
     "TextContent": ".textcontent",
@@ -1213,6 +1530,19 @@ _dynamic_imports: dict[str, str] = {
     "ToolChoiceConfig": ".toolchoiceconfig",
     "ToolChoiceConfigParam": ".toolchoiceconfig",
     "ToolChoiceType": ".toolchoicetype",
+    "Execution": ".toolsearch",
+    "ToolSearch": ".toolsearch",
+    "ToolSearchParam": ".toolsearch",
+    "ToolSearchCallDelta": ".toolsearchcalldelta",
+    "ToolSearchCallDeltaTypedDict": ".toolsearchcalldelta",
+    "ToolSearchCallStep": ".toolsearchcallstep",
+    "ToolSearchCallStepParam": ".toolsearchcallstep",
+    "ToolSearchCallStepArguments": ".toolsearchcallsteparguments",
+    "ToolSearchCallStepArgumentsParam": ".toolsearchcallsteparguments",
+    "ToolSearchResultDelta": ".toolsearchresultdelta",
+    "ToolSearchResultDeltaTypedDict": ".toolsearchresultdelta",
+    "ToolSearchResultStep": ".toolsearchresultstep",
+    "ToolSearchResultStepParam": ".toolsearchresultstep",
     "TranscriptionConfig": ".transcriptionconfig",
     "TranscriptionConfigMode": ".transcriptionconfig",
     "TranscriptionConfigModeEnum": ".transcriptionconfig",
@@ -1240,6 +1570,12 @@ _dynamic_imports: dict[str, str] = {
     "URLContextResultStepParam": ".urlcontextresultstep",
     "Usage": ".usage",
     "UsageTypedDict": ".usage",
+    "UserActionInput": ".useractioninput",
+    "UserActionInputTypedDict": ".useractioninput",
+    "UserActionKey": ".useractioninput",
+    "UserActionTarget": ".useractioninput",
+    "UserActionTargetTypedDict": ".useractioninput",
+    "UserActionType": ".useractioninput",
     "UserInputStep": ".userinputstep",
     "UserInputStepParam": ".userinputstep",
     "VerbatimTranscriptionMode": ".verbatimtranscriptionmode",
@@ -1267,6 +1603,14 @@ _dynamic_imports: dict[str, str] = {
     "WebhookConfigParam": ".webhookconfig",
     "WordInfo": ".wordinfo",
     "WordInfoParam": ".wordinfo",
+    "WorldPromptContent": ".worldpromptcontent",
+    "WorldPromptContentTypedDict": ".worldpromptcontent",
+    "WorldReferenceImage": ".worldreferenceimage",
+    "WorldReferenceImageTypedDict": ".worldreferenceimage",
+    "WorldPrompt": ".worldsetupevent",
+    "WorldPromptTypedDict": ".worldsetupevent",
+    "WorldSetupEvent": ".worldsetupevent",
+    "WorldSetupEventTypedDict": ".worldsetupevent",
 }
 
 

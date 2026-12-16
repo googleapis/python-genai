@@ -14,24 +14,23 @@
 #
 
 import collections
+import contextlib
+import json
 import logging
 import os
 import sys
 import typing
+from unittest import mock
 
 import pydantic
 import pytest
 
+from ... import _mcp_utils
 from ... import _transformers as t
+from ... import client as client_lib
 from ... import errors
 from ... import types
 from .. import pytest_helper
-
-
-import contextlib
-from unittest import mock
-import pytest
-from ... import _mcp_utils
 
 try:
   from mcp import types as mcp_types
@@ -697,13 +696,6 @@ test_table: list[pytest_helper.TestTableItem] = [
                 ),
             ),
         ),
-        exception_if_vertex=(
-            'parameter is only supported in Gemini Developer API mode'
-        ),
-        skip_in_private=(
-            'include_server_side_tool_invocations parameter is supported on'
-            ' Vertex AI in Private SDK'
-        ),
     ),
     pytest_helper.TestTableItem(
         name='test_include_server_side_tool_invocations_with_tool_call_echo',
@@ -721,7 +713,7 @@ test_table: list[pytest_helper.TestTableItem] = [
                         'parts': [
                             {
                                 'tool_call': {
-                                    'tool_type': 'GOOGLE_SEARCH',
+                                    'tool_type': 'GOOGLE_SEARCH_WEB',
                                     'args': {
                                         'query': 'why is the sky blue',
                                     },
@@ -729,7 +721,7 @@ test_table: list[pytest_helper.TestTableItem] = [
                             },
                             {
                                 'tool_response': {
-                                    'tool_type': 'GOOGLE_SEARCH',
+                                    'tool_type': 'GOOGLE_SEARCH_WEB',
                                     'response': {
                                         'result': (
                                             'The sky is blue because of'
@@ -763,9 +755,13 @@ test_table: list[pytest_helper.TestTableItem] = [
                 ),
             ),
         ),
-        exception_if_vertex=(
-            'parameter is only supported in Gemini Developer API mode'
-        ),
+        ignore_keys=[
+            'referenceId',
+            'searchResultMapping',
+            'siteName',
+            'origin',
+            'turnToken',
+        ],
     ),
 ]
 
@@ -804,10 +800,6 @@ def test_function_google_search(client):
     )
 
 
-@pytest.mark.skipif(
-    "config.getoption('--private')",
-    reason="include_server_side_tool_invocations is supported on Vertex AI in Private SDK",
-)
 def test_function_google_search_server_side_tool_invocations(client):
   contents = (
       'What is the weather in Buenos Aires? If it is raining, schedule a'
@@ -835,18 +827,13 @@ def test_function_google_search_server_side_tool_invocations(client):
           include_server_side_tool_invocations=True,
       ),
   )
-  with pytest_helper.exception_if_vertex(client, ValueError):
-    client.models.generate_content(
-        model='gemini-3.5-flash',
-        contents=contents,
-        config=config,
-    )
+  client.models.generate_content(
+      model='gemini-3.5-flash',
+      contents=contents,
+      config=config,
+  )
 
 
-@pytest.mark.skipif(
-    "config.getoption('--private')",
-    reason="include_server_side_tool_invocations is supported on Vertex AI in Private SDK",
-)
 def test_function_google_search_server_side_tool_invocations_one_tool(client):
   contents = (
       'What is the weather in Buenos Aires? If it is raining, schedule a'
@@ -872,12 +859,11 @@ def test_function_google_search_server_side_tool_invocations_one_tool(client):
           include_server_side_tool_invocations=True,
       ),
   )
-  with pytest_helper.exception_if_vertex(client, ValueError):
-    client.models.generate_content(
-        model='gemini-3.5-flash',
-        contents=contents,
-        config=config,
-    )
+  client.models.generate_content(
+      model='gemini-3.5-flash',
+      contents=contents,
+      config=config,
+  )
 
 
 def test_google_search_stream(client):
@@ -2260,3 +2246,43 @@ def test_stream_afc_thoughts(client):
   assert function_calls[0].name == 'add_numbers'
   assert function_calls[0].args == {'a': 1234567.89, 'b': 9876543.21}
   assert len(text_chunks) == 1
+
+
+def test_tool_config_serializes_camel_case(
+    use_vertex, replays_prefix, http_options
+):
+  del replays_prefix, http_options
+  mock_client = client_lib.Client(vertexai=use_vertex, api_key='fake-key')
+  captured: list[dict[str, typing.Any]] = []
+
+  def fake_request(http_method, path, request_dict, http_opts=None):
+    del http_method, path, http_opts
+    captured.append(request_dict)
+    return types.HttpResponse(headers={}, body=json.dumps({'candidates': []}))
+
+  with mock.patch.object(
+      mock_client._api_client, 'request', side_effect=fake_request
+  ):
+    mock_client.models.generate_content(
+        model='gemini-2.5-flash',
+        contents='hello',
+        config=types.GenerateContentConfig(
+            tool_config=types.ToolConfig(
+                function_calling_config=types.FunctionCallingConfig(
+                    mode=types.FunctionCallingConfigMode.NONE
+                ),
+                retrieval_config=types.RetrievalConfig(
+                    lat_lng=types.LatLng(latitude=37.4, longitude=-122.1)
+                ),
+                include_server_side_tool_invocations=True,
+            )
+        ),
+    )
+
+  assert len(captured) == 1
+  tool_config = captured[0]['toolConfig']
+  assert tool_config['functionCallingConfig'] == {'mode': 'NONE'}
+  assert tool_config['retrievalConfig'] == {
+      'lat_lng': {'latitude': 37.4, 'longitude': -122.1}
+  }
+  assert tool_config['includeServerSideToolInvocations'] is True

@@ -32,6 +32,14 @@ from .pagers import AsyncPager, Pager
 logger = logging.getLogger('google_genai.tunings')
 
 
+def _ToolType_to_vertex_enum_validate(enum_value: Any) -> None:
+  if enum_value in set(['FILE_SEARCH']):
+    raise ValueError(
+        f'{enum_value} enum value is only supported in Gemini Developer API'
+        ' mode, not in Gemini Enterprise Agent Platform mode.'
+    )
+
+
 def _AutoraterConfig_from_vertex(
     from_object: Union[dict[str, Any], object],
     parent_object: Optional[dict[str, Any]] = None,
@@ -1087,64 +1095,6 @@ def _EvaluationConfig_to_vertex(
   return to_object
 
 
-def _FunctionResponsePart_to_vertex(
-    from_object: Union[dict[str, Any], object],
-    parent_object: Optional[dict[str, Any]] = None,
-    root_object: Optional[Union[dict[str, Any], object]] = None,
-) -> dict[str, Any]:
-  to_object: dict[str, Any] = {}
-  if getv(from_object, ['inline_data']) is not None:
-    setv(to_object, ['inlineData'], getv(from_object, ['inline_data']))
-
-  if getv(from_object, ['file_data']) is not None:
-    setv(to_object, ['fileData'], getv(from_object, ['file_data']))
-
-  if getv(from_object, ['media_processing']) is not None:
-    raise ValueError(
-        'media_processing parameter is only supported in Gemini Developer API'
-        ' mode, not in Gemini Enterprise Agent Platform mode.'
-    )
-
-  return to_object
-
-
-def _FunctionResponse_to_vertex(
-    from_object: Union[dict[str, Any], object],
-    parent_object: Optional[dict[str, Any]] = None,
-    root_object: Optional[Union[dict[str, Any], object]] = None,
-) -> dict[str, Any]:
-  to_object: dict[str, Any] = {}
-  if getv(from_object, ['will_continue']) is not None:
-    raise ValueError(
-        'will_continue parameter is only supported in Gemini Developer API'
-        ' mode, not in Gemini Enterprise Agent Platform mode.'
-    )
-
-  if getv(from_object, ['scheduling']) is not None:
-    setv(to_object, ['scheduling'], getv(from_object, ['scheduling']))
-
-  if getv(from_object, ['parts']) is not None:
-    setv(
-        to_object,
-        ['parts'],
-        [
-            _FunctionResponsePart_to_vertex(item, to_object, root_object)
-            for item in getv(from_object, ['parts'])
-        ],
-    )
-
-  if getv(from_object, ['id']) is not None:
-    setv(to_object, ['id'], getv(from_object, ['id']))
-
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
-
-  if getv(from_object, ['response']) is not None:
-    setv(to_object, ['response'], getv(from_object, ['response']))
-
-  return to_object
-
-
 def _GenerationConfig_from_vertex(
     from_object: Union[dict[str, Any], object],
     parent_object: Optional[dict[str, Any]] = None,
@@ -1582,9 +1532,7 @@ def _Part_to_vertex(
     setv(
         to_object,
         ['functionResponse'],
-        _FunctionResponse_to_vertex(
-            getv(from_object, ['function_response']), to_object, root_object
-        ),
+        getv(from_object, ['function_response']),
     )
 
   if getv(from_object, ['inline_data']) is not None:
@@ -1607,15 +1555,21 @@ def _Part_to_vertex(
     setv(to_object, ['videoMetadata'], getv(from_object, ['video_metadata']))
 
   if getv(from_object, ['tool_call']) is not None:
-    raise ValueError(
-        'tool_call parameter is only supported in Gemini Developer API mode,'
-        ' not in Gemini Enterprise Agent Platform mode.'
+    setv(
+        to_object,
+        ['toolCall'],
+        _ToolCall_to_vertex(
+            getv(from_object, ['tool_call']), to_object, root_object
+        ),
     )
 
   if getv(from_object, ['tool_response']) is not None:
-    raise ValueError(
-        'tool_response parameter is only supported in Gemini Developer API'
-        ' mode, not in Gemini Enterprise Agent Platform mode.'
+    setv(
+        to_object,
+        ['toolResponse'],
+        _ToolResponse_to_vertex(
+            getv(from_object, ['tool_response']), to_object, root_object
+        ),
     )
 
   if getv(from_object, ['part_metadata']) is not None:
@@ -1638,6 +1592,26 @@ def _Part_to_vertex(
 
   if getv(from_object, ['speech_metadata']) is not None:
     setv(to_object, ['speechMetadata'], getv(from_object, ['speech_metadata']))
+
+  if getv(from_object, ['document_metadata']) is not None:
+    setv(
+        to_object,
+        ['documentMetadata'],
+        getv(from_object, ['document_metadata']),
+    )
+
+  if getv(from_object, ['spreadsheet_metadata']) is not None:
+    setv(
+        to_object,
+        ['spreadsheetMetadata'],
+        getv(from_object, ['spreadsheet_metadata']),
+    )
+
+  if getv(from_object, ['audio_metadata']) is not None:
+    setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
+
+  if getv(from_object, ['image_metadata']) is not None:
+    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
 
   return to_object
 
@@ -1995,6 +1969,56 @@ def _SpeechConfig_to_vertex(
             root_object,
         ),
     )
+
+  if getv(from_object, ['text_normalization']) is not None:
+    raise ValueError(
+        'text_normalization parameter is only supported in Gemini Developer API'
+        ' mode, not in Gemini Enterprise Agent Platform mode.'
+    )
+
+  return to_object
+
+
+def _ToolCall_to_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+    root_object: Optional[Union[dict[str, Any], object]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['id']) is not None:
+    setv(to_object, ['id'], getv(from_object, ['id']))
+
+  if getv(from_object, ['tool_type']) is not None:
+    _ToolType_to_vertex_enum_validate(getv(from_object, ['tool_type']))
+    setv(to_object, ['toolType'], getv(from_object, ['tool_type']))
+
+  if getv(from_object, ['args']) is not None:
+    setv(to_object, ['args'], getv(from_object, ['args']))
+
+  if getv(from_object, ['tool_name']) is not None:
+    raise ValueError(
+        'tool_name parameter is only supported in Gemini Developer API mode,'
+        ' not in Gemini Enterprise Agent Platform mode.'
+    )
+
+  return to_object
+
+
+def _ToolResponse_to_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+    root_object: Optional[Union[dict[str, Any], object]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['id']) is not None:
+    setv(to_object, ['id'], getv(from_object, ['id']))
+
+  if getv(from_object, ['tool_type']) is not None:
+    _ToolType_to_vertex_enum_validate(getv(from_object, ['tool_type']))
+    setv(to_object, ['toolType'], getv(from_object, ['tool_type']))
+
+  if getv(from_object, ['response']) is not None:
+    setv(to_object, ['response'], getv(from_object, ['response']))
 
   return to_object
 
@@ -2481,6 +2505,13 @@ def _TuningJob_from_vertex(
 
   if getv(from_object, ['gcsMetricsUri']) is not None:
     setv(to_object, ['gcs_metrics_uri'], getv(from_object, ['gcsMetricsUri']))
+
+  if getv(from_object, ['omniLoraTuningSpec']) is not None:
+    setv(
+        to_object,
+        ['omni_lora_tuning_spec'],
+        getv(from_object, ['omniLoraTuningSpec']),
+    )
 
   return to_object
 
@@ -4108,7 +4139,7 @@ class _IpythonUtils:
   def _display_link(
       text: str, url: str, icon: Optional[str] = 'open_in_new'
   ) -> None:
-    """Creates and displays the link to open the Gemini Enterprise Agent Platform resource.
+    """Creates and displays the link to open the Gemini platform resource.
 
     Args:
       text: The text displayed on the clickable button.
@@ -4158,12 +4189,11 @@ class _IpythonUtils:
 
   @staticmethod
   def display_experiment_button(experiment: str, project: str) -> None:
-    """Function to generate a link bound to the Gemini Enterprise Agent Platform experiment.
+    """Function to generate a link bound to the Gemini platform experiment.
 
     Args:
-      experiment: The Gemini Enterprise Agent Platform experiment name. Example
-        format:
-          projects/{project_id}/locations/{location}/metadataStores/default/contexts/{experiment_name}
+      experiment: The Gemini platform experiment name. Example format:
+        projects/{project_id}/locations/{location}/metadataStores/default/contexts/{experiment_name}
       project: The project (alphanumeric) name.
     """
     if (
@@ -4189,11 +4219,10 @@ class _IpythonUtils:
 
   @staticmethod
   def display_model_tuning_button(tuning_job_resource: str) -> None:
-    """Function to generate a link bound to the Gemini Enterprise Agent Platform model tuning job.
+    """Function to generate a link bound to the Gemini platform model tuning job.
 
     Args:
-      tuning_job_resource: The Gemini Enterprise Agent Platform tuning job name.
-        Example format:
+      tuning_job_resource: The Gemini platform tuning job name. Example format:
         projects/{project_id}/locations/{location}/tuningJobs/{tuning_job_id}
     """
     if not _IpythonUtils.is_ipython_available():

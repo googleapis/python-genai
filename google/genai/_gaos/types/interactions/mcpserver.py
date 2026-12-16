@@ -29,7 +29,7 @@ from .allowedtools import AllowedTools, AllowedToolsParam
 import pydantic
 from pydantic import model_serializer
 from pydantic.functional_validators import AfterValidator
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, ClassVar, Dict, FrozenSet, List, Literal, Optional
 from typing_extensions import Annotated, NotRequired, TypedDict
 
 
@@ -38,6 +38,8 @@ class MCPServerParam(TypedDict):
 
     allowed_tools: NotRequired[List[AllowedToolsParam]]
     r"""The allowed tools."""
+    defer_loading: NotRequired[bool]
+    r"""If true, loading of tools on this MCP server is deferred."""
     headers: NotRequired[Dict[str, str]]
     r"""Optional: Fields for authentication headers, timeouts, etc., if needed."""
     name: NotRequired[str]
@@ -52,8 +54,13 @@ class MCPServerParam(TypedDict):
 class MCPServer(BaseModel):
     r"""A MCPServer is a server that can be called by the model to perform actions."""
 
+    _sensitive_fields: ClassVar[FrozenSet[str]] = frozenset({"headers"})
+
     allowed_tools: Optional[List[AllowedTools]] = None
     r"""The allowed tools."""
+
+    defer_loading: Optional[bool] = None
+    r"""If true, loading of tools on this MCP server is deferred."""
 
     headers: Optional[Dict[str, str]] = None
     r"""Optional: Fields for authentication headers, timeouts, etc., if needed."""
@@ -79,7 +86,9 @@ class MCPServer(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["allowed_tools", "headers", "name", "url"])
+        optional_fields = set(
+            ["allowed_tools", "defer_loading", "headers", "name", "url"]
+        )
         exclude_none = current_exclude_none()
         by_alias = current_by_alias()
         use_field_names = by_alias is False
