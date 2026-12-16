@@ -2706,6 +2706,364 @@ def test_api_websocket_error_hierarchy_and_exports():
     assert not hasattr(interactions_websocket, legacy_name)
 
 
+_PUBLIC_LIVE_MODEL_NAMES = (
+    "ActivityHandling",
+    "AudioActivityEnd",
+    "AudioActivityStart",
+    "AudioConfig",
+    "AudioConfigInputStream",
+    "AudioStream",
+    "AudioStreamAppend",
+    "AudioStreamStop",
+    "AudioTiming",
+    "EndOfSpeechSensitivity",
+    "FunctionBehavior",
+    "FunctionInvocation",
+    "FunctionResultEvent",
+    "InputDeliveryMode",
+    "InputMode",
+    "InteractionConfigUpdate",
+    "MediaActiveEvent",
+    "MediaActiveReason",
+    "MediaStandbyEvent",
+    "MediaStandbyReason",
+    "OutputAudioStreamAppend",
+    "OutputAudioStreamStart",
+    "OutputAudioStreamStop",
+    "OutputInterruptedEvent",
+    "ProactivityConfig",
+    "ReconnectionRequiredEvent",
+    "StandbyConfig",
+    "StartOfSpeechSensitivity",
+    "TranscriptEventDelta",
+    "TranscriptEventStart",
+    "TranscriptEventStop",
+    "TranscriptSource",
+    "TranscriptionType",
+    "UsageUpdateEvent",
+    "VadMode",
+    "VideoStreamAppend",
+)
+
+
+@pytest.mark.parametrize("name", _PUBLIC_LIVE_MODEL_NAMES)
+def test_live_models_are_exported_from_public_interactions(name):
+  assert name in interaction_types.__all__
+  assert name in public_interactions.__all__
+  assert hasattr(public_interactions, name)
+  if interaction_types.__name__.endswith("._gaos.types.interactions"):
+    assert getattr(public_interactions, name) is getattr(
+        interaction_types, name
+    )
+
+
+@pytest.mark.parametrize(
+    "payload, expected_type, expected_fields",
+    [
+        (
+            {
+                "event_type": "output.audio.start",
+                "stream_id": "out_0",
+                "mime_type": "audio/pcm;rate=24000",
+            },
+            interaction_types.OutputAudioStreamStart,
+            {"stream_id": "out_0", "mime_type": "audio/pcm;rate=24000"},
+        ),
+        (
+            {
+                "event_type": "output.audio.append",
+                "stream_id": "out_0",
+                "data": "AAA=",
+            },
+            interaction_types.OutputAudioStreamAppend,
+            {"stream_id": "out_0", "data": "AAA="},
+        ),
+        (
+            {"event_type": "output.audio.stop", "stream_id": "out_0"},
+            interaction_types.OutputAudioStreamStop,
+            {"stream_id": "out_0"},
+        ),
+        (
+            {
+                "event_type": "output.transcript.start",
+                "transcript_id": "tr_0",
+                "stream_id": "mic",
+                "source": "user",
+            },
+            interaction_types.TranscriptEventStart,
+            {"transcript_id": "tr_0", "stream_id": "mic", "source": "user"},
+        ),
+        (
+            {
+                "event_type": "output.transcript.delta",
+                "transcript_id": "tr_0",
+                "text": "whether",
+                "transcription_type": "interim",
+            },
+            interaction_types.TranscriptEventDelta,
+            {
+                "transcript_id": "tr_0",
+                "text": "whether",
+                "transcription_type": "interim",
+            },
+        ),
+        (
+            {"event_type": "output.transcript.stop", "transcript_id": "tr_0"},
+            interaction_types.TranscriptEventStop,
+            {"transcript_id": "tr_0"},
+        ),
+        (
+            {"event_type": "media.standby", "reason": "idle_timeout"},
+            interaction_types.MediaStandbyEvent,
+            {"reason": "idle_timeout"},
+        ),
+        (
+            {"event_type": "media.active", "reason": "speech_detected"},
+            interaction_types.MediaActiveEvent,
+            {"reason": "speech_detected"},
+        ),
+        (
+            {"event_type": "output.interrupted"},
+            interaction_types.OutputInterruptedEvent,
+            {},
+        ),
+        (
+            {"event_type": "interaction.requires_reconnection"},
+            interaction_types.ReconnectionRequiredEvent,
+            {},
+        ),
+        (
+            {
+                "event_type": "function_call",
+                "call_id": "call_1",
+                "name": "lookup_weather",
+                "arguments": {"city": "Mountain View"},
+            },
+            interaction_types.FunctionInvocation,
+            {
+                "call_id": "call_1",
+                "name": "lookup_weather",
+                "arguments": {"city": "Mountain View"},
+            },
+        ),
+        (
+            {
+                "event_type": "usage_update",
+                "total_tokens": 42,
+            },
+            interaction_types.UsageUpdateEvent,
+            {
+                "total_tokens": 42,
+            },
+        ),
+    ],
+)
+def test_parse_server_event_returns_typed_live_events(
+    payload, expected_type, expected_fields
+):
+  event = gaos_google_genai._parse_server_event(payload)
+
+  assert isinstance(event, expected_type)
+  assert event.event_type == payload["event_type"]
+  for field, value in expected_fields.items():
+    assert getattr(event, field) == value
+
+
+@pytest.mark.parametrize(
+    "payload, expected_type, field",
+    [
+        (
+            {
+                "event_type": "output.transcript.start",
+                "transcript_id": "tr_0",
+                "source": "narrator",
+            },
+            interaction_types.TranscriptEventStart,
+            "source",
+        ),
+        (
+            {
+                "event_type": "output.transcript.delta",
+                "transcript_id": "tr_0",
+                "text": "draft",
+                "transcription_type": "speculative",
+            },
+            interaction_types.TranscriptEventDelta,
+            "transcription_type",
+        ),
+        (
+            {"event_type": "media.standby", "reason": "future_reason"},
+            interaction_types.MediaStandbyEvent,
+            "reason",
+        ),
+        (
+            {"event_type": "media.active", "reason": "future_reason"},
+            interaction_types.MediaActiveEvent,
+            "reason",
+        ),
+    ],
+)
+def test_parse_server_event_accepts_unknown_open_enum_values(
+    payload, expected_type, field
+):
+  event = gaos_google_genai._parse_server_event(payload)
+
+  assert isinstance(event, expected_type)
+  assert getattr(event, field) == payload[field]
+  assert event.model_dump(mode="json", exclude_none=True) == payload
+
+
+@pytest.mark.asyncio
+async def test_create_interaction_event_sends_live_generation_config():
+  expected_frame = {
+      "event_type": "interaction.create",
+      "model": "gemini-3.8-live",
+      "input": "Seed history",
+      "input_mode": "silent",
+      "generation_config": {
+          "audio_config": {
+              "activity_handling": "start_of_activity_interrupts",
+              "end_of_speech_sensitivity": "low",
+              "prefix_padding_ms": 100,
+              "silence_duration_ms": 300,
+              "standby_config": {"idle_timeout_seconds": 15},
+              "start_of_speech_sensitivity": "high",
+              "vad_mode": "manual",
+          },
+          "proactivity_config": {
+              "proactive_audio": True,
+              "proactive_video": False,
+          },
+          "thinking_level": "low",
+      },
+  }
+  create_event = interaction_types.CreateInteractionEvent(
+      model="gemini-3.8-live",
+      input="Seed history",
+      input_mode="silent",
+      generation_config=interaction_types.GenerationConfig(
+          audio_config=interaction_types.AudioConfig(
+              activity_handling="start_of_activity_interrupts",
+              end_of_speech_sensitivity="low",
+              prefix_padding_ms=100,
+              silence_duration_ms=300,
+              standby_config=interaction_types.StandbyConfig(
+                  idle_timeout_seconds=15
+              ),
+              start_of_speech_sensitivity="high",
+              vad_mode="manual",
+          ),
+          proactivity_config=interaction_types.ProactivityConfig(
+              proactive_audio=True, proactive_video=False
+          ),
+          thinking_level="low",
+      ),
+  )
+  websocket = mock.AsyncMock()
+  connection = _new_connection(websocket)
+
+  await connection.send(create_event)
+
+  websocket.send.assert_awaited_once()
+  assert json.loads(websocket.send.await_args.args[0]) == expected_frame
+  round_tripped = interaction_types.CreateInteractionEvent.model_validate(
+      expected_frame
+  )
+  assert round_tripped == create_event
+  assert round_tripped.generation_config.audio_config.vad_mode == "manual"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "tools, expected_tools",
+    [
+        ([], []),
+        (
+            [
+                interaction_types.Function(
+                    name="lookup_weather",
+                    description="Looks up the weather.",
+                    parameters={
+                        "type": "object",
+                        "properties": {"city": {"type": "string"}},
+                    },
+                    behavior="non_blocking",
+                ),
+                interaction_types.Function(
+                    name="end_call", behavior="blocking"
+                ),
+            ],
+            [
+                {
+                    "type": "function",
+                    "name": "lookup_weather",
+                    "description": "Looks up the weather.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {"city": {"type": "string"}},
+                    },
+                    "behavior": "non_blocking",
+                },
+                {
+                    "type": "function",
+                    "name": "end_call",
+                    "behavior": "blocking",
+                },
+            ],
+        ),
+    ],
+)
+async def test_interaction_config_update_sends_and_round_trips_tools(
+    tools, expected_tools
+):
+  update = interaction_types.InteractionConfigUpdate(tools=tools)
+  websocket = mock.AsyncMock()
+  connection = _new_connection(websocket)
+
+  await connection.send(update)
+
+  websocket.send.assert_awaited_once()
+  frame = json.loads(websocket.send.await_args.args[0])
+  assert frame == {"event_type": "interaction.update", "tools": expected_tools}
+  round_tripped = interaction_types.InteractionConfigUpdate.model_validate(
+      frame
+  )
+  assert round_tripped == update
+  assert round_tripped.tools == tools
+
+
+def test_function_behavior_and_audio_timing_round_trip():
+  function = interaction_types.Function.model_validate(
+      {"type": "function", "name": "future_tool", "behavior": "future_mode"}
+  )
+  assert function.behavior == "future_mode"
+
+  timing_payload = {
+      "type": "audio_timing",
+      "step_index": 1,
+      "start_index": 0,
+      "end_index": 5,
+      "start_offset": "0.5s",
+      "end_offset": "1.25s",
+  }
+  timing = interaction_types.AudioTiming.model_validate(timing_payload)
+  assert timing.start_offset == "0.5s"
+  assert timing.end_offset == "1.25s"
+  assert timing.model_dump(mode="json", exclude_none=True) == timing_payload
+
+  usage_payload = {
+      "total_tokens": 42,
+      "total_audio_seconds": 3,
+      "total_audio_video_seconds": 0,
+      "total_standby_seconds": 7,
+  }
+  usage = interaction_types.Usage.model_validate(usage_payload)
+  assert usage.total_audio_seconds == 3
+  assert usage.total_audio_video_seconds == 0
+  assert usage.total_standby_seconds == 7
+  assert usage.model_dump(mode="json", exclude_none=True) == usage_payload
+
+
 def test_interactions_websocket_exposed_in_public_gaos():
   from ..._gaos import google_genai as public_google_genai
   assert hasattr(public_google_genai.AsyncGeminiNextGenInteractions, "connect")

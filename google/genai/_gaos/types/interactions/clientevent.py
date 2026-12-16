@@ -19,6 +19,10 @@
 
 from __future__ import annotations
 from ...utils import get_discriminator
+from .audioactivityend import AudioActivityEnd, AudioActivityEndTypedDict
+from .audioactivitystart import AudioActivityStart, AudioActivityStartTypedDict
+from .audiostreamappend import AudioStreamAppend, AudioStreamAppendTypedDict
+from .audiostreamstop import AudioStreamStop, AudioStreamStopTypedDict
 from .cancelinteractionevent import (
     CancelInteractionEvent,
     CancelInteractionEventTypedDict,
@@ -36,8 +40,14 @@ from .createinteractionevent import (
     CreateInteractionEventTypedDict,
 )
 from .disconnectevent import DisconnectEvent, DisconnectEventTypedDict
+from .functionresultevent import FunctionResultEvent, FunctionResultEventTypedDict
 from .inputevent import InputEvent, InputEventTypedDict
+from .interactionconfigupdate import (
+    InteractionConfigUpdate,
+    InteractionConfigUpdateTypedDict,
+)
 from .useractioninput import UserActionInput, UserActionInputTypedDict
+from .videostreamappend import VideoStreamAppend, VideoStreamAppendTypedDict
 from .worldsetupevent import WorldSetupEvent, WorldSetupEventTypedDict
 from pydantic import Discriminator, Tag
 from typing import Union
@@ -47,13 +57,20 @@ from typing_extensions import Annotated, TypeAliasType
 ClientEventTypedDict = TypeAliasType(
     "ClientEventTypedDict",
     Union[
+        DisconnectEventTypedDict,
+        AudioActivityStartTypedDict,
+        AudioStreamStopTypedDict,
         CancelInteractionEventTypedDict,
         CompleteInteractionEventTypedDict,
-        DisconnectEventTypedDict,
+        AudioActivityEndTypedDict,
+        AudioStreamAppendTypedDict,
         InputEventTypedDict,
+        InteractionConfigUpdateTypedDict,
         ConnectInteractionEventTypedDict,
         UserActionInputTypedDict,
         WorldSetupEventTypedDict,
+        FunctionResultEventTypedDict,
+        VideoStreamAppendTypedDict,
         CreateInteractionEventTypedDict,
     ],
 )
@@ -62,13 +79,20 @@ r"""Wrapper for client events to support flexible JSON payload formats."""
 
 ClientEvent = Annotated[
     Union[
+        Annotated[AudioActivityEnd, Tag("input.audio.activity_end")],
+        Annotated[AudioActivityStart, Tag("input.audio.activity_start")],
+        Annotated[AudioStreamAppend, Tag("input.audio.append")],
+        Annotated[AudioStreamStop, Tag("input.audio.stop")],
         Annotated[CancelInteractionEvent, Tag("interaction.cancel")],
         Annotated[CompleteInteractionEvent, Tag("interaction.complete")],
         Annotated[CreateInteractionEvent, Tag("interaction.create")],
         Annotated[DisconnectEvent, Tag("interaction.disconnect")],
+        Annotated[FunctionResultEvent, Tag("function_result")],
         Annotated[InputEvent, Tag("input")],
+        Annotated[InteractionConfigUpdate, Tag("interaction.update")],
         Annotated[ConnectInteractionEvent, Tag("interaction.connect")],
         Annotated[UserActionInput, Tag("user_action")],
+        Annotated[VideoStreamAppend, Tag("input.video.append")],
         Annotated[WorldSetupEvent, Tag("world_setup")],
     ],
     Discriminator(lambda m: get_discriminator(m, "event_type", "event_type")),

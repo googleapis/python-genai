@@ -91,6 +91,7 @@ class Interactions(BaseSDK):
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
@@ -127,6 +128,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -164,6 +166,7 @@ class Interactions(BaseSDK):
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
@@ -200,6 +203,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -391,6 +395,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -448,6 +453,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -488,6 +494,10 @@ class Interactions(BaseSDK):
             raise ValueError(
                 "Cannot supply both 'generation_config' and 'agent_config'."
             )
+        if "input_mode" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent'.")
+        if "input_mode" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent_config'.")
         if "model" in body_kwargs and "agent" in body_kwargs:
             raise ValueError("Cannot supply both 'model' and 'agent'.")
         if "model" in body_kwargs and "agent_config" in body_kwargs:
@@ -1412,6 +1422,7 @@ class AsyncInteractions(AsyncBaseSDK):
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
@@ -1448,6 +1459,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1485,6 +1497,7 @@ class AsyncInteractions(AsyncBaseSDK):
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
@@ -1521,6 +1534,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1712,6 +1726,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1769,6 +1784,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1809,6 +1825,10 @@ class AsyncInteractions(AsyncBaseSDK):
             raise ValueError(
                 "Cannot supply both 'generation_config' and 'agent_config'."
             )
+        if "input_mode" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent'.")
+        if "input_mode" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent_config'.")
         if "model" in body_kwargs and "agent" in body_kwargs:
             raise ValueError("Cannot supply both 'model' and 'agent'.")
         if "model" in body_kwargs and "agent_config" in body_kwargs:
