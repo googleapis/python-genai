@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.11.1](https://github.com/googleapis/python-genai/compare/v3.11.0...v3.11.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* Remove unused Live Interactions fields from generated GenAI SDKs ([1637d2d](https://github.com/googleapis/python-genai/commit/1637d2d412f1b17ee6e563c1b65bc2d415b29474))
+
+
+### Documentation
+
+* Update discovery doc ([e74a5bd](https://github.com/googleapis/python-genai/commit/e74a5bd516e9dcfaf267bf3e2c7b9fe8c5678f79))
+
 ## [3.11.0](https://github.com/googleapis/python-genai/compare/v3.10.0...v3.11.0) (2026-12-16)
 
 
