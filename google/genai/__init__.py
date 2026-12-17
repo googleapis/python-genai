@@ -16,11 +16,13 @@
 """Google Gen AI SDK"""
 
 import importlib
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
-from . import types
 from . import version
-from .client import Client
+
+if TYPE_CHECKING:
+  from . import types  # pylint: disable=g-import-not-at-top
+  from .client import Client  # pylint: disable=g-import-not-at-top
 
 
 __version__ = version.__version__
@@ -38,18 +40,59 @@ __all__ = [
     'webhooks',
 ]
 
+_LAZY_SUBMODULES = frozenset({
+    '_adapters',
+    '_api_client',
+    '_api_module',
+    '_base_transformers',
+    '_base_url',
+    '_common',
+    '_extra_utils',
+    '_live_converters',
+    '_mcp_utils',
+    '_operations_converters',
+    '_replay_api_client',
+    '_tokens_converters',
+    '_transformers',
+    'agents',
+    'batches',
+    'caches',
+    'chats',
+    'client',
+    'credentials',
+    'decisions',
+    'documents',
+    'environments',
+    'errors',
+    'file_search_stores',
+    'files',
+    'interactions',
+    'live',
+    'live_music',
+    'models',
+    'operations',
+    'pagers',
+    'tokens',
+    'triggers',
+    'tunings',
+    'types',
+    'voices',
+    'webhooks',
+})
+
 
 def __getattr__(name: str) -> Any:
-  if name in {
-      'agents',
-      'credentials',
-      'decisions',
-      'environments',
-      'interactions',
-      'triggers',
-      'webhooks',
-  }:
+  if name == 'Client':
+    from .client import Client  # pylint: disable=g-import-not-at-top
+
+    globals()['Client'] = Client
+    return Client
+  if name in _LAZY_SUBMODULES:
     module = importlib.import_module(f'.{name}', __name__)
     globals()[name] = module
     return module
   raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
+
+
+def __dir__() -> list[str]:  # pylint: disable=invalid-name
+  return sorted(set(globals()) | set(__all__))

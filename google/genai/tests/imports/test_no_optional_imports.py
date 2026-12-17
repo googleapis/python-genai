@@ -120,3 +120,78 @@ def test_library_can_be_imported_without_optional_dependencies():
 
   asyncio.run(_run_async())
   assert 'httpx' not in sys.modules
+
+
+def test_lazy_package_exports():
+  """Verifies genai package defers Client and submodule imports until access."""
+  import importlib  # pylint: disable=g-import-not-at-top
+  import importlib.util  # pylint: disable=g-import-not-at-top
+
+  if __package__ and __package__.count('.') >= 2:
+    pkg_name = __package__.rsplit('.', 2)[0]
+  elif 'genai' in sys.modules or importlib.util.find_spec('genai') is not None:
+    pkg_name = 'genai'
+  else:
+    pkg_name = 'google.genai'
+  tests_prefix = f'{pkg_name}.tests'
+
+  def _is_sdk_module(name: str) -> bool:
+    return name == pkg_name or (
+        name.startswith(f'{pkg_name}.')
+        and name != tests_prefix
+        and not name.startswith(f'{tests_prefix}.')
+    )
+
+  saved = {
+      k: sys.modules.pop(k) for k in list(sys.modules) if _is_sdk_module(k)
+  }
+  parent_name, _, leaf_name = pkg_name.rpartition('.')
+  parent_pkg = sys.modules.get(parent_name) if parent_name else None
+  had_parent_attr = parent_pkg is not None and leaf_name in parent_pkg.__dict__
+  saved_parent_attr = (
+      parent_pkg.__dict__[leaf_name] if had_parent_attr else None
+  )
+  try:
+    genai = importlib.import_module(pkg_name)
+    assert f'{pkg_name}.client' not in sys.modules
+    assert f'{pkg_name}.types' not in sys.modules
+    assert f'{pkg_name}.voices' not in sys.modules
+
+    for name in ('Client', 'types', 'interactions', 'voices'):
+      assert name in dir(genai)
+      assert name in genai.__all__
+
+    assert genai.types is sys.modules[f'{pkg_name}.types']
+    assert f'{pkg_name}.client' not in sys.modules
+
+    assert genai.errors is sys.modules[f'{pkg_name}.errors']
+    assert f'{pkg_name}.client' not in sys.modules
+
+    assert genai._transformers is sys.modules[f'{pkg_name}._transformers']  # pylint: disable=protected-access
+    assert genai.voices is sys.modules[f'{pkg_name}.voices']
+    assert genai.Client is sys.modules[f'{pkg_name}.client'].Client
+    for attr in (
+        'local_tokenizer',
+        '_local_tokenizer_loader',
+        'tests',
+        'docs',
+        'packaging',
+        '_nonexistent_genai_attr',
+        '',
+        'a.b',
+    ):
+      with pytest.raises(AttributeError):
+        getattr(genai, attr)
+      assert not hasattr(genai, attr)
+    assert f'{pkg_name}.local_tokenizer' not in sys.modules
+  finally:
+    for k in [k for k in list(sys.modules) if _is_sdk_module(k)]:
+      sys.modules.pop(k, None)
+    sys.modules.update(saved)
+    if parent_name:
+      current_parent = sys.modules.get(parent_name)
+      if current_parent is not None:
+        if had_parent_attr:
+          setattr(current_parent, leaf_name, saved_parent_attr)
+        elif leaf_name in current_parent.__dict__:
+          delattr(current_parent, leaf_name)

@@ -2787,3 +2787,114 @@ def test_is_default_api_version_replay_client(monkeypatch):
   )
   assert not configured_replay.is_default_api_version
   assert not configured_replay.aio.is_default_api_version
+
+
+def test_sub_api_modules_are_lazily_initialized():
+  """Verifies Client and AsyncClient defer sub-API imports and construction."""
+  import importlib  # pylint: disable=g-import-not-at-top
+  import typing  # pylint: disable=g-import-not-at-top
+
+  public_api_client = getattr(api_client, "public_api_client", api_client)
+  pkg_name = public_api_client.__package__
+  assert pkg_name is not None
+  deferred_modules = tuple(
+      f"{pkg_name}.{sub}"
+      for sub in (
+          "client",
+          "_replay_api_client",
+          "batches",
+          "caches",
+          "chats",
+          "file_search_stores",
+          "files",
+          "live",
+          "models",
+          "operations",
+          "tokens",
+          "tunings",
+      )
+  )
+  saved = {k: sys.modules.pop(k) for k in deferred_modules if k in sys.modules}
+  genai_pkg = sys.modules.get(pkg_name)
+  saved_pkg_attrs = {}
+  if genai_pkg is not None:
+    for mod_name in deferred_modules:
+      attr = mod_name.rsplit(".", 1)[-1]
+      if attr in genai_pkg.__dict__:
+        saved_pkg_attrs[attr] = genai_pkg.__dict__[attr]
+  try:
+    fresh_client_mod = importlib.import_module(f"{pkg_name}.client")
+    for mod_name in deferred_modules[1:]:
+      assert mod_name not in sys.modules
+
+    init_hints = typing.get_type_hints(fresh_client_mod.Client.__init__)
+    assert "credentials" in init_hints
+    mod_dir = dir(fresh_client_mod)
+    for name in fresh_client_mod._LAZY_EXPORTS:  # pylint: disable=protected-access
+      assert name in mod_dir
+    for mod_name in deferred_modules[1:]:
+      assert mod_name not in sys.modules
+
+    client = fresh_client_mod.Client(api_key="test-api-key")
+    for attr in (
+        "_models",
+        "_tunings",
+        "_caches",
+        "_file_search_stores",
+        "_batches",
+        "_files",
+        "_tokens",
+        "_operations",
+    ):
+      assert getattr(client, attr) is None
+      assert getattr(client.aio, attr) is None
+    assert client.aio._live is None  # pylint: disable=protected-access
+    for mod_name in deferred_modules[1:]:
+      assert mod_name not in sys.modules
+
+    for prop in (
+        "models",
+        "tunings",
+        "caches",
+        "file_search_stores",
+        "batches",
+        "files",
+        "auth_tokens",
+        "operations",
+    ):
+      sync_first = getattr(client, prop)
+      sync_second = getattr(client, prop)
+      assert sync_first is not None
+      assert sync_first is sync_second
+      async_first = getattr(client.aio, prop)
+      async_second = getattr(client.aio, prop)
+      assert async_first is not None
+      assert async_first is async_second
+
+    live_first = client.aio.live
+    live_second = client.aio.live
+    assert live_first is not None
+    assert live_first is live_second
+    assert client.chats is not None
+    assert client.aio.chats is not None
+    assert (
+        fresh_client_mod.AsyncModels is sys.modules[
+            f"{pkg_name}.models"
+        ].AsyncModels
+    )
+    assert (
+        fresh_client_mod.ReplayApiClient is sys.modules[
+            f"{pkg_name}._replay_api_client"
+        ].ReplayApiClient
+    )
+  finally:
+    for k in deferred_modules:
+      sys.modules.pop(k, None)
+    sys.modules.update(saved)
+    if genai_pkg is not None:
+      for mod_name in deferred_modules:
+        attr = mod_name.rsplit(".", 1)[-1]
+        if attr in saved_pkg_attrs:
+          setattr(genai_pkg, attr, saved_pkg_attrs[attr])
+        elif attr in genai_pkg.__dict__:
+          delattr(genai_pkg, attr)
