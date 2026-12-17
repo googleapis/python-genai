@@ -26,6 +26,7 @@ from ..basemodel import (
 )
 from .environment import Environment, EnvironmentParam
 from .generationconfig import GenerationConfig, GenerationConfigParam
+from .inputmode import InputMode
 from .interactionsinput import InteractionsInput, InteractionsInputParam
 from .model import Model
 from .requestcachecontrol import RequestCacheControl, RequestCacheControlParam
@@ -128,6 +129,7 @@ class CreateModelInteractionParam(TypedDict):
     r"""Configuration parameters for model interactions."""
     input: NotRequired[InteractionsInputParam]
     r"""The input for the interaction."""
+    input_mode: NotRequired[InputMode]
     labels: NotRequired[Dict[str, str]]
     r"""The labels with user-defined metadata for the request.
 
@@ -203,6 +205,8 @@ class CreateModelInteraction(BaseModel):
     input: Optional[InteractionsInput] = None
     r"""The input for the interaction."""
 
+    input_mode: Optional[InputMode] = None
+
     labels: Optional[Dict[str, str]] = None
     r"""The labels with user-defined metadata for the request.
 
@@ -270,6 +274,7 @@ class CreateModelInteraction(BaseModel):
                 "environment",
                 "generation_config",
                 "input",
+                "input_mode",
                 "labels",
                 "previous_interaction_id",
                 "response_format",

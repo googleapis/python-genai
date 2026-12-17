@@ -13,37 +13,35 @@
 # limitations under the License.
 #
 
-"""[Experimental] Live Music API client."""
+"""[Deprecated] Live Music API client (no longer supported)."""
 
 import contextlib
 import json
-import logging
 from typing import AsyncIterator
 import websockets
 
 from . import _api_module
 from . import _common
-from . import _live_converters as live_converters
-from . import _transformers as t
 from . import errors
 from . import types
 from ._api_client import BaseApiClient
-from ._common import set_value_by_path as setv
 
 ConnectionClosed = websockets.ConnectionClosed
 
 try:
   from websockets.asyncio.client import ClientConnection
-  from websockets.asyncio.client import connect
 except ModuleNotFoundError:
   from websockets.client import ClientConnection  # type: ignore
-  from websockets.client import connect  # type: ignore
 
-logger = logging.getLogger('google_genai.live_music')
+_LIVE_MUSIC_UNSUPPORTED_ERROR = (
+    'Live music generation is no longer supported. See'
+    ' https://aistudio.google.com/docs/deprecations#lyria-preview-models'
+    ' for more details.'
+)
 
 
 class AsyncMusicSession:
-  """[Experimental] AsyncMusicSession."""
+  """[Deprecated] AsyncMusicSession."""
 
   def __init__(self, api_client: BaseApiClient, websocket: ClientConnection):
     self._api_client = api_client
@@ -158,53 +156,14 @@ class AsyncMusicSession:
 
 
 class AsyncLiveMusic(_api_module.BaseModule):
-  """[Experimental] Live music module.
+  """[Deprecated] Live music module (no longer supported).
 
   Live music can be accessed via `client.aio.live.music`.
   """
 
-  @_common.experimental_warning(
-      'Realtime music generation is experimental and may change in future versions.'
-  )
-  @contextlib.asynccontextmanager
-  async def connect(self, *, model: str) -> AsyncIterator[AsyncMusicSession]:
-    """[Experimental] Connect to the live music server."""
-    base_url = self._api_client._websocket_base_url()
-    if isinstance(base_url, bytes):
-      base_url = base_url.decode('utf-8')
-    transformed_model = t.t_model(self._api_client, model)
-
-    if self._api_client.api_key:
-      version = self._api_client._http_options.api_version
-      uri = f'{base_url}/ws/google.ai.generativelanguage.{version}.GenerativeService.BidiGenerateMusic'
-      original_headers = self._api_client._http_options.headers
-      headers = original_headers.copy() if original_headers is not None else {}
-
-      # Only mldev supported
-      request_dict = _common.convert_to_dict(
-          live_converters._LiveMusicConnectParameters_to_mldev(
-              from_object=types.LiveMusicConnectParameters(
-                model=transformed_model,
-              ).model_dump(exclude_none=True)
-          )
-      )
-
-      setv(request_dict, ['setup', 'model'], transformed_model)
-
-      request = json.dumps(request_dict)
-    else:
-      raise NotImplementedError('Live music generation is not supported in Vertex AI.')
-
-    try:
-      async with connect(uri, additional_headers=headers) as ws:
-        await ws.send(request)
-        logger.info(await ws.recv(decode=False))
-
-        yield AsyncMusicSession(api_client=self._api_client, websocket=ws)
-    except TypeError:
-      # Try with the older websockets API
-      async with connect(uri, extra_headers=headers) as ws:
-        await ws.send(request)
-        logger.info(await ws.recv())
-
-        yield AsyncMusicSession(api_client=self._api_client, websocket=ws)
+  def connect(
+      self, *, model: str
+  ) -> contextlib.AbstractAsyncContextManager[AsyncMusicSession]:
+    """[Deprecated] Live music generation is no longer supported."""
+    del model  # Unused.
+    raise NotImplementedError(_LIVE_MUSIC_UNSUPPORTED_ERROR)

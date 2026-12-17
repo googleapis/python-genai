@@ -20,6 +20,7 @@
 from __future__ import annotations
 from ...utils import get_discriminator
 from .errorevent import ErrorEvent, ErrorEventTypedDict
+from .functioninvocation import FunctionInvocation, FunctionInvocationTypedDict
 from .interactioncancelledevent import (
     InteractionCancelledEvent,
     InteractionCancelledEventTypedDict,
@@ -27,6 +28,10 @@ from .interactioncancelledevent import (
 from .interactionconnectedevent import (
     InteractionConnectedEvent,
     InteractionConnectedEventTypedDict,
+)
+from .interactionstatusupdate import (
+    InteractionStatusUpdate,
+    InteractionStatusUpdateTypedDict,
 )
 from .liveinteractioncompletedevent import (
     LiveInteractionCompletedEvent,
@@ -36,9 +41,31 @@ from .liveinteractioncreatedevent import (
     LiveInteractionCreatedEvent,
     LiveInteractionCreatedEventTypedDict,
 )
+from .mediaactiveevent import MediaActiveEvent, MediaActiveEventTypedDict
+from .mediastandbyevent import MediaStandbyEvent, MediaStandbyEventTypedDict
+from .outputaudiostreamappend import (
+    OutputAudioStreamAppend,
+    OutputAudioStreamAppendTypedDict,
+)
+from .outputaudiostreamstart import (
+    OutputAudioStreamStart,
+    OutputAudioStreamStartTypedDict,
+)
+from .outputaudiostreamstop import OutputAudioStreamStop, OutputAudioStreamStopTypedDict
+from .outputinterruptedevent import (
+    OutputInterruptedEvent,
+    OutputInterruptedEventTypedDict,
+)
+from .reconnectionrequiredevent import (
+    ReconnectionRequiredEvent,
+    ReconnectionRequiredEventTypedDict,
+)
 from .stepdelta import StepDelta, StepDeltaTypedDict
 from .stepstart import StepStart, StepStartTypedDict
 from .stepstop import StepStop, StepStopTypedDict
+from .transcripteventdelta import TranscriptEventDelta, TranscriptEventDeltaTypedDict
+from .transcripteventstart import TranscriptEventStart, TranscriptEventStartTypedDict
+from .transcripteventstop import TranscriptEventStop, TranscriptEventStopTypedDict
 from pydantic import Discriminator, Tag
 from typing import Union
 from typing_extensions import Annotated, TypeAliasType
@@ -47,14 +74,26 @@ from typing_extensions import Annotated, TypeAliasType
 ServerEventTypedDict = TypeAliasType(
     "ServerEventTypedDict",
     Union[
+        OutputInterruptedEventTypedDict,
         InteractionConnectedEventTypedDict,
+        ReconnectionRequiredEventTypedDict,
+        TranscriptEventStopTypedDict,
         InteractionCancelledEventTypedDict,
         LiveInteractionCreatedEventTypedDict,
+        MediaActiveEventTypedDict,
+        MediaStandbyEventTypedDict,
+        OutputAudioStreamStopTypedDict,
         ErrorEventTypedDict,
+        OutputAudioStreamAppendTypedDict,
+        OutputAudioStreamStartTypedDict,
         StepStartTypedDict,
+        TranscriptEventDeltaTypedDict,
+        TranscriptEventStartTypedDict,
+        FunctionInvocationTypedDict,
         LiveInteractionCompletedEventTypedDict,
         StepDeltaTypedDict,
         StepStopTypedDict,
+        InteractionStatusUpdateTypedDict,
     ],
 )
 r"""Top-level server->client wire message."""
@@ -63,13 +102,25 @@ r"""Top-level server->client wire message."""
 ServerEvent = Annotated[
     Union[
         Annotated[ErrorEvent, Tag("error")],
+        Annotated[FunctionInvocation, Tag("function_call")],
         Annotated[InteractionCancelledEvent, Tag("interaction.cancelled")],
         Annotated[InteractionConnectedEvent, Tag("interaction.connected")],
+        Annotated[InteractionStatusUpdate, Tag("interaction.status_update")],
         Annotated[LiveInteractionCompletedEvent, Tag("interaction.completed")],
         Annotated[LiveInteractionCreatedEvent, Tag("interaction.created")],
+        Annotated[MediaActiveEvent, Tag("media.active")],
+        Annotated[MediaStandbyEvent, Tag("media.standby")],
+        Annotated[OutputAudioStreamAppend, Tag("output.audio.append")],
+        Annotated[OutputAudioStreamStart, Tag("output.audio.start")],
+        Annotated[OutputAudioStreamStop, Tag("output.audio.stop")],
+        Annotated[OutputInterruptedEvent, Tag("output.interrupted")],
+        Annotated[ReconnectionRequiredEvent, Tag("interaction.requires_reconnection")],
         Annotated[StepDelta, Tag("step.delta")],
         Annotated[StepStart, Tag("step.start")],
         Annotated[StepStop, Tag("step.stop")],
+        Annotated[TranscriptEventDelta, Tag("output.transcript.delta")],
+        Annotated[TranscriptEventStart, Tag("output.transcript.start")],
+        Annotated[TranscriptEventStop, Tag("output.transcript.stop")],
     ],
     Discriminator(lambda m: get_discriminator(m, "event_type", "event_type")),
 ]

@@ -32,9 +32,16 @@ from ...models.getinteractionbyid import (
 from ...types.interactions.allowedtools import AllowedTools
 from ...types.interactions.annotation import Annotation
 from ...types.interactions.antigravityagentconfig import AntigravityAgentConfig
+from ...types.interactions.audioactivityend import AudioActivityEnd
+from ...types.interactions.audioactivitystart import AudioActivityStart
+from ...types.interactions.audioconfig import AudioConfig
 from ...types.interactions.audiocontent import AudioContent
 from ...types.interactions.audioresponseformat import AudioResponseFormat
 from ...types.interactions.audiostaticmediaprocessing import AudioStaticMediaProcessing
+from ...types.interactions.audiostream import AudioStream
+from ...types.interactions.audiostreamappend import AudioStreamAppend
+from ...types.interactions.audiostreamstop import AudioStreamStop
+from ...types.interactions.audiotiming import AudioTiming
 from ...types.interactions.cancelinteractionevent import CancelInteractionEvent
 from ...types.interactions.clientevent import ClientEvent
 from ...types.interactions.codeexecutioncallarguments import CodeExecutionCallArguments
@@ -68,6 +75,8 @@ from ...types.interactions.filesearchcallstep import FileSearchCallStep
 from ...types.interactions.filesearchresultstep import FileSearchResultStep
 from ...types.interactions.function import Function
 from ...types.interactions.functioncallstep import FunctionCallStep
+from ...types.interactions.functioninvocation import FunctionInvocation
+from ...types.interactions.functionresultevent import FunctionResultEvent
 from ...types.interactions.functionresultstep import FunctionResultStep
 from ...types.interactions.generationconfig import GenerationConfig
 from ...types.interactions.googlemapscallarguments import GoogleMapsCallArguments
@@ -85,11 +94,14 @@ from ...types.interactions.imagecontent import ImageContent
 from ...types.interactions.imagemetadata import ImageMetadata
 from ...types.interactions.imageresponseformat import ImageResponseFormat
 from ...types.interactions.imageurlcitation import ImageURLCitation
+from ...types.interactions.inputdeliverymode import InputDeliveryMode
 from ...types.interactions.inputevent import InputEvent
+from ...types.interactions.inputmode import InputMode
 from ...types.interactions.interaction import Interaction
 from ...types.interactions.interactionauthtoken import InteractionAuthToken
 from ...types.interactions.interactioncancelledevent import InteractionCancelledEvent
 from ...types.interactions.interactioncompletedevent import InteractionCompletedEvent
+from ...types.interactions.interactionconfigupdate import InteractionConfigUpdate
 from ...types.interactions.interactionconnectedevent import InteractionConnectedEvent
 from ...types.interactions.interactioncreatedevent import InteractionCreatedEvent
 from ...types.interactions.interactionsseevent import InteractionSSEEvent
@@ -102,13 +114,22 @@ from ...types.interactions.liveinteractioncreatedevent import (
 )
 from ...types.interactions.mcpservertoolcallstep import MCPServerToolCallStep
 from ...types.interactions.mcpservertoolresultstep import MCPServerToolResultStep
+from ...types.interactions.mediaactiveevent import MediaActiveEvent
 from ...types.interactions.mediaresolution import MediaResolution
+from ...types.interactions.mediastandbyevent import MediaStandbyEvent
 from ...types.interactions.model import Model
 from ...types.interactions.modeloutputstep import ModelOutputStep
+from ...types.interactions.outputaudiostreamappend import OutputAudioStreamAppend
+from ...types.interactions.outputaudiostreamstart import OutputAudioStreamStart
+from ...types.interactions.outputaudiostreamstop import OutputAudioStreamStop
+from ...types.interactions.outputinterruptedevent import OutputInterruptedEvent
 from ...types.interactions.pageprocessingoptions import PageProcessingOptions
 from ...types.interactions.placecitation import PlaceCitation
+from ...types.interactions.proactivityconfig import ProactivityConfig
 from ...types.interactions.processingcallstep import ProcessingCallStep
 from ...types.interactions.processingresultstep import ProcessingResultStep
+from ...types.interactions.reconnectionrequiredevent import ReconnectionRequiredEvent
+from ...types.interactions.requestcachecontrol import RequestCacheControl
 from ...types.interactions.retrievalcallarguments import RetrievalCallArguments
 from ...types.interactions.retrievalcalldelta import RetrievalCallDelta
 from ...types.interactions.retrievalcallstep import RetrievalCallStep
@@ -120,6 +141,7 @@ from ...types.interactions.speechconfig import SpeechConfig
 from ...types.interactions.spreadsheetprocessingoptions import (
     SpreadsheetProcessingOptions,
 )
+from ...types.interactions.standbyconfig import StandbyConfig
 from ...types.interactions.step import Step
 from ...types.interactions.stepdelta import StepDelta
 from ...types.interactions.stepstart import StepStart
@@ -137,6 +159,9 @@ from ...types.interactions.toolsearchcallsteparguments import (
     ToolSearchCallStepArguments,
 )
 from ...types.interactions.toolsearchresultstep import ToolSearchResultStep
+from ...types.interactions.transcripteventdelta import TranscriptEventDelta
+from ...types.interactions.transcripteventstart import TranscriptEventStart
+from ...types.interactions.transcripteventstop import TranscriptEventStop
 from ...types.interactions.transcriptionconfig import TranscriptionConfig
 from ...types.interactions.transcriptionmode import TranscriptionMode
 from ...types.interactions.urlcitation import URLCitation
@@ -150,6 +175,7 @@ from ...types.interactions.userinputstep import UserInputStep
 from ...types.interactions.videoconfig import VideoConfig
 from ...types.interactions.videocontent import VideoContent
 from ...types.interactions.videoresponseformat import VideoResponseFormat
+from ...types.interactions.videostreamappend import VideoStreamAppend
 from ...types.interactions.webhookconfig import WebhookConfig
 from ...types.interactions.wordinfo import WordInfo
 from ...types.interactions.worldpromptcontent import WorldPromptContent
@@ -166,7 +192,6 @@ from . import googlemapsresult
 from . import googlemapsresultstep
 from . import googlesearchcallstep
 from . import googlesearchresultstep
-from . import interaction
 from . import liveinteractioncompletedevent
 from . import placecitation
 from . import retrievalcalldelta
@@ -186,9 +211,16 @@ __all__ = [
     "AllowedTools",
     "Annotation",
     "AntigravityAgentConfig",
+    "AudioActivityEnd",
+    "AudioActivityStart",
+    "AudioConfig",
     "AudioContent",
     "AudioResponseFormat",
     "AudioStaticMediaProcessing",
+    "AudioStream",
+    "AudioStreamAppend",
+    "AudioStreamStop",
+    "AudioTiming",
     "CancelInteractionEvent",
     "ClientEvent",
     "CodeExecutionCallArguments",
@@ -217,6 +249,8 @@ __all__ = [
     "FileSearchResultStep",
     "Function",
     "FunctionCallStep",
+    "FunctionInvocation",
+    "FunctionResultEvent",
     "FunctionResultStep",
     "GenerationConfig",
     "GoogleMapsCallArguments",
@@ -234,12 +268,15 @@ __all__ = [
     "ImageMetadata",
     "ImageResponseFormat",
     "ImageURLCitation",
+    "InputDeliveryMode",
     "InputEvent",
+    "InputMode",
     "Interaction",
     "InteractionAuthToken",
     "InteractionCancelParams",
     "InteractionCancelledEvent",
     "InteractionCompletedEvent",
+    "InteractionConfigUpdate",
     "InteractionConnectedEvent",
     "InteractionCreateParams",
     "InteractionCreatedEvent",
@@ -252,13 +289,22 @@ __all__ = [
     "LiveInteractionCreatedEvent",
     "MCPServerToolCallStep",
     "MCPServerToolResultStep",
+    "MediaActiveEvent",
     "MediaResolution",
+    "MediaStandbyEvent",
     "Model",
     "ModelOutputStep",
+    "OutputAudioStreamAppend",
+    "OutputAudioStreamStart",
+    "OutputAudioStreamStop",
+    "OutputInterruptedEvent",
     "PageProcessingOptions",
     "PlaceCitation",
+    "ProactivityConfig",
     "ProcessingCallStep",
     "ProcessingResultStep",
+    "ReconnectionRequiredEvent",
+    "RequestCacheControl",
     "RetrievalCallArguments",
     "RetrievalCallDelta",
     "RetrievalCallStep",
@@ -268,6 +314,7 @@ __all__ = [
     "ServerEvent",
     "SpeechConfig",
     "SpreadsheetProcessingOptions",
+    "StandbyConfig",
     "Step",
     "StepDelta",
     "StepStart",
@@ -283,6 +330,9 @@ __all__ = [
     "ToolSearchCallStep",
     "ToolSearchCallStepArguments",
     "ToolSearchResultStep",
+    "TranscriptEventDelta",
+    "TranscriptEventStart",
+    "TranscriptEventStop",
     "TranscriptionConfig",
     "TranscriptionMode",
     "URLCitation",
@@ -296,6 +346,7 @@ __all__ = [
     "VideoConfig",
     "VideoContent",
     "VideoResponseFormat",
+    "VideoStreamAppend",
     "WebhookConfig",
     "WordInfo",
     "WorldPromptContent",
@@ -312,7 +363,6 @@ __all__ = [
     "googlemapsresultstep",
     "googlesearchcallstep",
     "googlesearchresultstep",
-    "interaction",
     "liveinteractioncompletedevent",
     "placecitation",
     "retrievalcalldelta",

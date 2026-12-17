@@ -25,6 +25,9 @@ from ..basemodel import (
     current_filtered_dump,
     current_serialization_methods_dump,
 )
+from .generationconfig import GenerationConfig, GenerationConfigParam
+from .inputmode import InputMode
+from .interactionsinput import InteractionsInput, InteractionsInputParam
 from .tool import Tool, ToolParam
 import pydantic
 from pydantic import model_serializer
@@ -37,6 +40,11 @@ class CreateInteractionEventTypedDict(TypedDict):
     r"""Starts a new Interaction."""
 
     event_type: Literal["interaction.create"]
+    generation_config: NotRequired[GenerationConfigParam]
+    r"""Configuration parameters for model interactions."""
+    input: NotRequired[InteractionsInputParam]
+    r"""The input for the interaction."""
+    input_mode: NotRequired[InputMode]
     model: NotRequired[str]
     r"""The name of the `Model` used for generating the completion."""
     previous_interaction_id: NotRequired[str]
@@ -70,6 +78,14 @@ class CreateInteractionEvent(BaseModel):
         ],
         pydantic.Field(alias="event_type"),
     ] = "interaction.create"
+
+    generation_config: Optional[GenerationConfig] = None
+    r"""Configuration parameters for model interactions."""
+
+    input: Optional[InteractionsInput] = None
+    r"""The input for the interaction."""
+
+    input_mode: Optional[InputMode] = None
 
     model: Optional[str] = None
     r"""The name of the `Model` used for generating the completion."""
@@ -106,7 +122,16 @@ class CreateInteractionEvent(BaseModel):
 
     def serialize_model(self, handler):
         optional_fields = set(
-            ["model", "previous_interaction_id", "store", "system_instruction", "tools"]
+            [
+                "generation_config",
+                "input",
+                "input_mode",
+                "model",
+                "previous_interaction_id",
+                "store",
+                "system_instruction",
+                "tools",
+            ]
         )
         exclude_none = current_exclude_none()
         by_alias = current_by_alias()

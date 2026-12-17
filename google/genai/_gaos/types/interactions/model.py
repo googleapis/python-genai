@@ -88,6 +88,8 @@ Model = Union[
         "gemini-3.8-flash-lite-tts",
         # Gemini 3.5 Transcribe - Low-latency speech-to-text model with utterance-based language detection, speaker diarization, word-level timestamps, and custom vocabulary biasing.
         "gemini-3.5-transcribe",
+        # Gemini Transcribe 1 - Speech-to-text model for pre-recorded audio up to 8 hours with word-level timestamps, 8-speaker diarization, 1,000-term custom vocabulary, and Smart transcription.
+        "gemini-transcribe-1",
         # Our low-latency, music generation model optimized for high-fidelity audio clips and precise rhythmic control.
         "lyria-3-clip-preview",
         # Our advanced, full-song generative model with deep compositional understanding, optimized for precise structural control and complex transitions across diverse musical styles.
@@ -96,8 +98,10 @@ Model = Union[
         "gemini-robotics-er-1.6-preview",
         # Gemini Robotics Embodied Reasoning 2 Preview
         "gemini-robotics-er-2-preview",
-        # Our flagship music generation model, optimized for full-length songs with complex structural coherence.
+        # Our previous-generation music generation model, optimized for full-length songs with complex structural coherence.
         "lyria-3.5",
+        # Our next-generation music generation model for full-length songs with instrumental audio references and multi-turn editing.
+        "lyria-4",
         # Gemini Omni 1.2 Flash - Our latest multimodal model for fast, conversational video generation, editing, and cinematic control.
         "gemini-omni-1.2-flash",
         # Our high-performance multimodal model designed for fast, conversational video generation, editing, and cinematic control.

@@ -1,5 +1,52 @@
 # Changelog
 
+## [3.11.1](https://github.com/googleapis/python-genai/compare/v3.11.0...v3.11.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* Remove unused Live Interactions fields from generated GenAI SDKs ([1637d2d](https://github.com/googleapis/python-genai/commit/1637d2d412f1b17ee6e563c1b65bc2d415b29474))
+
+
+### Documentation
+
+* Update discovery doc ([e74a5bd](https://github.com/googleapis/python-genai/commit/e74a5bd516e9dcfaf267bf3e2c7b9fe8c5678f79))
+
+## [3.11.0](https://github.com/googleapis/python-genai/compare/v3.10.0...v3.11.0) (2026-12-16)
+
+
+### Features
+
+* Expose "auto" video processing mode in Interactions API SDKs ([db47352](https://github.com/googleapis/python-genai/commit/db47352a07c73da1184d4ef919a6b97e29e532df))
+* Publish Live Interactions audio, transcript, standby, and input_mode surface to public SDKs ([acce1f3](https://github.com/googleapis/python-genai/commit/acce1f3554ee3f73c33932d2c610a72a2e255d0b))
+
+
+### Bug Fixes
+
+* Allow multiSpeakerVoiceConfig in Live API speechConfig ([038027e](https://github.com/googleapis/python-genai/commit/038027e6aaff6e826da35b086b2d28d98a608321))
+
+## [3.10.0](https://github.com/googleapis/python-genai/compare/v3.9.0...v3.10.0) (2026-12-15)
+
+
+### Features
+
+* Add MediaProcessing.AUTO enum value for video processing ([db47898](https://github.com/googleapis/python-genai/commit/db478981c7b37044f4ebb8855a7b4cd90b7fffab))
+* **interactions:** Update sdk model enum ([0bdad3c](https://github.com/googleapis/python-genai/commit/0bdad3cdcca64aa7cf80410e13a16b2e748a79df))
+* Sync Speakeasy OpenAPI generator to v2.973.0 and regenerate SDKs ([cbe29ec](https://github.com/googleapis/python-genai/commit/cbe29ec383215774d20d4aa3d48421eccb4aa7f7))
+
+
+### Bug Fixes
+
+* **interactions:** Omit input-only cache_control from Interaction response models ([def9e34](https://github.com/googleapis/python-genai/commit/def9e34c1582221654863ef5beb700b380a7b654))
+* Validate URL path parameters in template formatting, Files, and downloadMedia ([ea7aaf6](https://github.com/googleapis/python-genai/commit/ea7aaf659be334c2754b8faecf1836690e8cadfc))
+
+
+### Documentation
+
+* Refresh discovery docstrings and Gemini platform support notes ([186acd2](https://github.com/googleapis/python-genai/commit/186acd2232d4b6c08e46a2f3bb507b903e7237ca))
+* Update Decisions API noul range and score confidence descriptions ([c9c1a29](https://github.com/googleapis/python-genai/commit/c9c1a29f21cd8d7cc878320d5186a735eed0f174))
+* Use platform-neutral description for CreateDecisionRequest.model ([8cfcd8d](https://github.com/googleapis/python-genai/commit/8cfcd8d0f507728f9138aedb8af53d4e73b8ad4d))
+
 ## [3.9.0](https://github.com/googleapis/python-genai/compare/v3.8.0...v3.9.0) (2026-12-09)
 
 
