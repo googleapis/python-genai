@@ -89,8 +89,8 @@ class APIError(Exception):
     self.message = self._get_message(response_json)
     self.status = self._get_status(response_json)
     self.code = code if code else self._get_code(response_json)
-
-    super().__init__(f'{self.code} {self.status}. {self.details}')
+    self.response_json = response_json
+    super().__init__(self._format_diagnostic_message())
 
   def __reduce__(
       self,
@@ -304,6 +304,79 @@ class APIError(Exception):
     else:
       raise cls(status_code, response_json, response)
 
+
+  @staticmethod
+  def _extract_error_payload(response_json: Any) -> dict[str, Any]:
+    if isinstance(response_json, dict):
+      error_obj = response_json.get("error")
+      if isinstance(error_obj, dict):
+        return error_obj
+      return response_json
+    return {}
+
+  @property
+  def error_details(self) -> list[dict[str, Any]]:
+    raw = getattr(self, "response_json", None)
+    if raw is None:
+      raw = getattr(self, "details", None)
+    payload = self._extract_error_payload(raw)
+    details = payload.get("details")
+    if isinstance(details, list):
+      return [item for item in details if isinstance(item, dict)]
+    return []
+
+  @property
+  def error_info(self) -> dict[str, Any]:
+    for entry in self.error_details:
+      entry_type = entry.get("@type", "")
+      if isinstance(entry_type, str) and entry_type.endswith("google.rpc.ErrorInfo"):
+        return entry
+    return {}
+
+  @property
+  def error_reason(self) -> Optional[str]:
+    reason = self.error_info.get("reason")
+    return reason if isinstance(reason, str) else None
+
+  @property
+  def error_domain(self) -> Optional[str]:
+    domain = self.error_info.get("domain")
+    return domain if isinstance(domain, str) else None
+
+  @property
+  def error_metadata(self) -> dict[str, Any]:
+    metadata = self.error_info.get("metadata")
+    return metadata if isinstance(metadata, dict) else {}
+
+  @property
+  def is_gateway_prompt_denial(self) -> bool:
+    if self.code != 403 or self.status != "PERMISSION_DENIED":
+      return False
+    iam_reasons = {"API_KEY_INVALID", "API_KEY_SERVICE_BLOCKED", "CONSUMER_INVALID", "IAM_PERMISSION_DENIED", "SERVICE_DISABLED"}
+    if self.error_reason in iam_reasons:
+      return False
+    # Observed/inferred gateway filter reason strings (not official google.rpc.ErrorInfo constants).
+    gateway_reasons = {"PROHIBITED_CONTENT", "SAFETY_BLOCK", "GATEWAY_POLICY_DENIED", "CONTENT_FILTERED"}
+    if self.error_reason in gateway_reasons:
+      return True
+    msg = (self.message or "").lower()
+    return "permission denied" in msg and self.error_reason is None and not self.error_domain
+
+  def _format_diagnostic_message(self) -> str:
+    base = f"{self.code} {self.status}. {self.message}".strip()
+    diagnostics: list[str] = []
+    if self.error_reason:
+      diagnostics.append(f"reason={self.error_reason}")
+    if self.error_domain:
+      diagnostics.append(f"domain={self.error_domain}")
+    if self.error_metadata:
+      diagnostics.append(f"metadata={self.error_metadata}")
+    if self.is_gateway_prompt_denial:
+      diagnostics.append("hint=403 PERMISSION_DENIED without IAM ErrorInfo; verify IAM permissions or API key restrictions first, or check for gateway/proxy policy filtering on the request payload")
+    if not diagnostics:
+      return base
+    sep = " | "
+    return f"{base} [{sep.join(diagnostics)}]"
 
 class ClientError(APIError):
   """Client error raised by the GenAI API."""
