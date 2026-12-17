@@ -274,3 +274,36 @@ async def test_edit_mask_inpaint_insert_async(client):
         ),
     )
     assert response.generated_images[0].image.image_bytes
+
+
+def test_reference_image_api_to_vertex_style_and_subject_camelcase():
+  from ...models import _ReferenceImageAPI_to_vertex
+
+  style_ref = types._ReferenceImageAPI(
+      reference_id=1,
+      reference_type='REFERENCE_TYPE_STYLE',
+      style_image_config=types.StyleReferenceConfig(
+          style_description='watercolor painting',
+      ),
+  )
+  style_result = _ReferenceImageAPI_to_vertex(style_ref)
+  assert style_result['styleImageConfig'] == {
+      'styleDescription': 'watercolor painting',
+  }
+  assert 'style_description' not in style_result['styleImageConfig']
+
+  subject_ref = types._ReferenceImageAPI(
+      reference_id=2,
+      reference_type='REFERENCE_TYPE_SUBJECT',
+      subject_image_config=types.SubjectReferenceConfig(
+          subject_type=types.SubjectReferenceType.SUBJECT_TYPE_ANIMAL,
+          subject_description='a golden retriever',
+      ),
+  )
+  subject_result = _ReferenceImageAPI_to_vertex(subject_ref)
+  assert subject_result['subjectImageConfig'] == {
+      'subjectType': types.SubjectReferenceType.SUBJECT_TYPE_ANIMAL,
+      'subjectDescription': 'a golden retriever',
+  }
+  assert 'subject_type' not in subject_result['subjectImageConfig']
+  assert 'subject_description' not in subject_result['subjectImageConfig']
