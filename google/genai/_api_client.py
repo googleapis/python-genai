@@ -2655,6 +2655,14 @@ class BaseApiClient:
         'get', path=path, request_dict={}, http_options=http_options
     )
 
+    # If using proj/location, fetch ADC
+    if self.vertexai and (self.project or self.location) and not self.api_key:
+      http_request.headers['Authorization'] = f'Bearer {self._access_token()}'
+      if self._credentials and self._credentials.quota_project_id:
+        http_request.headers['x-goog-user-project'] = (
+            self._credentials.quota_project_id
+        )
+
     data: Optional[Union[str, bytes]] = None
     if http_request.data:
       if not isinstance(http_request.data, bytes):
@@ -3030,6 +3038,16 @@ class BaseApiClient:
     http_request = self._build_request(
         'get', path=path, request_dict={}, http_options=http_options
     )
+
+    # If using proj/location, fetch ADC
+    if self.vertexai and (self.project or self.location) and not self.api_key:
+      http_request.headers['Authorization'] = (
+          f'Bearer {await self._async_access_token()}'
+      )
+      if self._credentials and self._credentials.quota_project_id:
+        http_request.headers['x-goog-user-project'] = (
+            self._credentials.quota_project_id
+        )
 
     data: Optional[bytes] = None
     if http_request.data:

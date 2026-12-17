@@ -970,6 +970,7 @@ class AsyncLive(_api_module.BaseModule):
 
   @property
   def music(self) -> AsyncLiveMusic:
+    """[Deprecated] Live music module (no longer supported)."""
     return self._music
 
   @contextlib.asynccontextmanager
