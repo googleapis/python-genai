@@ -373,9 +373,9 @@ class LocalTokenizer:
 
     text_accumulator = _TextsAccumulator()
     for content in processed_contents:
-      before = len(text_accumulator.get_texts())
+      before = len(list(text_accumulator.get_texts()))
       text_accumulator.add_content(content)
-      added = len(text_accumulator.get_texts()) - before
+      added = len(list(text_accumulator.get_texts())) - before
       roles.extend([content.role] * added)
 
     token_infos = []
