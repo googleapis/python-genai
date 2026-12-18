@@ -20,6 +20,7 @@
 from __future__ import annotations
 from .. import BaseModel
 from ...utils.unions import parse_open_union
+from .audiotiming import AudioTiming, AudioTimingParam
 from .filecitation import FileCitation, FileCitationParam
 from .placecitation import PlaceCitation, PlaceCitationParam
 from .speechannotation import SpeechAnnotation, SpeechAnnotationParam
@@ -36,6 +37,7 @@ AnnotationParam = TypeAliasType(
     "AnnotationParam",
     Union[
         SpeechAnnotationParam,
+        AudioTimingParam,
         URLCitationParam,
         PlaceCitationParam,
         WordInfoParam,
@@ -60,6 +62,7 @@ class UnknownAnnotation(BaseModel):
 
 
 _ANNOTATION_VARIANTS: dict[str, Any] = {
+    "audio_timing": AudioTiming,
     "file_citation": FileCitation,
     "place_citation": PlaceCitation,
     "speech_metadata": SpeechAnnotation,
@@ -70,6 +73,7 @@ _ANNOTATION_VARIANTS: dict[str, Any] = {
 
 Annotation = Annotated[
     Union[
+        AudioTiming,
         FileCitation,
         PlaceCitation,
         SpeechAnnotation,

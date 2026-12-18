@@ -26,8 +26,10 @@ from ..basemodel import (
 )
 from .environment import Environment, EnvironmentParam
 from .generationconfig import GenerationConfig, GenerationConfigParam
+from .inputmode import InputMode
 from .interactionsinput import InteractionsInput, InteractionsInputParam
 from .model import Model
+from .requestcachecontrol import RequestCacheControl, RequestCacheControlParam
 from .responseformat import ResponseFormat, ResponseFormatParam
 from .responsemodality import ResponseModality
 from .safetysetting import SafetySetting, SafetySettingParam
@@ -36,8 +38,31 @@ from .tool import Tool, ToolParam
 from .webhookconfig import WebhookConfig, WebhookConfigParam
 import pydantic
 from pydantic import model_serializer
-from typing import Dict, List, Optional, Union
+from typing import Dict, List, Literal, Optional, Union
 from typing_extensions import Annotated, NotRequired, TypeAliasType, TypedDict
+
+
+ModelInteractionCacheControlEnum = Literal["off",]
+
+
+CreateModelInteractionCacheControlParam = TypeAliasType(
+    "CreateModelInteractionCacheControlParam",
+    Union[RequestCacheControlParam, ModelInteractionCacheControlEnum],
+)
+r"""Input only. Request-level prefix caching controls for this turn. When omitted, the
+project or platform default applies. Not stored or inherited across
+`previous_interaction_id` turns.
+"""
+
+
+CreateModelInteractionCacheControl = TypeAliasType(
+    "CreateModelInteractionCacheControl",
+    Union[RequestCacheControl, ModelInteractionCacheControlEnum],
+)
+r"""Input only. Request-level prefix caching controls for this turn. When omitted, the
+project or platform default applies. Not stored or inherited across
+`previous_interaction_id` turns.
+"""
 
 
 CreateModelInteractionEnvironmentParam = TypeAliasType(
@@ -82,6 +107,11 @@ class CreateModelInteractionParam(TypedDict):
     r"""The model that will complete your prompt.\n\nSee [models](https://aistudio.google.com/docs/models) for additional details."""
     background: NotRequired[bool]
     r"""Input only. Whether to run the model interaction in the background."""
+    cache_control: NotRequired[CreateModelInteractionCacheControlParam]
+    r"""Input only. Request-level prefix caching controls for this turn. When omitted, the
+    project or platform default applies. Not stored or inherited across
+    `previous_interaction_id` turns.
+    """
     cached_content: NotRequired[str]
     r"""The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}"""
     continuation_token: NotRequired[str]
@@ -99,6 +129,7 @@ class CreateModelInteractionParam(TypedDict):
     r"""Configuration parameters for model interactions."""
     input: NotRequired[InteractionsInputParam]
     r"""The input for the interaction."""
+    input_mode: NotRequired[InputMode]
     labels: NotRequired[Dict[str, str]]
     r"""The labels with user-defined metadata for the request.
 
@@ -141,6 +172,12 @@ class CreateModelInteraction(BaseModel):
     background: Optional[bool] = None
     r"""Input only. Whether to run the model interaction in the background."""
 
+    cache_control: Optional[CreateModelInteractionCacheControl] = None
+    r"""Input only. Request-level prefix caching controls for this turn. When omitted, the
+    project or platform default applies. Not stored or inherited across
+    `previous_interaction_id` turns.
+    """
+
     cached_content: Annotated[
         Optional[str],
         pydantic.Field(
@@ -167,6 +204,8 @@ class CreateModelInteraction(BaseModel):
 
     input: Optional[InteractionsInput] = None
     r"""The input for the interaction."""
+
+    input_mode: Optional[InputMode] = None
 
     labels: Optional[Dict[str, str]] = None
     r"""The labels with user-defined metadata for the request.
@@ -229,11 +268,13 @@ class CreateModelInteraction(BaseModel):
         optional_fields = set(
             [
                 "background",
+                "cache_control",
                 "cached_content",
                 "continuation_token",
                 "environment",
                 "generation_config",
                 "input",
+                "input_mode",
                 "labels",
                 "previous_interaction_id",
                 "response_format",

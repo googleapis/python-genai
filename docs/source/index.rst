@@ -17,7 +17,7 @@ Google Gen AI SDK
 Google Gen AI Python SDK provides an interface for developers to integrate
 Google's generative models into their Python applications. It supports the
 `Gemini Developer API <https://aistudio.google.com/docs>`_ and
-`Gemini Enterprise Agent Platform API <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/beginners-guide>`_
+`Gemini platform API <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/beginners-guide>`_
 APIs.
 
 Installation
@@ -46,7 +46,7 @@ Create a client
 ---------------
 
 Please run one of the following code blocks to create a client for
-different services (`Gemini Developer API <https://aistudio.google.com/docs>`_ or `Gemini Enterprise Agent Platform API <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/beginners-guide>`_).
+different services (`Gemini Developer API <https://aistudio.google.com/docs>`_ or `Gemini platform API <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/beginners-guide>`_).
 
 .. code:: python
 
@@ -59,7 +59,7 @@ different services (`Gemini Developer API <https://aistudio.google.com/docs>`_ o
 
     from google import genai
 
-    # Only run this block for Gemini Enterprise Agent Platform API
+    # Only run this block for Gemini platform API
     client = genai.Client(
         enterprise=True, project='your-project-id', location='us-central1'
     )
@@ -69,7 +69,7 @@ different services (`Gemini Developer API <https://aistudio.google.com/docs>`_ o
 
 You can create a client by configuring the necessary environment variables.
 Configuration setup instructions depends on whether you're using the Gemini
-Developer API or the Gemini API in Gemini Enterprise Agent Platform.
+Developer API or the Gemini API in Gemini platform.
 
 **Gemini Developer API:** Set the `GEMINI_API_KEY` or `GOOGLE_API_KEY`.
 It will automatically be picked up by the client. It's recommended that you
@@ -81,7 +81,7 @@ precedence.
     export GEMINI_API_KEY='your-api-key'
 
 
-**Gemini API on Gemini Enterprise Agent Platform:** Set `GOOGLE_GENAI_USE_ENTERPRISE`,
+**Gemini API on Gemini platform:** Set `GOOGLE_GENAI_USE_ENTERPRISE`,
 `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION`, as shown below:
 
 .. code:: bash
@@ -187,7 +187,7 @@ API Selection
 
 By default, the SDK uses the beta API endpoints provided by Google to support preview features in the APIs. The stable API endpoints can be selected by setting the API version to `v1`.
 
-To set the API version use ``http_options``. For example, to set the API version to ``v1`` for Gemini Enterprise Agent Platform API:
+To set the API version use ``http_options``. For example, to set the API version to ``v1`` for Gemini platform API:
 
 .. code:: python
 
@@ -606,7 +606,7 @@ available in generate_content's config parameter. For example, increasing
 deterministic, lowering the `temperature` parameter reduces randomness, with
 values near 0 minimizing variability. Capabilities and parameter defaults for
 each model is shown in the
-`Gemini Enterprise Agent Platform docs <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash>`_
+`Gemini platform docs <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash>`_
 and `Gemini API docs <https://aistudio.google.com/docs/models>`_ respectively.
 
 .. code:: python
@@ -1239,7 +1239,7 @@ Count Tokens and Compute Tokens
 Compute Tokens
 ^^^^^^^^^^^^^^
 
-Compute tokens is only supported in Gemini Enterprise Agent Platform.
+Compute tokens is only supported in Gemini platform.
 
 .. code:: python
 
@@ -1331,7 +1331,7 @@ Support for generate images in Gemini Developer API is behind an allowlist
 Upscale Image
 ^^^^^^^^^^^^^
 
-Upscale image is only supported in Gemini Enterprise Agent Platform.
+Upscale image is only supported in Gemini platform.
 
 .. code:: python
 
@@ -1354,7 +1354,7 @@ Edit Image
 
 Edit image uses a separate model from generate and upscale.
 
-Edit image is only supported in Gemini Enterprise Agent Platform.
+Edit image is only supported in Gemini platform.
 
 .. code:: python
 
@@ -1391,7 +1391,7 @@ Edit image is only supported in Gemini Enterprise Agent Platform.
 
 Veo
 ------
-Currently, only Gemini Enterprise Agent Platform supports video generation.
+Currently, only Gemini platform supports video generation.
 
 Generate Videos (Text to Video)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1466,7 +1466,7 @@ Generate Videos (Image to Video)
 Generate Videos (Video to Video)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Currently, only Gemini Enterprise Agent Platform supports Video to Video generation (Video extension).
+Currently, only Gemini platform supports Video to Video generation (Video extension).
 
 
 .. code:: python
@@ -1753,13 +1753,13 @@ Tunings
 =======
 
 ``client.tunings`` contains tuning job APIs and supports supervised fine
-tuning through ``tune``. Only supported in Gemini Enterprise Agent Platform. See the 'Create a client'
+tuning through ``tune``. Only supported in Gemini platform. See the 'Create a client'
 section above to initialize a client.
 
 Tune
 ----
 
--   Gemini Enterprise Agent Platform supports tuning from GCS source or from a `Gemini Enterprise Agent Platform Multimodal Dataset <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/datasets>`_
+-   Gemini platform supports tuning from GCS source or from a `Gemini platform Multimodal Dataset <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/datasets>`_
 
 .. code:: python
 
@@ -2112,7 +2112,7 @@ properties to include in the request body. This can be used to access new or
 experimental backend features that are not yet formally supported in the SDK.
 The structure of the dictionary must match the backend API's request structure.
 
-- Gemini Enterprise Agent Platform backend API docs: https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest
+- Gemini platform backend API docs: https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest
 - GeminiAPI backend API docs: https://aistudio.google.com/api-reference
 
 .. code:: python
