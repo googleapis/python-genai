@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.12.1](https://github.com/googleapis/python-genai/compare/v3.12.0...v3.12.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* Return error response for unknown function names in AFC ([3abdaa2](https://github.com/googleapis/python-genai/commit/3abdaa2426c6d5f1a07d1cd14729baa588672e33))
+
+
+### Performance Improvements
+
+* Lazy-load Client, types, and submodules in google.genai.__init__ ([ff3167c](https://github.com/googleapis/python-genai/commit/ff3167c194b2fba4aca5b440699a67b268b736c0))
+
 ## [3.12.0](https://github.com/googleapis/python-genai/compare/v3.11.1...v3.12.0) (2026-12-18)
 
 
