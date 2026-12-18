@@ -81,9 +81,10 @@ class ListAgentsRequestParam(TypedDict):
     r"""API version for request routing."""
     page_size: NotRequired[int]
     page_token: NotRequired[str]
-    parent: NotRequired[str]
-    r"""Required. The parent resource to list agents from.
-    Format: `projects/{project}/locations/{location}`
+    template: NotRequired[str]
+    r"""Optional. Restricts results to agents instantiated from this template.
+    \"{id}\" matches any version, \"{id}@v{version}\" matches agents pinned to a
+    version, and \"{id}@latest\" matches agents that follow the latest version.
     """
 
 
@@ -104,12 +105,13 @@ class ListAgentsRequest(BaseModel):
         FieldMetadata(query=QueryParamMetadata(style="form", explode=True)),
     ] = None
 
-    parent: Annotated[
+    template: Annotated[
         Optional[str],
         FieldMetadata(query=QueryParamMetadata(style="form", explode=True)),
     ] = None
-    r"""Required. The parent resource to list agents from.
-    Format: `projects/{project}/locations/{location}`
+    r"""Optional. Restricts results to agents instantiated from this template.
+    \"{id}\" matches any version, \"{id}@v{version}\" matches agents pinned to a
+    version, and \"{id}@latest\" matches agents that follow the latest version.
     """
 
     @model_serializer(mode="wrap")
@@ -117,7 +119,7 @@ class ListAgentsRequest(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["api_version", "page_size", "page_token", "parent"])
+        optional_fields = set(["api_version", "page_size", "page_token", "template"])
         exclude_none = current_exclude_none()
         by_alias = current_by_alias()
         use_field_names = by_alias is False

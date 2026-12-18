@@ -85,11 +85,13 @@ class Interactions(BaseSDK):
         *,
         api_version: Optional[str] = None,
         background: bool = ...,
+        cache_control: interactions.CreateModelInteractionCacheControlParam = ...,
         cached_content: str = ...,
         continuation_token: str = ...,
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
@@ -113,6 +115,9 @@ class Interactions(BaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -123,6 +128,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -154,11 +160,13 @@ class Interactions(BaseSDK):
         *,
         api_version: Optional[str] = None,
         background: bool = ...,
+        cache_control: interactions.CreateModelInteractionCacheControlParam = ...,
         cached_content: str = ...,
         continuation_token: str = ...,
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
@@ -182,6 +190,9 @@ class Interactions(BaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -192,6 +203,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -370,6 +382,9 @@ class Interactions(BaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -380,6 +395,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -424,6 +440,9 @@ class Interactions(BaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -434,6 +453,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -460,6 +480,10 @@ class Interactions(BaseSDK):
         :param extra_body: Additional JSON object fields to merge into request bodies.
         :param timeout: Override the default request timeout configuration for this method in seconds
         """
+        if "cache_control" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'cache_control' and 'agent'.")
+        if "cache_control" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError("Cannot supply both 'cache_control' and 'agent_config'.")
         if "cached_content" in body_kwargs and "agent" in body_kwargs:
             raise ValueError("Cannot supply both 'cached_content' and 'agent'.")
         if "cached_content" in body_kwargs and "agent_config" in body_kwargs:
@@ -470,6 +494,10 @@ class Interactions(BaseSDK):
             raise ValueError(
                 "Cannot supply both 'generation_config' and 'agent_config'."
             )
+        if "input_mode" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent'.")
+        if "input_mode" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent_config'.")
         if "model" in body_kwargs and "agent" in body_kwargs:
             raise ValueError("Cannot supply both 'model' and 'agent'.")
         if "model" in body_kwargs and "agent_config" in body_kwargs:
@@ -1388,11 +1416,13 @@ class AsyncInteractions(AsyncBaseSDK):
         *,
         api_version: Optional[str] = None,
         background: bool = ...,
+        cache_control: interactions.CreateModelInteractionCacheControlParam = ...,
         cached_content: str = ...,
         continuation_token: str = ...,
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
@@ -1416,6 +1446,9 @@ class AsyncInteractions(AsyncBaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -1426,6 +1459,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1457,11 +1491,13 @@ class AsyncInteractions(AsyncBaseSDK):
         *,
         api_version: Optional[str] = None,
         background: bool = ...,
+        cache_control: interactions.CreateModelInteractionCacheControlParam = ...,
         cached_content: str = ...,
         continuation_token: str = ...,
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
@@ -1485,6 +1521,9 @@ class AsyncInteractions(AsyncBaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -1495,6 +1534,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1673,6 +1713,9 @@ class AsyncInteractions(AsyncBaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -1683,6 +1726,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1727,6 +1771,9 @@ class AsyncInteractions(AsyncBaseSDK):
 
         :param api_version: API version for request routing.
         :param background: Input only. Whether to run the model interaction in the background.
+        :param cache_control: Input only. Request-level prefix caching controls for this turn. When omitted, the
+            project or platform default applies. Not stored or inherited across
+            `previous_interaction_id` turns.
         :param cached_content: The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
         :param continuation_token: Opaque token to resume a long decode. Output: set when status is
             REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the latest
@@ -1737,6 +1784,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1763,6 +1811,10 @@ class AsyncInteractions(AsyncBaseSDK):
         :param extra_body: Additional JSON object fields to merge into request bodies.
         :param timeout: Override the default request timeout configuration for this method in seconds
         """
+        if "cache_control" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'cache_control' and 'agent'.")
+        if "cache_control" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError("Cannot supply both 'cache_control' and 'agent_config'.")
         if "cached_content" in body_kwargs and "agent" in body_kwargs:
             raise ValueError("Cannot supply both 'cached_content' and 'agent'.")
         if "cached_content" in body_kwargs and "agent_config" in body_kwargs:
@@ -1773,6 +1825,10 @@ class AsyncInteractions(AsyncBaseSDK):
             raise ValueError(
                 "Cannot supply both 'generation_config' and 'agent_config'."
             )
+        if "input_mode" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent'.")
+        if "input_mode" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent_config'.")
         if "model" in body_kwargs and "agent" in body_kwargs:
             raise ValueError("Cannot supply both 'model' and 'agent'.")
         if "model" in body_kwargs and "agent_config" in body_kwargs:
