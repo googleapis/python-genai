@@ -30,14 +30,15 @@ class NoulAnswerTypedDict(TypedDict):
     r"""Calibrated result for a `NoulQuestion`."""
 
     confidence: float
-    r"""Required. Output only. Closed-world confidence score in `[0, 1]`, equal to the calibrated
-    probability of the winning outcome:
+    r"""Required. Output only. Closed-world confidence score in `[0, 1]`:
     - `NoulAnswer`: `max(noul, 1 - noul)`
     - `ChoiceAnswer`: `p_max` (the probability of `choice`)
-    - `ScoreAnswer`: `p_max` (the highest probability in `probabilities`).
+    - `ScoreAnswer`: depending on the model, either how tightly predictions
+    cluster around `score`, or `p_max` (the highest probability in
+    `probabilities`).
     """
     noul: float
-    r"""Required. Output only. Calibrated probability `P(true)` in `[0.01, 0.99]`."""
+    r"""Required. Output only. Calibrated probability `P(true)` in `[0, 1]`."""
     type: Literal["noul"]
 
 
@@ -45,15 +46,16 @@ class NoulAnswer(BaseModel):
     r"""Calibrated result for a `NoulQuestion`."""
 
     confidence: float
-    r"""Required. Output only. Closed-world confidence score in `[0, 1]`, equal to the calibrated
-    probability of the winning outcome:
+    r"""Required. Output only. Closed-world confidence score in `[0, 1]`:
     - `NoulAnswer`: `max(noul, 1 - noul)`
     - `ChoiceAnswer`: `p_max` (the probability of `choice`)
-    - `ScoreAnswer`: `p_max` (the highest probability in `probabilities`).
+    - `ScoreAnswer`: depending on the model, either how tightly predictions
+    cluster around `score`, or `p_max` (the highest probability in
+    `probabilities`).
     """
 
     noul: float
-    r"""Required. Output only. Calibrated probability `P(true)` in `[0.01, 0.99]`."""
+    r"""Required. Output only. Calibrated probability `P(true)` in `[0, 1]`."""
 
     type: Annotated[
         Annotated[Literal["noul"], AfterValidator(validate_const("noul"))],
