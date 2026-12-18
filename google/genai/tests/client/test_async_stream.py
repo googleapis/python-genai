@@ -1205,19 +1205,20 @@ async def test_aiohttp_stream_invalid_utf8_is_replaced():
 
 
 @pytest.mark.asyncio
-async def test_generate_content_stream_aclosing_closes_http_response():
+async def test_generate_content_stream_aclosing_closes_http_response() -> None:
   import contextlib
+  from typing import Any, AsyncIterator, cast
   if api_client._get_http_client_backend() == 'httpx2':
     import httpx2 as httpx
   else:
-    import httpx
+    import httpx  # type: ignore[no-redef]
   from ... import Client
 
   closed = 0
 
   class SlowStream(httpx.AsyncByteStream):
 
-    async def __aiter__(self):
+    async def __aiter__(self) -> AsyncIterator[bytes]:
       yield (
           b'data: {"candidates":[{"content":{"parts":[{"text":"hi"}],'
           b'"role":"model"}}]}\n\n'
@@ -1228,13 +1229,13 @@ async def test_generate_content_stream_aclosing_closes_http_response():
       )
       await asyncio.Event().wait()
 
-    async def aclose(self):
+    async def aclose(self) -> None:
       nonlocal closed
       closed += 1
 
   class FakeTransport(httpx.AsyncBaseTransport):
 
-    async def handle_async_request(self, req):
+    async def handle_async_request(self, req: Any) -> Any:
       return httpx.Response(
           200,
           headers={'content-type': 'text/event-stream'},
@@ -1249,7 +1250,7 @@ async def test_generate_content_stream_aclosing_closes_http_response():
       model='gemini-2.0-flash', contents='hi'
   )
   got = []
-  async with contextlib.aclosing(gen) as g:
+  async with contextlib.aclosing(cast(Any, gen)) as g:
     async for chunk in g:
       got.append(chunk.text)
       break
