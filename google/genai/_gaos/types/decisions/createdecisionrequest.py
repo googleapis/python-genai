@@ -47,10 +47,7 @@ class CreateDecisionRequestParam(TypedDict):
     input: InputParam
     r"""Required. Shared input prefix evaluated once across all decision questions."""
     model: str
-    r"""Required. The name of the `Model` to use for evaluating the decisions.
-
-    Format: `models/{model}`.
-    """
+    r"""Required. The name of the `Model` used for evaluating the decisions."""
     questions: Dict[str, QuestionParam]
     r"""Required. The decision questions to evaluate, keyed by caller-defined unique question
     identifiers (at least 1 question).
@@ -68,10 +65,7 @@ class CreateDecisionRequest(BaseModel):
     r"""Required. Shared input prefix evaluated once across all decision questions."""
 
     model: str
-    r"""Required. The name of the `Model` to use for evaluating the decisions.
-
-    Format: `models/{model}`.
-    """
+    r"""Required. The name of the `Model` used for evaluating the decisions."""
 
     questions: Dict[str, Question]
     r"""Required. The decision questions to evaluate, keyed by caller-defined unique question

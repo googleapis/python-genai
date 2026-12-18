@@ -76,6 +76,41 @@ r"""Specifies the size of generated images. Supported values are `1K`, `2K`,
 """
 
 
+PersonGeneration = Union[
+    Literal[
+        "allow_all",
+        "allow_adult",
+        "allow_none",
+    ],
+    UnrecognizedStr,
+]
+r"""Controls whether the model can generate images of people."""
+
+
+ProminentPeople = Union[
+    Literal[
+        "allow",
+        "block",
+    ],
+    UnrecognizedStr,
+]
+r"""Controls whether the model can generate images of prominent people. If used
+with `person_generation`, `person_generation` takes precedence.
+"""
+
+
+ImageConfigTask = Union[
+    Literal[
+        "upscale",
+        "svg_layering",
+    ],
+    UnrecognizedStr,
+]
+r"""Optional image task. If not specified, the model decides what to do from
+the input prompt and images.
+"""
+
+
 @deprecated(
     "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
 )
@@ -92,6 +127,16 @@ class ImageConfigParam(TypedDict):
     image_size: NotRequired[ImageConfigImageSize]
     r"""Specifies the size of generated images. Supported values are `1K`, `2K`,
     `4K`. If not specified, the model will use default value `1K`.
+    """
+    person_generation: NotRequired[PersonGeneration]
+    r"""Controls whether the model can generate images of people."""
+    prominent_people: NotRequired[ProminentPeople]
+    r"""Controls whether the model can generate images of prominent people. If used
+    with `person_generation`, `person_generation` takes precedence.
+    """
+    task: NotRequired[ImageConfigTask]
+    r"""Optional image task. If not specified, the model decides what to do from
+    the input prompt and images.
     """
 
 
@@ -114,12 +159,33 @@ class ImageConfig(BaseModel):
     `4K`. If not specified, the model will use default value `1K`.
     """
 
+    person_generation: Optional[PersonGeneration] = None
+    r"""Controls whether the model can generate images of people."""
+
+    prominent_people: Optional[ProminentPeople] = None
+    r"""Controls whether the model can generate images of prominent people. If used
+    with `person_generation`, `person_generation` takes precedence.
+    """
+
+    task: Optional[ImageConfigTask] = None
+    r"""Optional image task. If not specified, the model decides what to do from
+    the input prompt and images.
+    """
+
     @model_serializer(mode="wrap")
     def _serialize_model_with_info(self, handler, info):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["aspect_ratio", "image_size"])
+        optional_fields = set(
+            [
+                "aspect_ratio",
+                "image_size",
+                "person_generation",
+                "prominent_people",
+                "task",
+            ]
+        )
         exclude_none = current_exclude_none()
         by_alias = current_by_alias()
         use_field_names = by_alias is False

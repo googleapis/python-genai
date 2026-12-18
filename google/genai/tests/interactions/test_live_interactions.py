@@ -26,7 +26,11 @@ import google.auth.credentials
 import httpx
 import pytest
 from websockets.asyncio.server import serve
-from websockets.exceptions import ConnectionClosed, ConnectionClosedError
+from websockets.exceptions import (
+    ConnectionClosed,
+    ConnectionClosedError,
+    ConnectionClosedOK,
+)
 from websockets.frames import Close
 
 from ... import _interactions_websocket as interactions_websocket
@@ -2249,7 +2253,6 @@ async def test_live_interaction_receive_parses_cancelled_event():
         "interaction.completed",
         "interaction.canceled",
         "interaction.cancelled",
-        "reconnection_required",
     ],
 )
 async def test_received_terminal_events_mark_session_terminal(terminal_type):
@@ -2286,6 +2289,226 @@ async def test_received_terminal_events_mark_session_terminal(terminal_type):
 
   await connection.detach()
   socket.send.assert_not_awaited()
+  socket.close.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_requires_reconnection_then_normal_close_ends_cleanly():
+  socket = mock.MagicMock()
+  socket.send = mock.AsyncMock()
+  socket.close = mock.AsyncMock()
+  socket.recv = mock.AsyncMock(
+      side_effect=[
+          json.dumps({
+              "events": [
+                  {
+                      "event_type": "step.start",
+                      "index": 0,
+                      "step": {"type": "model_output"},
+                  },
+                  {"event_type": "interaction.requires_reconnection"},
+              ]
+          }),
+          ConnectionClosedOK(Close(1000, ""), Close(1000, ""), True),
+      ]
+  )
+  connection = _new_connection(socket, "int_test")
+
+  events = [event async for event in connection.receive()]
+  assert [event.event_type for event in events] == [
+      "step.start",
+      "interaction.requires_reconnection",
+  ]
+  assert connection._terminal is True
+  assert connection._connection_error is False
+  assert connection._detached is False
+  socket.close.assert_awaited_once()
+
+  assert [event async for event in connection.receive()] == []
+  assert socket.recv.await_count == 2
+
+  with pytest.raises(RuntimeError, match="already terminal"):
+    await connection.send("too late")
+
+  await connection.complete()
+  await connection.cancel()
+  socket.send.assert_not_awaited()
+
+  await connection.detach()
+  socket.send.assert_not_awaited()
+  socket.close.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_requires_reconnection_keeps_socket_open_for_grace_period():
+  socket = mock.MagicMock()
+  socket.send = mock.AsyncMock()
+  socket.close = mock.AsyncMock()
+  socket.recv = mock.AsyncMock(
+      side_effect=[
+          json.dumps({
+              "event_type": "interaction.requires_reconnection",
+              "time_left": "30s",
+          }),
+          json.dumps({
+              "event_type": "step.start",
+              "index": 0,
+              "step": {"type": "model_output"},
+          }),
+          ConnectionClosedOK(Close(1000, ""), Close(1000, ""), True),
+      ]
+  )
+  connection = _new_connection(socket, "int_test")
+
+  stream = connection.receive()
+  first = await anext(stream)
+  assert first.event_type == "interaction.requires_reconnection"
+  assert connection._terminal is False
+  socket.close.assert_not_awaited()
+
+  await connection.send("during grace period")
+  socket.send.assert_awaited_once()
+  assert json.loads(socket.send.call_args.args[0]) == {
+      "event_type": "input",
+      "content": [{"type": "text", "text": "during grace period"}],
+  }
+
+  remaining = [event async for event in stream]
+  assert [event.event_type for event in remaining] == ["step.start"]
+  assert connection._terminal is True
+  socket.close.assert_awaited_once()
+
+  with pytest.raises(RuntimeError, match="already terminal"):
+    await connection.send("after normal close")
+
+  await connection.detach()
+  assert socket.send.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_requires_reconnection_allows_proactive_detach_during_grace_period():
+  socket = mock.MagicMock()
+  socket.send = mock.AsyncMock()
+  socket.close = mock.AsyncMock()
+  socket.recv = mock.AsyncMock(
+      return_value=json.dumps({
+          "event_type": "interaction.requires_reconnection",
+          "time_left": "30s",
+      })
+  )
+  connection = _new_connection(socket, "int_test")
+
+  first = await anext(connection.receive())
+  assert first.event_type == "interaction.requires_reconnection"
+  await connection.detach()
+
+  socket.send.assert_awaited_once()
+  assert json.loads(socket.send.call_args.args[0]) == {
+      "event_type": "interaction.disconnect"
+  }
+  socket.close.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_requires_reconnection_send_on_normal_close_raises_terminal_error():
+  socket = mock.MagicMock()
+  socket.close = mock.AsyncMock()
+  socket.recv = mock.AsyncMock(
+      return_value=json.dumps(
+          {"event_type": "interaction.requires_reconnection"}
+      )
+  )
+  socket.send = mock.AsyncMock(
+      side_effect=ConnectionClosedOK(Close(1000, ""), Close(1000, ""), True)
+  )
+  connection = _new_connection(socket, "int_test")
+
+  first = await anext(connection.receive())
+  assert first.event_type == "interaction.requires_reconnection"
+
+  with pytest.raises(RuntimeError, match="already terminal"):
+    await connection.send("late send")
+
+  assert connection._terminal is True
+  assert connection._connection_error is False
+  assert [event async for event in connection.receive()] == []
+  await connection.detach()
+  assert socket.send.await_count == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("close_error", "expected_code"),
+    [
+        (
+            ConnectionClosedError(
+                Close(1011, "server error"), Close(1011, "server error"), True
+            ),
+            1011,
+        ),
+        (ConnectionClosedError(None, None), 1006),
+    ],
+)
+async def test_requires_reconnection_abnormal_close_raises_websocket_error(
+    close_error, expected_code
+):
+  socket = mock.MagicMock()
+  socket.send = mock.AsyncMock()
+  socket.close = mock.AsyncMock()
+  socket.recv = mock.AsyncMock(
+      side_effect=[
+          json.dumps({"event_type": "interaction.requires_reconnection"}),
+          close_error,
+      ]
+  )
+  connection = _new_connection(socket, "int_test")
+
+  received = []
+  with pytest.raises(APIWebSocketError) as raised:
+    async for event in connection.receive():
+      received.append(event.event_type)
+
+  assert received == ["interaction.requires_reconnection"]
+  assert raised.value.close_code == expected_code
+  socket.close.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "prior_event",
+    [
+        None,
+        {
+            "event_type": "step.start",
+            "index": 0,
+            "step": {"type": "model_output"},
+        },
+    ],
+)
+async def test_normal_close_without_requires_reconnection_raises_websocket_error(
+    prior_event,
+):
+  socket = mock.MagicMock()
+  socket.send = mock.AsyncMock()
+  socket.close = mock.AsyncMock()
+  recv_events: list[object] = []
+  if prior_event is not None:
+    recv_events.append(json.dumps(prior_event))
+  recv_events.append(
+      ConnectionClosedOK(Close(1000, ""), Close(1000, ""), True)
+  )
+  socket.recv = mock.AsyncMock(side_effect=recv_events)
+  connection = _new_connection(socket, "int_test")
+
+  received = []
+  with pytest.raises(APIWebSocketError) as raised:
+    async for event in connection.receive():
+      received.append(event.event_type)
+
+  assert received == (
+      [prior_event["event_type"]] if prior_event is not None else []
+  )
+  assert raised.value.close_code == 1000
   socket.close.assert_awaited_once()
 
 
@@ -2481,6 +2704,339 @@ def test_api_websocket_error_hierarchy_and_exports():
       "LiveInteractionStateError",
   ):
     assert not hasattr(interactions_websocket, legacy_name)
+
+
+_PUBLIC_LIVE_MODEL_NAMES = (
+    "AudioActivityEnd",
+    "AudioActivityStart",
+    "AudioConfig",
+    "AudioConfigInputStream",
+    "AudioStream",
+    "AudioStreamAppend",
+    "AudioStreamStop",
+    "AudioTiming",
+    "EndOfSpeechSensitivity",
+    "FunctionInvocation",
+    "FunctionResultEvent",
+    "InputDeliveryMode",
+    "InputMode",
+    "InteractionConfigUpdate",
+    "MediaActiveEvent",
+    "MediaActiveReason",
+    "MediaStandbyEvent",
+    "MediaStandbyReason",
+    "OutputAudioStreamAppend",
+    "OutputAudioStreamStart",
+    "OutputAudioStreamStop",
+    "OutputInterruptedEvent",
+    "ProactivityConfig",
+    "ReconnectionRequiredEvent",
+    "StandbyConfig",
+    "StartOfSpeechSensitivity",
+    "TranscriptEventDelta",
+    "TranscriptEventStart",
+    "TranscriptEventStop",
+    "TranscriptSource",
+    "TranscriptionType",
+    "VadMode",
+    "VideoStreamAppend",
+)
+
+
+@pytest.mark.parametrize("name", _PUBLIC_LIVE_MODEL_NAMES)
+def test_live_models_are_exported_from_public_interactions(name):
+  assert name in interaction_types.__all__
+  assert name in public_interactions.__all__
+  assert hasattr(public_interactions, name)
+  if interaction_types.__name__.endswith("._gaos.types.interactions"):
+    assert getattr(public_interactions, name) is getattr(
+        interaction_types, name
+    )
+
+
+@pytest.mark.parametrize(
+    "payload, expected_type, expected_fields",
+    [
+        (
+            {
+                "event_type": "output.audio.start",
+                "stream_id": "out_0",
+                "mime_type": "audio/pcm;rate=24000",
+            },
+            interaction_types.OutputAudioStreamStart,
+            {"stream_id": "out_0", "mime_type": "audio/pcm;rate=24000"},
+        ),
+        (
+            {
+                "event_type": "output.audio.append",
+                "stream_id": "out_0",
+                "data": "AAA=",
+            },
+            interaction_types.OutputAudioStreamAppend,
+            {"stream_id": "out_0", "data": "AAA="},
+        ),
+        (
+            {"event_type": "output.audio.stop", "stream_id": "out_0"},
+            interaction_types.OutputAudioStreamStop,
+            {"stream_id": "out_0"},
+        ),
+        (
+            {
+                "event_type": "output.transcript.start",
+                "transcript_id": "tr_0",
+                "stream_id": "mic",
+                "source": "user",
+            },
+            interaction_types.TranscriptEventStart,
+            {"transcript_id": "tr_0", "stream_id": "mic", "source": "user"},
+        ),
+        (
+            {
+                "event_type": "output.transcript.delta",
+                "transcript_id": "tr_0",
+                "text": "whether",
+                "transcription_type": "interim",
+            },
+            interaction_types.TranscriptEventDelta,
+            {
+                "transcript_id": "tr_0",
+                "text": "whether",
+                "transcription_type": "interim",
+            },
+        ),
+        (
+            {"event_type": "output.transcript.stop", "transcript_id": "tr_0"},
+            interaction_types.TranscriptEventStop,
+            {"transcript_id": "tr_0"},
+        ),
+        (
+            {"event_type": "media.standby", "reason": "idle_timeout"},
+            interaction_types.MediaStandbyEvent,
+            {"reason": "idle_timeout"},
+        ),
+        (
+            {"event_type": "media.active", "reason": "speech_detected"},
+            interaction_types.MediaActiveEvent,
+            {"reason": "speech_detected"},
+        ),
+        (
+            {"event_type": "output.interrupted"},
+            interaction_types.OutputInterruptedEvent,
+            {},
+        ),
+        (
+            {"event_type": "interaction.requires_reconnection"},
+            interaction_types.ReconnectionRequiredEvent,
+            {},
+        ),
+        (
+            {
+                "event_type": "function_call",
+                "call_id": "call_1",
+                "name": "lookup_weather",
+                "arguments": {"city": "Mountain View"},
+            },
+            interaction_types.FunctionInvocation,
+            {
+                "call_id": "call_1",
+                "name": "lookup_weather",
+                "arguments": {"city": "Mountain View"},
+            },
+        ),
+    ],
+)
+def test_parse_server_event_returns_typed_live_events(
+    payload, expected_type, expected_fields
+):
+  event = gaos_google_genai._parse_server_event(payload)
+
+  assert isinstance(event, expected_type)
+  assert event.event_type == payload["event_type"]
+  for field, value in expected_fields.items():
+    assert getattr(event, field) == value
+
+
+@pytest.mark.parametrize(
+    "payload, expected_type, field",
+    [
+        (
+            {
+                "event_type": "output.transcript.start",
+                "transcript_id": "tr_0",
+                "source": "narrator",
+            },
+            interaction_types.TranscriptEventStart,
+            "source",
+        ),
+        (
+            {
+                "event_type": "output.transcript.delta",
+                "transcript_id": "tr_0",
+                "text": "draft",
+                "transcription_type": "speculative",
+            },
+            interaction_types.TranscriptEventDelta,
+            "transcription_type",
+        ),
+        (
+            {"event_type": "media.standby", "reason": "future_reason"},
+            interaction_types.MediaStandbyEvent,
+            "reason",
+        ),
+        (
+            {"event_type": "media.active", "reason": "future_reason"},
+            interaction_types.MediaActiveEvent,
+            "reason",
+        ),
+    ],
+)
+def test_parse_server_event_accepts_unknown_open_enum_values(
+    payload, expected_type, field
+):
+  event = gaos_google_genai._parse_server_event(payload)
+
+  assert isinstance(event, expected_type)
+  assert getattr(event, field) == payload[field]
+  assert event.model_dump(mode="json", exclude_none=True) == payload
+
+
+@pytest.mark.asyncio
+async def test_create_interaction_event_sends_live_generation_config():
+  expected_frame = {
+      "event_type": "interaction.create",
+      "model": "gemini-3.8-live",
+      "input": "Seed history",
+      "input_mode": "silent",
+      "generation_config": {
+          "audio_config": {
+              "end_of_speech_sensitivity": "low",
+              "prefix_padding_ms": 100,
+              "silence_duration_ms": 300,
+              "standby_config": {"idle_timeout_seconds": 15},
+              "start_of_speech_sensitivity": "high",
+              "vad_mode": "manual",
+          },
+          "proactivity_config": {
+              "proactive_audio": True,
+              "proactive_video": False,
+          },
+          "thinking_level": "low",
+      },
+  }
+  create_event = interaction_types.CreateInteractionEvent(
+      model="gemini-3.8-live",
+      input="Seed history",
+      input_mode="silent",
+      generation_config=interaction_types.GenerationConfig(
+          audio_config=interaction_types.AudioConfig(
+              end_of_speech_sensitivity="low",
+              prefix_padding_ms=100,
+              silence_duration_ms=300,
+              standby_config=interaction_types.StandbyConfig(
+                  idle_timeout_seconds=15
+              ),
+              start_of_speech_sensitivity="high",
+              vad_mode="manual",
+          ),
+          proactivity_config=interaction_types.ProactivityConfig(
+              proactive_audio=True, proactive_video=False
+          ),
+          thinking_level="low",
+      ),
+  )
+  websocket = mock.AsyncMock()
+  connection = _new_connection(websocket)
+
+  await connection.send(create_event)
+
+  websocket.send.assert_awaited_once()
+  assert json.loads(websocket.send.await_args.args[0]) == expected_frame
+  round_tripped = interaction_types.CreateInteractionEvent.model_validate(
+      expected_frame
+  )
+  assert round_tripped == create_event
+  assert round_tripped.generation_config.audio_config.vad_mode == "manual"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "tools, expected_tools",
+    [
+        ([], []),
+        (
+            [
+                interaction_types.Function(
+                    name="lookup_weather",
+                    description="Looks up the weather.",
+                    parameters={
+                        "type": "object",
+                        "properties": {"city": {"type": "string"}},
+                    },
+                ),
+                interaction_types.Function(name="end_call"),
+            ],
+            [
+                {
+                    "type": "function",
+                    "name": "lookup_weather",
+                    "description": "Looks up the weather.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {"city": {"type": "string"}},
+                    },
+                },
+                {
+                    "type": "function",
+                    "name": "end_call",
+                },
+            ],
+        ),
+    ],
+)
+async def test_interaction_config_update_sends_and_round_trips_tools(
+    tools, expected_tools
+):
+  update = interaction_types.InteractionConfigUpdate(tools=tools)
+  websocket = mock.AsyncMock()
+  connection = _new_connection(websocket)
+
+  await connection.send(update)
+
+  websocket.send.assert_awaited_once()
+  frame = json.loads(websocket.send.await_args.args[0])
+  assert frame == {"event_type": "interaction.update", "tools": expected_tools}
+  round_tripped = interaction_types.InteractionConfigUpdate.model_validate(
+      frame
+  )
+  assert round_tripped == update
+  assert round_tripped.tools == tools
+
+
+def test_audio_timing_and_usage_round_trip():
+  timing_payload = {
+      "type": "audio_timing",
+      "step_index": 1,
+      "start_index": 0,
+      "end_index": 5,
+      "start_offset": "0.5s",
+      "end_offset": "1.25s",
+  }
+  timing = interaction_types.AudioTiming.model_validate(timing_payload)
+  assert timing.start_offset == "0.5s"
+  assert timing.end_offset == "1.25s"
+  assert timing.model_dump(mode="json", exclude_none=True) == timing_payload
+
+  usage_payload = {
+      "total_tokens": 42,
+      "total_audio_seconds": 3,
+      "total_audio_video_seconds": 0,
+      "total_standby_seconds": 7,
+  }
+  usage = interaction_types.Usage.model_validate(usage_payload)
+  assert usage.total_audio_seconds == 3
+  assert usage.total_audio_video_seconds == 0
+  assert usage.total_standby_seconds == 7
+  assert usage.model_dump(mode="json", exclude_none=True) == usage_payload
 
 
 def test_interactions_websocket_exposed_in_public_gaos():

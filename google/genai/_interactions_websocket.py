@@ -54,11 +54,11 @@ def _closed_websocket_error(close_code: Optional[int]) -> APIWebSocketError:
 
 
 _LIVE_INTERACTIONS_PATH = 'interactions/live'
+_RECONNECTION_EVENT = 'interaction.requires_reconnection'
 _TERMINAL_EVENTS = frozenset({
     'interaction.completed',
     'interaction.canceled',
     'interaction.cancelled',
-    'reconnection_required',
 })
 
 
@@ -254,6 +254,7 @@ class InteractionWebSocketConnection(Generic[TClientEvent, TServerEvent]):
     self.id = interaction_id
     self._event_parser = event_parser
     self._terminal = False
+    self._reconnection_requested = False
     self._detached = False
     self._receiving = False
     self._connection_error = False
@@ -278,11 +279,27 @@ class InteractionWebSocketConnection(Generic[TClientEvent, TServerEvent]):
       self._recv_cancelled_by_session = True
       self._recv_task.cancel()
 
+  def _is_normal_reconnection_close(self, error: ConnectionClosed) -> bool:
+    """Returns whether `error` is a normal server close after reconnection was requested."""
+    return (
+        self._reconnection_requested
+        and error.rcvd is not None
+        and error.rcvd.code == int(CloseCode.NORMAL_CLOSURE)
+    )
+
   async def _send_payload(self, payload: dict[str, Any]) -> None:
     """Sends a JSON-serialized payload dict over the WebSocket."""
     try:
       await self._websocket.send(json.dumps(payload, separators=(',', ':')))
     except ConnectionClosed as error:
+      if self._is_normal_reconnection_close(error):
+        self._terminal = True
+        self._end_receive_wait()
+        await self._close_socket_only()
+        raise RuntimeError(
+            'This live interaction is already terminal.'
+        ) from None
+      self._connection_error = True
       await self._close_socket_only()
       raise self._redacted_connection_error(error) from None
 
@@ -340,6 +357,10 @@ class InteractionWebSocketConnection(Generic[TClientEvent, TServerEvent]):
           return False
         raise
       except ConnectionClosed as error:
+        if self._is_normal_reconnection_close(error):
+          self._terminal = True
+          await self._close_socket_only()
+          return False
         self._connection_error = True
         await self._close_socket_only()
         if self._terminal or self._detached:
@@ -349,7 +370,14 @@ class InteractionWebSocketConnection(Generic[TClientEvent, TServerEvent]):
         self._recv_task = None
       if self._terminal or self._detached:
         return False
-      self._pending_events.extend(_frame_events(raw))
+      events = _frame_events(raw)
+      for event in events:
+        event_type = event['event_type']
+        if event_type == _RECONNECTION_EVENT:
+          self._reconnection_requested = True
+        if event_type in _TERMINAL_EVENTS:
+          break
+      self._pending_events.extend(events)
     return True
 
   async def receive(self) -> AsyncIterator[TServerEvent]:

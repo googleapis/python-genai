@@ -180,19 +180,43 @@ T = typing.TypeVar('T', bound='GenerateContentResponse')
 MetricSubclass = typing.TypeVar('MetricSubclass', bound='Metric')
 
 
-class MediaProcessing(_common.CaseInSensitiveEnum):
-  """How the model processes this part's media for understanding.
+class DocumentMetadataContentLayer(_common.CaseInSensitiveEnum):
+  """DocumentMetadataContentLayer"""
 
-  Only meaningful for video parts (`inline_data` or `file_data` with video
-  mime). Non-video parts ignore this field.
+  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
+  """Default value."""
+  PAGE_IMAGE = 'PAGE_IMAGE'
+  """Rendered page images."""
+  PAGE_TEXT = 'PAGE_TEXT'
+  """Extracted page text."""
+
+
+class ImageReferenceType(_common.CaseInSensitiveEnum):
+  """How the model uses this image."""
+
+  REFERENCE_TYPE_UNSPECIFIED = 'REFERENCE_TYPE_UNSPECIFIED'
+  """Default value. No masked-editing role is assigned to the image."""
+  BASE_IMAGE = 'BASE_IMAGE'
+  """The image to edit; the mask is applied to it. At most one per turn. If no image is marked, the model selects the image to edit."""
+  MASK = 'MASK'
+  """A mask over the base image. White pixels mark the area to edit. Exactly one per masked edit; must match the base image's size."""
+
+
+class MediaProcessing(_common.CaseInSensitiveEnum):
+  """The strategy used by the model to process this part's media.
+
+  This field is only meaningful for video parts (`inline_data` or `file_data`
+  with a video MIME type). Non-video parts ignore this field.
   """
 
   MEDIA_PROCESSING_UNSPECIFIED = 'MEDIA_PROCESSING_UNSPECIFIED'
-  """Defaults to model-specific processing."""
+  """Default value. The model uses its specific default processing strategy."""
   STATIC = 'STATIC'
-  """Fixed-rate frame extraction. All frames placed in context."""
+  """Fixed-rate frame extraction. The model extracts frames at a fixed rate and places all of them into the context."""
   AGENTIC = 'AGENTIC'
-  """Model-driven dynamic navigation. Recommended for most use cases."""
+  """Model-driven dynamic navigation. The model dynamically navigates the media. This is recommended for most use cases."""
+  AUTO = 'AUTO'
+  """The server picks STATIC or AGENTIC for each video based on its duration. Short videos are processed statically and long videos agentically."""
 
 
 class Outcome(_common.CaseInSensitiveEnum):
@@ -232,6 +256,51 @@ class FunctionResponseScheduling(_common.CaseInSensitiveEnum):
   """Add the result to the conversation context, and prompt to generate output without interrupting ongoing generation."""
   INTERRUPT = 'INTERRUPT'
   """Add the result to the conversation context, interrupt ongoing generation and prompt to generate output."""
+
+
+class VideoMetadataContentLayer(_common.CaseInSensitiveEnum):
+  """VideoMetadataContentLayer"""
+
+  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
+  """Default value."""
+  FRAMES = 'FRAMES'
+  """Extract video frames."""
+  AUDIO = 'AUDIO'
+  """Extract audio track."""
+  TRANSCRIPT = 'TRANSCRIPT'
+  """Extract audio transcript."""
+
+
+class SpreadsheetMetadataContentLayer(_common.CaseInSensitiveEnum):
+  """SpreadsheetMetadataContentLayer"""
+
+  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
+  """Default value."""
+  DATA = 'DATA'
+  """Cell values, merges, and formats."""
+  FORMULAS = 'FORMULAS'
+  """Formula expressions and their computed results."""
+  VISUAL = 'VISUAL'
+  """A rendered image of the sheet."""
+
+
+class ToolType(_common.CaseInSensitiveEnum):
+  """The type of tool that was called."""
+
+  TOOL_TYPE_UNSPECIFIED = 'TOOL_TYPE_UNSPECIFIED'
+  """Unspecified tool type."""
+  GOOGLE_SEARCH_WEB = 'GOOGLE_SEARCH_WEB'
+  """Google search tool, maps to Tool.google_search.search_types.web_search."""
+  GOOGLE_SEARCH_IMAGE = 'GOOGLE_SEARCH_IMAGE'
+  """Image search tool, maps to Tool.google_search.search_types.image_search."""
+  URL_CONTEXT = 'URL_CONTEXT'
+  """URL context tool, maps to Tool.url_context."""
+  GOOGLE_MAPS = 'GOOGLE_MAPS'
+  """Google maps tool, maps to Tool.google_maps."""
+  FILE_SEARCH = 'FILE_SEARCH'
+  """File search tool, maps to Tool.file_search. This enum value is not supported in Gemini platform."""
+  MEDIA_PROCESSING = 'MEDIA_PROCESSING'
+  """Media Processing tool types (e.g. video, audio, etc.)."""
 
 
 class Type(_common.CaseInSensitiveEnum):
@@ -383,6 +452,19 @@ class DynamicRetrievalConfigMode(_common.CaseInSensitiveEnum):
   """Run retrieval only when system decides it is necessary."""
 
 
+class TextNormalization(_common.CaseInSensitiveEnum):
+  """Controls text normalization before speech synthesis."""
+
+  TEXT_NORMALIZATION_UNSPECIFIED = 'TEXT_NORMALIZATION_UNSPECIFIED'
+  """Unspecified text normalization mode. Defaults to `AUTO`."""
+  AUTO = 'AUTO'
+  """Automatically determines whether to apply text normalization based on the model and speech mode."""
+  ENABLED = 'ENABLED'
+  """Enables text normalization for numbers, currencies, dates, and units."""
+  DISABLED = 'DISABLED'
+  """Disables text normalization for pre-normalized or phonetic inputs."""
+
+
 class ThinkingLevel(_common.CaseInSensitiveEnum):
   """The number of thoughts tokens that the model should generate."""
 
@@ -426,6 +508,33 @@ class ProminentPeople(_common.CaseInSensitiveEnum):
   """Allows the model to generate images of prominent people."""
   BLOCK_PROMINENT_PEOPLE = 'BLOCK_PROMINENT_PEOPLE'
   """Prevents the model from generating images of prominent people."""
+
+
+class Background(_common.CaseInSensitiveEnum):
+  """Background transparency mode for generated images."""
+
+  BACKGROUND_UNSPECIFIED = 'BACKGROUND_UNSPECIFIED'
+  """Default value. Treated as `AUTO`."""
+  AUTO = 'AUTO'
+  """The model automatically decides whether the background is transparent or opaque based on the prompt. Supported when the output MIME type is `image/png`, `image/jpeg`, or unset (when unset, transparent images are returned as `image/png` and opaque images as `image/jpeg`)."""
+  TRANSPARENT = 'TRANSPARENT'
+  """Generates an image with a transparent background. Supported when the output MIME type is `image/png` or unset (unset returns `image/png`); fails with `INVALID_ARGUMENT` when the output MIME type is `image/jpeg`."""
+  OPAQUE = 'OPAQUE'
+  """Generates an image with an opaque background."""
+
+
+class ImageTask(_common.CaseInSensitiveEnum):
+  """Optional image task.
+
+  If not set, the model decides what to do from the prompt and input images.
+  """
+
+  TASK_UNSPECIFIED = 'TASK_UNSPECIFIED'
+  """The model decides what to do from the prompt and input images."""
+  UPSCALE = 'UPSCALE'
+  """Upscales the input images to `image_size` without changing their content. Returns one image per input image, in input order."""
+  SVG_LAYERING = 'SVG_LAYERING'
+  """Generates an image as separate SVG layers."""
 
 
 class HarmCategory(_common.CaseInSensitiveEnum):
@@ -520,6 +629,19 @@ class AudioTranscriptionConfigMode(_common.CaseInSensitiveEnum):
   """Smart transcription mode."""
 
 
+class RequestCacheControlMode(_common.CaseInSensitiveEnum):
+  """Request-level prefix caching mode.
+
+  Omitting `cache_control` applies the project or platform default. This enum is
+  not supported in Gemini platform.
+  """
+
+  MODE_UNSPECIFIED = 'MODE_UNSPECIFIED'
+  """Unspecified caching mode. Set `mode` explicitly when `cache_control` is provided on the request."""
+  OFF = 'OFF'
+  """Disables all cache writes for this request while still allowing cached-read lookups."""
+
+
 class FinishReason(_common.CaseInSensitiveEnum):
   """Output only.
 
@@ -538,7 +660,7 @@ class FinishReason(_common.CaseInSensitiveEnum):
   RECITATION = 'RECITATION'
   """The model stopped generating because the content may be a recitation from a source."""
   LANGUAGE = 'LANGUAGE'
-  """The response candidate content was flagged for using an unsupported language. This enum value is not supported in Vertex AI."""
+  """The response candidate content was flagged for using an unsupported language. This enum value is not supported in Gemini platform."""
   OTHER = 'OTHER'
   """The model stopped generating for a reason not otherwise specified."""
   BLOCKLIST = 'BLOCKLIST'
@@ -564,13 +686,13 @@ class FinishReason(_common.CaseInSensitiveEnum):
   TOO_MANY_TOOL_CALLS = 'TOO_MANY_TOOL_CALLS'
   """The model made too many tool calls in a single request, so the server-side tool loop stopped before the model returned a final answer."""
   MISSING_THOUGHT_SIGNATURE = 'MISSING_THOUGHT_SIGNATURE'
-  """Request has at least one thought signature missing. This enum value is not supported in Vertex AI."""
+  """Request has at least one thought signature missing. This enum value is not supported in Gemini platform."""
   MALFORMED_RESPONSE = 'MALFORMED_RESPONSE'
   """Finishes due to malformed response."""
   ESCALATION = 'ESCALATION'
-  """Request was filtered by an escalation rule. This enum value is not supported in Vertex AI."""
+  """Request was filtered by an escalation rule. This enum value is not supported in Gemini platform."""
   PUP_LIMITED_DISABLED = 'PUP_LIMITED_DISABLED'
-  """Indicates that token generation stopped because the user account is limited or disabled due to Prohibited Use Policy (PUP) violations. This enum value is not supported in Vertex AI."""
+  """Indicates that token generation stopped because the user account is limited or disabled due to Prohibited Use Policy (PUP) violations. This enum value is not supported in Gemini platform."""
   CONTINUATION = 'CONTINUATION'
   """Token generation was stopped because the response reached the per-request token limit, but generation is not yet complete. The model response can be continued via a subsequent request using the returned `continuation_token`."""
   MODEL_ARMOR = 'MODEL_ARMOR'
@@ -621,30 +743,9 @@ class UrlRetrievalStatus(_common.CaseInSensitiveEnum):
   URL_RETRIEVAL_STATUS_ERROR = 'URL_RETRIEVAL_STATUS_ERROR'
   """The URL retrieval failed."""
   URL_RETRIEVAL_STATUS_PAYWALL = 'URL_RETRIEVAL_STATUS_PAYWALL'
-  """Url retrieval is failed because the content is behind paywall. This enum value is not supported in Vertex AI."""
+  """Url retrieval is failed because the content is behind paywall. This enum value is not supported in Gemini platform."""
   URL_RETRIEVAL_STATUS_UNSAFE = 'URL_RETRIEVAL_STATUS_UNSAFE'
-  """Url retrieval is failed because the content is unsafe. This enum value is not supported in Vertex AI."""
-
-
-class BlockedReason(_common.CaseInSensitiveEnum):
-  """Output only. The reason why the prompt was blocked."""
-
-  BLOCKED_REASON_UNSPECIFIED = 'BLOCKED_REASON_UNSPECIFIED'
-  """The blocked reason is unspecified."""
-  SAFETY = 'SAFETY'
-  """The prompt was blocked for safety reasons."""
-  OTHER = 'OTHER'
-  """The prompt was blocked for other reasons. For example, it may be due to the prompt's language, or because it contains other harmful content."""
-  BLOCKLIST = 'BLOCKLIST'
-  """The prompt was blocked because it contains a term from the terminology blocklist."""
-  PROHIBITED_CONTENT = 'PROHIBITED_CONTENT'
-  """The prompt was blocked because it contains prohibited content."""
-  IMAGE_SAFETY = 'IMAGE_SAFETY'
-  """The prompt was blocked because it contains content that is unsafe for image generation."""
-  MODEL_ARMOR = 'MODEL_ARMOR'
-  """The prompt was blocked by Model Armor. This enum value is not supported in Gemini API."""
-  JAILBREAK = 'JAILBREAK'
-  """The prompt was blocked as a jailbreak attempt. This enum value is not supported in Gemini API."""
+  """Url retrieval is failed because the content is unsafe. This enum value is not supported in Gemini platform."""
 
 
 class TrafficType(_common.CaseInSensitiveEnum):
@@ -684,10 +785,31 @@ class MediaModality(_common.CaseInSensitiveEnum):
   """The `Part` contains a document, such as a PDF."""
 
 
+class BlockedReason(_common.CaseInSensitiveEnum):
+  """Output only. The reason why the prompt was blocked."""
+
+  BLOCKED_REASON_UNSPECIFIED = 'BLOCKED_REASON_UNSPECIFIED'
+  """The blocked reason is unspecified."""
+  SAFETY = 'SAFETY'
+  """The prompt was blocked for safety reasons."""
+  OTHER = 'OTHER'
+  """The prompt was blocked for other reasons. For example, it may be due to the prompt's language, or because it contains other harmful content."""
+  BLOCKLIST = 'BLOCKLIST'
+  """The prompt was blocked because it contains a term from the terminology blocklist."""
+  PROHIBITED_CONTENT = 'PROHIBITED_CONTENT'
+  """The prompt was blocked because it contains prohibited content."""
+  IMAGE_SAFETY = 'IMAGE_SAFETY'
+  """The prompt was blocked because it contains content that is unsafe for image generation."""
+  MODEL_ARMOR = 'MODEL_ARMOR'
+  """The prompt was blocked by Model Armor. This enum value is not supported in Gemini API."""
+  JAILBREAK = 'JAILBREAK'
+  """The prompt was blocked as a jailbreak attempt. This enum value is not supported in Gemini API."""
+
+
 class ModelStage(_common.CaseInSensitiveEnum):
   """The stage of the underlying model.
 
-  This enum is not supported in Vertex AI.
+  This enum is not supported in Gemini platform.
   """
 
   MODEL_STAGE_UNSPECIFIED = 'MODEL_STAGE_UNSPECIFIED'
@@ -1039,7 +1161,8 @@ class VideoOrientation(_common.CaseInSensitiveEnum):
 class DocumentState(_common.CaseInSensitiveEnum):
   """Output only.
 
-  Current state of the `Document`. This enum is not supported in Vertex AI.
+  Current state of the `Document`. This enum is not supported in Gemini
+  platform.
   """
 
   STATE_UNSPECIFIED = 'STATE_UNSPECIFIED'
@@ -1101,49 +1224,6 @@ class PartMediaResolutionLevel(_common.CaseInSensitiveEnum):
   """Media resolution set to ultra high."""
 
 
-class ToolType(_common.CaseInSensitiveEnum):
-  """The type of tool in the function call."""
-
-  TOOL_TYPE_UNSPECIFIED = 'TOOL_TYPE_UNSPECIFIED'
-  """Unspecified tool type."""
-  GOOGLE_SEARCH_WEB = 'GOOGLE_SEARCH_WEB'
-  """Google search tool, maps to Tool.google_search.search_types.web_search."""
-  GOOGLE_SEARCH_IMAGE = 'GOOGLE_SEARCH_IMAGE'
-  """Image search tool, maps to Tool.google_search.search_types.image_search."""
-  URL_CONTEXT = 'URL_CONTEXT'
-  """URL context tool, maps to Tool.url_context."""
-  GOOGLE_MAPS = 'GOOGLE_MAPS'
-  """Google maps tool, maps to Tool.google_maps."""
-  FILE_SEARCH = 'FILE_SEARCH'
-  """File search tool, maps to Tool.file_search."""
-  MEDIA_PROCESSING = 'MEDIA_PROCESSING'
-  """Media processing tool."""
-
-
-class DocumentMetadataContentLayer(_common.CaseInSensitiveEnum):
-  """Content layers to extract from a document."""
-
-  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
-  """Default value."""
-  PAGE_IMAGE = 'PAGE_IMAGE'
-  """Rendered page images."""
-  PAGE_TEXT = 'PAGE_TEXT'
-  """Extracted page text."""
-
-
-class SpreadsheetMetadataContentLayer(_common.CaseInSensitiveEnum):
-  """Content layers to extract from a spreadsheet."""
-
-  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
-  """Default value."""
-  DATA = 'DATA'
-  """Cell values, merges, and formats."""
-  FORMULAS = 'FORMULAS'
-  """Formula expressions and their computed results."""
-  VISUAL = 'VISUAL'
-  """A rendered image of the sheet."""
-
-
 class ResourceScope(_common.CaseInSensitiveEnum):
   """Resource scope."""
 
@@ -1182,21 +1262,8 @@ class FeatureSelectionPreference(_common.CaseInSensitiveEnum):
   PRIORITIZE_COST = 'PRIORITIZE_COST'
 
 
-class TextNormalization(_common.CaseInSensitiveEnum):
-  """Text normalization mode for speech synthesis."""
-
-  TEXT_NORMALIZATION_UNSPECIFIED = 'TEXT_NORMALIZATION_UNSPECIFIED'
-  """Unspecified text normalization mode. Defaults to `AUTO`."""
-  AUTO = 'AUTO'
-  """Automatically determines whether to apply text normalization based on the model and speech mode."""
-  ENABLED = 'ENABLED'
-  """Enables text normalization for numbers, currencies, dates, and units."""
-  DISABLED = 'DISABLED'
-  """Disables text normalization for pre-normalized or phonetic inputs."""
-
-
 class EmbeddingApiType(_common.CaseInSensitiveEnum):
-  """Enum representing the Gemini Enterprise Agent Platform embedding API to use."""
+  """Enum representing the Gemini platform embedding API to use."""
 
   PREDICT = 'PREDICT'
   """predict API endpoint (default)"""
@@ -1478,7 +1545,7 @@ class StartSensitivity(_common.CaseInSensitiveEnum):
   """Start of speech sensitivity."""
 
   START_SENSITIVITY_UNSPECIFIED = 'START_SENSITIVITY_UNSPECIFIED'
-  """The default is START_SENSITIVITY_LOW for Gemini Enterprise Agent Platform and START_SENSITIVITY_HIGH for Gemini Live."""
+  """The default is START_SENSITIVITY_LOW for Gemini platform and START_SENSITIVITY_HIGH for Gemini Live."""
   START_SENSITIVITY_HIGH = 'START_SENSITIVITY_HIGH'
   """Automatic detection will detect the start of speech more often."""
   START_SENSITIVITY_LOW = 'START_SENSITIVITY_LOW'
@@ -1489,7 +1556,7 @@ class EndSensitivity(_common.CaseInSensitiveEnum):
   """End of speech sensitivity."""
 
   END_SENSITIVITY_UNSPECIFIED = 'END_SENSITIVITY_UNSPECIFIED'
-  """The default is END_SENSITIVITY_LOW for Gemini Enterprise Agent Platform and END_SENSITIVITY_HIGH for Gemini Live."""
+  """The default is END_SENSITIVITY_LOW for Gemini platform and END_SENSITIVITY_HIGH for Gemini Live."""
   END_SENSITIVITY_HIGH = 'END_SENSITIVITY_HIGH'
   """Automatic detection ends speech more often."""
   END_SENSITIVITY_LOW = 'END_SENSITIVITY_LOW'
@@ -1586,19 +1653,6 @@ class LiveMusicPlaybackControl(_common.CaseInSensitiveEnum):
       Retains the current prompts and config."""
 
 
-class VideoMetadataContentLayer(_common.CaseInSensitiveEnum):
-  """Content layers to extract from a video."""
-
-  CONTENT_LAYER_UNSPECIFIED = 'CONTENT_LAYER_UNSPECIFIED'
-  """Default value."""
-  FRAMES = 'FRAMES'
-  """Extract video frames."""
-  AUDIO = 'AUDIO'
-  """Extract audio track."""
-  TRANSCRIPT = 'TRANSCRIPT'
-  """Extract audio transcript."""
-
-
 class PartMediaResolution(_common.BaseModel):
   """Media resolution for the input media."""
 
@@ -1627,94 +1681,6 @@ class PartMediaResolutionDict(TypedDict, total=False):
 
 
 PartMediaResolutionOrDict = Union[PartMediaResolution, PartMediaResolutionDict]
-
-
-class ToolCall(_common.BaseModel):
-  """A predicted server-side `ToolCall` returned from the model.
-
-  This message contains information about a tool that the model wants to invoke.
-  The client is NOT expected to execute this `ToolCall`. Instead, the
-  client should pass this `ToolCall` back to the API in a subsequent turn
-  within a `Content` message, along with the corresponding `ToolResponse`.
-  """
-
-  id: Optional[str] = Field(
-      default=None,
-      description="""Unique identifier of the tool call. The server returns the tool response with the matching `id`.""",
-  )
-  tool_type: Optional[ToolType] = Field(
-      default=None, description="""The type of tool that was called."""
-  )
-  args: Optional[dict[str, Any]] = Field(
-      default=None,
-      description="""The tool call arguments. Example: {"arg1": "value1", "arg2": "value2"}.""",
-  )
-
-
-class ToolCallDict(TypedDict, total=False):
-  """A predicted server-side `ToolCall` returned from the model.
-
-  This message contains information about a tool that the model wants to invoke.
-  The client is NOT expected to execute this `ToolCall`. Instead, the
-  client should pass this `ToolCall` back to the API in a subsequent turn
-  within a `Content` message, along with the corresponding `ToolResponse`.
-  """
-
-  id: Optional[str]
-  """Unique identifier of the tool call. The server returns the tool response with the matching `id`."""
-
-  tool_type: Optional[ToolType]
-  """The type of tool that was called."""
-
-  args: Optional[dict[str, Any]]
-  """The tool call arguments. Example: {"arg1": "value1", "arg2": "value2"}."""
-
-
-ToolCallOrDict = Union[ToolCall, ToolCallDict]
-
-
-class ToolResponse(_common.BaseModel):
-  """The output from a server-side `ToolCall` execution.
-
-  This message contains the results of a tool invocation that was initiated by a
-  `ToolCall` from the model. The client should pass this `ToolResponse` back to
-  the API in a subsequent turn within a `Content` message, along with the
-  corresponding `ToolCall`.
-  """
-
-  id: Optional[str] = Field(
-      default=None,
-      description="""The identifier of the tool call this response is for.""",
-  )
-  tool_type: Optional[ToolType] = Field(
-      default=None,
-      description="""The type of tool that was called, matching the tool_type in the corresponding ToolCall.""",
-  )
-  response: Optional[dict[str, Any]] = Field(
-      default=None, description="""The tool response."""
-  )
-
-
-class ToolResponseDict(TypedDict, total=False):
-  """The output from a server-side `ToolCall` execution.
-
-  This message contains the results of a tool invocation that was initiated by a
-  `ToolCall` from the model. The client should pass this `ToolResponse` back to
-  the API in a subsequent turn within a `Content` message, along with the
-  corresponding `ToolCall`.
-  """
-
-  id: Optional[str]
-  """The identifier of the tool call this response is for."""
-
-  tool_type: Optional[ToolType]
-  """The type of tool that was called, matching the tool_type in the corresponding ToolCall."""
-
-  response: Optional[dict[str, Any]]
-  """The tool response."""
-
-
-ToolResponseOrDict = Union[ToolResponse, ToolResponseDict]
 
 
 class SpeechMetadata(_common.BaseModel):
@@ -1756,10 +1722,10 @@ class DocumentMetadata(_common.BaseModel):
   """
 
   start_page: Optional[int] = Field(
-      default=None, description="""1-indexed inclusive start page."""
+      default=None, description="""Optional. 1-indexed inclusive start page."""
   )
   end_page: Optional[int] = Field(
-      default=None, description="""1-indexed inclusive end page."""
+      default=None, description="""Optional. 1-indexed inclusive end page."""
   )
   content_layers: Optional[list[DocumentMetadataContentLayer]] = Field(
       default=None,
@@ -1778,10 +1744,10 @@ class DocumentMetadataDict(TypedDict, total=False):
   """
 
   start_page: Optional[int]
-  """1-indexed inclusive start page."""
+  """Optional. 1-indexed inclusive start page."""
 
   end_page: Optional[int]
-  """1-indexed inclusive end page."""
+  """Optional. 1-indexed inclusive end page."""
 
   content_layers: Optional[list[DocumentMetadataContentLayer]]
   """Content layers to return. If empty, defaults to [PAGE_IMAGE] when
@@ -1792,93 +1758,22 @@ class DocumentMetadataDict(TypedDict, total=False):
 DocumentMetadataOrDict = Union[DocumentMetadata, DocumentMetadataDict]
 
 
-class SpreadsheetMetadata(_common.BaseModel):
-  """Metadata describes the input spreadsheet content.
+class ImageMetadata(_common.BaseModel):
+  """Metadata describing how the model uses an input image."""
 
-  Set this in `Part.spreadsheet_metadata` or
-  `FunctionResponsePart.spreadsheet_metadata` when `inline_data` or `file_data`
-  contains a spreadsheet to configure static spreadsheet preprocessing.
-  """
-
-  visible_cells: Optional[str] = Field(
-      default=None,
-      description="""The range of cells to extract, in A1 notation (e.g. "A1:D10").
-      If not set, the full occupied area of the sheet is used.""",
-  )
-  sheet_index: Optional[int] = Field(
-      default=None,
-      description="""The 1-indexed index of the sheet to extract, in workbook order. If
-      not set, the first sheet is used.""",
-  )
-  content_layers: Optional[list[SpreadsheetMetadataContentLayer]] = Field(
-      default=None,
-      description="""Content layers to return. If empty, defaults to [DATA, FORMULAS]
-      when SpreadsheetMetadata is set.""",
+  reference_type: Optional[ImageReferenceType] = Field(
+      default=None, description="""Optional. How the model uses this image."""
   )
 
 
-class SpreadsheetMetadataDict(TypedDict, total=False):
-  """Metadata describes the input spreadsheet content.
+class ImageMetadataDict(TypedDict, total=False):
+  """Metadata describing how the model uses an input image."""
 
-  Set this in `Part.spreadsheet_metadata` or
-  `FunctionResponsePart.spreadsheet_metadata` when `inline_data` or `file_data`
-  contains a spreadsheet to configure static spreadsheet preprocessing.
-  """
-
-  visible_cells: Optional[str]
-  """The range of cells to extract, in A1 notation (e.g. "A1:D10").
-      If not set, the full occupied area of the sheet is used."""
-
-  sheet_index: Optional[int]
-  """The 1-indexed index of the sheet to extract, in workbook order. If
-      not set, the first sheet is used."""
-
-  content_layers: Optional[list[SpreadsheetMetadataContentLayer]]
-  """Content layers to return. If empty, defaults to [DATA, FORMULAS]
-      when SpreadsheetMetadata is set."""
+  reference_type: Optional[ImageReferenceType]
+  """Optional. How the model uses this image."""
 
 
-SpreadsheetMetadataOrDict = Union[SpreadsheetMetadata, SpreadsheetMetadataDict]
-
-
-class AudioMetadata(_common.BaseModel):
-  """Metadata describes the input audio content.
-
-  Set this in `Part.audio_metadata` or `FunctionResponsePart.audio_metadata`
-  when `inline_data` or `file_data` contains audio to configure static audio
-  preprocessing.
-  """
-
-  start_offset: Optional[str] = Field(
-      default=None,
-      description="""The start offset of the audio, relative to the start of the audio
-      stream.""",
-  )
-  end_offset: Optional[str] = Field(
-      default=None,
-      description="""The end offset of the audio, relative to the start of the audio
-      stream.""",
-  )
-
-
-class AudioMetadataDict(TypedDict, total=False):
-  """Metadata describes the input audio content.
-
-  Set this in `Part.audio_metadata` or `FunctionResponsePart.audio_metadata`
-  when `inline_data` or `file_data` contains audio to configure static audio
-  preprocessing.
-  """
-
-  start_offset: Optional[str]
-  """The start offset of the audio, relative to the start of the audio
-      stream."""
-
-  end_offset: Optional[str]
-  """The end offset of the audio, relative to the start of the audio
-      stream."""
-
-
-AudioMetadataOrDict = Union[AudioMetadata, AudioMetadataDict]
+ImageMetadataOrDict = Union[ImageMetadata, ImageMetadataDict]
 
 
 class CodeExecutionResult(_common.BaseModel):
@@ -2122,7 +2017,7 @@ class FunctionResponseBlob(_common.BaseModel):
   )
   display_name: Optional[str] = Field(
       default=None,
-      description="""Optional. Display name of the blob. Used to provide a label or filename to distinguish blobs. This field is only returned in PromptMessage for prompt management. It is currently used in the Gemini GenerateContent calls only when server side tools (code_execution, google_search, and url_context) are enabled.""",
+      description="""Optional. Display name of the blob. Used to provide a label or filename to distinguish blobs, and to reference the blob from `FunctionResponse.response` (for example, via `{"$ref": ""}`).""",
   )
 
 
@@ -2139,7 +2034,7 @@ class FunctionResponseBlobDict(TypedDict, total=False):
   """Required. Raw bytes."""
 
   display_name: Optional[str]
-  """Optional. Display name of the blob. Used to provide a label or filename to distinguish blobs. This field is only returned in PromptMessage for prompt management. It is currently used in the Gemini GenerateContent calls only when server side tools (code_execution, google_search, and url_context) are enabled."""
+  """Optional. Display name of the blob. Used to provide a label or filename to distinguish blobs, and to reference the blob from `FunctionResponse.response` (for example, via `{"$ref": ""}`)."""
 
 
 FunctionResponseBlobOrDict = Union[
@@ -2159,7 +2054,7 @@ class FunctionResponseFileData(_common.BaseModel):
   )
   display_name: Optional[str] = Field(
       default=None,
-      description="""Optional. Display name of the file data. Used to provide a label or filename to distinguish file datas. This field is only returned in PromptMessage for prompt management. It is currently used in the Gemini GenerateContent calls only when server side tools (code_execution, google_search, and url_context) are enabled.""",
+      description="""Optional. Display name of the file. Used to provide a label or filename to distinguish file data, and to reference the file from `FunctionResponse.response` (for example, via `{"$ref": ""}`).""",
   )
 
 
@@ -2173,7 +2068,7 @@ class FunctionResponseFileDataDict(TypedDict, total=False):
   """Required. The IANA standard MIME type of the source data."""
 
   display_name: Optional[str]
-  """Optional. Display name of the file data. Used to provide a label or filename to distinguish file datas. This field is only returned in PromptMessage for prompt management. It is currently used in the Gemini GenerateContent calls only when server side tools (code_execution, google_search, and url_context) are enabled."""
+  """Optional. Display name of the file. Used to provide a label or filename to distinguish file data, and to reference the file from `FunctionResponse.response` (for example, via `{"$ref": ""}`)."""
 
 
 FunctionResponseFileDataOrDict = Union[
@@ -2196,7 +2091,7 @@ class VideoMetadata(_common.BaseModel):
   )
   content_layers: Optional[list[VideoMetadataContentLayer]] = Field(
       default=None,
-      description="""Content layers to return. If empty, defaults to [FRAMES, AUDIO].""",
+      description="""Optional. Content layers to return. If empty, defaults to [FRAMES, AUDIO].""",
   )
 
 
@@ -2213,10 +2108,89 @@ class VideoMetadataDict(TypedDict, total=False):
   """Optional. The start offset of the video."""
 
   content_layers: Optional[list[VideoMetadataContentLayer]]
-  """Content layers to return. If empty, defaults to [FRAMES, AUDIO]."""
+  """Optional. Content layers to return. If empty, defaults to [FRAMES, AUDIO]."""
 
 
 VideoMetadataOrDict = Union[VideoMetadata, VideoMetadataDict]
+
+
+class SpreadsheetMetadata(_common.BaseModel):
+  """Metadata describes the input spreadsheet content.
+
+  Set this in `Part.spreadsheet_metadata` or
+  `FunctionResponsePart.spreadsheet_metadata` when `inline_data` or `file_data`
+  contains a spreadsheet to configure static spreadsheet preprocessing.
+  """
+
+  visible_cells: Optional[str] = Field(
+      default=None,
+      description="""Optional. The range of cells to extract, in A1 notation (e.g. "A1:D10"). If not set, the full occupied area of the sheet is used.""",
+  )
+  sheet_index: Optional[int] = Field(
+      default=None,
+      description="""Optional. The 1-indexed index of the sheet to extract, in workbook order. If not set, all sheets are extracted.""",
+  )
+  content_layers: Optional[list[SpreadsheetMetadataContentLayer]] = Field(
+      default=None,
+      description="""Optional. Content layers to return. If empty, defaults to [DATA, FORMULAS] when SpreadsheetMetadata is set.""",
+  )
+
+
+class SpreadsheetMetadataDict(TypedDict, total=False):
+  """Metadata describes the input spreadsheet content.
+
+  Set this in `Part.spreadsheet_metadata` or
+  `FunctionResponsePart.spreadsheet_metadata` when `inline_data` or `file_data`
+  contains a spreadsheet to configure static spreadsheet preprocessing.
+  """
+
+  visible_cells: Optional[str]
+  """Optional. The range of cells to extract, in A1 notation (e.g. "A1:D10"). If not set, the full occupied area of the sheet is used."""
+
+  sheet_index: Optional[int]
+  """Optional. The 1-indexed index of the sheet to extract, in workbook order. If not set, all sheets are extracted."""
+
+  content_layers: Optional[list[SpreadsheetMetadataContentLayer]]
+  """Optional. Content layers to return. If empty, defaults to [DATA, FORMULAS] when SpreadsheetMetadata is set."""
+
+
+SpreadsheetMetadataOrDict = Union[SpreadsheetMetadata, SpreadsheetMetadataDict]
+
+
+class AudioMetadata(_common.BaseModel):
+  """Metadata describes the input audio content.
+
+  Set this in `Part.audio_metadata` or `FunctionResponsePart.audio_metadata`
+  when `inline_data` or `file_data` contains audio to configure static audio
+  preprocessing.
+  """
+
+  start_offset: Optional[str] = Field(
+      default=None,
+      description="""Optional. The start offset of the audio, relative to the start of the audio stream.""",
+  )
+  end_offset: Optional[str] = Field(
+      default=None,
+      description="""Optional. The end offset of the audio, relative to the start of the audio stream.""",
+  )
+
+
+class AudioMetadataDict(TypedDict, total=False):
+  """Metadata describes the input audio content.
+
+  Set this in `Part.audio_metadata` or `FunctionResponsePart.audio_metadata`
+  when `inline_data` or `file_data` contains audio to configure static audio
+  preprocessing.
+  """
+
+  start_offset: Optional[str]
+  """Optional. The start offset of the audio, relative to the start of the audio stream."""
+
+  end_offset: Optional[str]
+  """Optional. The end offset of the audio, relative to the start of the audio stream."""
+
+
+AudioMetadataOrDict = Union[AudioMetadata, AudioMetadataDict]
 
 
 class FunctionResponsePart(_common.BaseModel):
@@ -2237,30 +2211,26 @@ class FunctionResponsePart(_common.BaseModel):
   )
   media_processing: Optional[MediaProcessing] = Field(
       default=None,
-      description="""Optional. How the model processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field. This field is not supported in Vertex AI.""",
+      description="""Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field.""",
   )
   media_resolution: Optional[PartMediaResolution] = Field(
       default=None, description="""Media resolution for the input media."""
   )
   video_metadata: Optional[VideoMetadata] = Field(
       default=None,
-      description="""Video metadata. The metadata should only be specified while the
-      video data is presented in inline_data or file_data.""",
+      description="""Optional. Video metadata. The metadata should only be specified while the video data is presented in inline_data or file_data.""",
   )
   document_metadata: Optional[DocumentMetadata] = Field(
       default=None,
-      description="""Document metadata. The metadata should only be specified while the
-      document data is presented in inline_data or file_data.""",
+      description="""Optional. Document metadata. The metadata should only be specified while the document data is presented in inline_data or file_data.""",
   )
   spreadsheet_metadata: Optional[SpreadsheetMetadata] = Field(
       default=None,
-      description="""Spreadsheet metadata. The metadata should only be specified while
-      the spreadsheet data is presented in inline_data or file_data.""",
+      description="""Optional. Spreadsheet metadata. The metadata should only be specified while the spreadsheet data is presented in inline_data or file_data.""",
   )
   audio_metadata: Optional[AudioMetadata] = Field(
       default=None,
-      description="""Audio metadata. The metadata should only be specified while the
-      audio data is presented in inline_data or file_data.""",
+      description="""Optional. Audio metadata. The metadata should only be specified while the audio data is presented in inline_data or file_data.""",
   )
 
   @classmethod
@@ -2347,26 +2317,22 @@ class FunctionResponsePartDict(TypedDict, total=False):
   """URI based data."""
 
   media_processing: Optional[MediaProcessing]
-  """Optional. How the model processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field. This field is not supported in Vertex AI."""
+  """Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field."""
 
   media_resolution: Optional[PartMediaResolutionDict]
   """Media resolution for the input media."""
 
   video_metadata: Optional[VideoMetadataDict]
-  """Video metadata. The metadata should only be specified while the
-      video data is presented in inline_data or file_data."""
+  """Optional. Video metadata. The metadata should only be specified while the video data is presented in inline_data or file_data."""
 
   document_metadata: Optional[DocumentMetadataDict]
-  """Document metadata. The metadata should only be specified while the
-      document data is presented in inline_data or file_data."""
+  """Optional. Document metadata. The metadata should only be specified while the document data is presented in inline_data or file_data."""
 
   spreadsheet_metadata: Optional[SpreadsheetMetadataDict]
-  """Spreadsheet metadata. The metadata should only be specified while
-      the spreadsheet data is presented in inline_data or file_data."""
+  """Optional. Spreadsheet metadata. The metadata should only be specified while the spreadsheet data is presented in inline_data or file_data."""
 
   audio_metadata: Optional[AudioMetadataDict]
-  """Audio metadata. The metadata should only be specified while the
-      audio data is presented in inline_data or file_data."""
+  """Optional. Audio metadata. The metadata should only be specified while the audio data is presented in inline_data or file_data."""
 
 
 FunctionResponsePartOrDict = Union[
@@ -2383,7 +2349,7 @@ class FunctionResponse(_common.BaseModel):
 
   will_continue: Optional[bool] = Field(
       default=None,
-      description="""Optional. Signals that function call continues, and more responses will be returned, turning the function call into a generator. Is only applicable to NON_BLOCKING function calls, is ignored otherwise. If set to false, future responses will not be considered. It is allowed to return empty `response` with `will_continue=False` to signal that the function call is finished. This may still trigger the model generation. To avoid triggering the generation and finish the function call, additionally set `scheduling` to `SILENT`. This field is not supported in Vertex AI.""",
+      description="""Optional. Signals that function call continues, and more responses will be returned, turning the function call into a generator. Is only applicable to NON_BLOCKING function calls, is ignored otherwise. If set to false, future responses will not be considered. It is allowed to return empty `response` with `will_continue=False` to signal that the function call is finished. This may still trigger the model generation. To avoid triggering the generation and finish the function call, additionally set `scheduling` to `SILENT`. This field is not supported in Gemini platform.""",
   )
   scheduling: Optional[FunctionResponseScheduling] = Field(
       default=None,
@@ -2433,7 +2399,7 @@ class FunctionResponseDict(TypedDict, total=False):
   """
 
   will_continue: Optional[bool]
-  """Optional. Signals that function call continues, and more responses will be returned, turning the function call into a generator. Is only applicable to NON_BLOCKING function calls, is ignored otherwise. If set to false, future responses will not be considered. It is allowed to return empty `response` with `will_continue=False` to signal that the function call is finished. This may still trigger the model generation. To avoid triggering the generation and finish the function call, additionally set `scheduling` to `SILENT`. This field is not supported in Vertex AI."""
+  """Optional. Signals that function call continues, and more responses will be returned, turning the function call into a generator. Is only applicable to NON_BLOCKING function calls, is ignored otherwise. If set to false, future responses will not be considered. It is allowed to return empty `response` with `will_continue=False` to signal that the function call is finished. This may still trigger the model generation. To avoid triggering the generation and finish the function call, additionally set `scheduling` to `SILENT`. This field is not supported in Gemini platform."""
 
   scheduling: Optional[FunctionResponseScheduling]
   """Optional. Specifies how the response should be scheduled in the conversation. Only applicable to NON_BLOCKING function calls, is ignored otherwise. Defaults to WHEN_IDLE."""
@@ -2505,6 +2471,102 @@ class BlobDict(TypedDict, total=False):
 
 
 BlobOrDict = Union[Blob, BlobDict]
+
+
+class ToolCall(_common.BaseModel):
+  """A predicted server-side `ToolCall` returned from the model.
+
+  This message contains information about a tool that the model wants to invoke.
+  The client is NOT expected to execute this `ToolCall`. Instead, the client
+  should pass this `ToolCall` back to the API in a subsequent turn within a
+  `Content` message, along with the corresponding `ToolResponse`.
+  """
+
+  id: Optional[str] = Field(
+      default=None,
+      description="""Optional. Unique identifier of the tool call. The server returns the tool response with the matching `id`.""",
+  )
+  tool_type: Optional[ToolType] = Field(
+      default=None,
+      description="""Optional. The type of tool that was called.""",
+  )
+  args: Optional[dict[str, Any]] = Field(
+      default=None,
+      description="""Optional. The tool call arguments. Example: {"arg1" : "value1", "arg2" : "value2" , ...}""",
+  )
+  tool_name: Optional[str] = Field(
+      default=None,
+      description="""Optional. The name of the tool that was called. This field is not supported in Gemini platform.""",
+  )
+
+
+class ToolCallDict(TypedDict, total=False):
+  """A predicted server-side `ToolCall` returned from the model.
+
+  This message contains information about a tool that the model wants to invoke.
+  The client is NOT expected to execute this `ToolCall`. Instead, the client
+  should pass this `ToolCall` back to the API in a subsequent turn within a
+  `Content` message, along with the corresponding `ToolResponse`.
+  """
+
+  id: Optional[str]
+  """Optional. Unique identifier of the tool call. The server returns the tool response with the matching `id`."""
+
+  tool_type: Optional[ToolType]
+  """Optional. The type of tool that was called."""
+
+  args: Optional[dict[str, Any]]
+  """Optional. The tool call arguments. Example: {"arg1" : "value1", "arg2" : "value2" , ...}"""
+
+  tool_name: Optional[str]
+  """Optional. The name of the tool that was called. This field is not supported in Gemini platform."""
+
+
+ToolCallOrDict = Union[ToolCall, ToolCallDict]
+
+
+class ToolResponse(_common.BaseModel):
+  """The output from a server-side `ToolCall` execution.
+
+  This message contains the results of a tool invocation that was initiated by a
+  `ToolCall` from the model. The client should pass this `ToolResponse` back to
+  the API in a subsequent turn within a `Content` message, along with the
+  corresponding `ToolCall`.
+  """
+
+  id: Optional[str] = Field(
+      default=None,
+      description="""Optional. The identifier of the tool call this response is for.""",
+  )
+  tool_type: Optional[ToolType] = Field(
+      default=None,
+      description="""Optional. The type of tool that was called, matching the `tool_type` in the corresponding `ToolCall`.""",
+  )
+  response: Optional[dict[str, Any]] = Field(
+      default=None, description="""Optional. The tool response."""
+  )
+
+
+class ToolResponseDict(TypedDict, total=False):
+  """The output from a server-side `ToolCall` execution.
+
+  This message contains the results of a tool invocation that was initiated by a
+  `ToolCall` from the model. The client should pass this `ToolResponse` back to
+  the API in a subsequent turn within a `Content` message, along with the
+  corresponding `ToolCall`.
+  """
+
+  id: Optional[str]
+  """Optional. The identifier of the tool call this response is for."""
+
+  tool_type: Optional[ToolType]
+  """Optional. The type of tool that was called, matching the `tool_type` in the corresponding `ToolCall`."""
+
+  response: Optional[dict[str, Any]]
+  """Optional. The tool response."""
+
+
+ToolResponseOrDict = Union[ToolResponse, ToolResponseDict]
 
 
 class WordInfo(_common.BaseModel):
@@ -2669,15 +2731,15 @@ class Part(_common.BaseModel):
   )
   tool_call: Optional[ToolCall] = Field(
       default=None,
-      description="""Server-side tool call. This field is populated when the model predicts a tool invocation that should be executed on the server. The client is expected to echo this message back to the API.""",
+      description="""Optional. Server-side tool call. This field is populated when the model predicts a tool invocation that should be executed on the server. The client is expected to echo this message back to the API.""",
   )
   tool_response: Optional[ToolResponse] = Field(
       default=None,
-      description="""The output from a server-side ToolCall execution. This field is populated by the client with the results of executing the corresponding ToolCall.""",
+      description="""Optional. The output from a server-side `ToolCall` execution. This field is populated by the client with the results of executing the corresponding `ToolCall`.""",
   )
   part_metadata: Optional[dict[str, Any]] = Field(
       default=None,
-      description="""Custom metadata associated with the Part. Agents using genai.Part as content representation may need to keep track of the additional information. For example it can be name of a file/source from which the Part originates or a way to multiplex multiple Part streams. This field is not supported in Vertex AI.""",
+      description="""Custom metadata associated with the Part. Agents using genai.Part as content representation may need to keep track of the additional information. For example it can be name of a file/source from which the Part originates or a way to multiplex multiple Part streams. This field is not supported in Gemini platform.""",
   )
   audio_transcription: Optional[Transcription] = Field(
       default=None,
@@ -2685,27 +2747,27 @@ class Part(_common.BaseModel):
   )
   media_processing: Optional[MediaProcessing] = Field(
       default=None,
-      description="""Optional. How the model processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field.""",
+      description="""Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field.""",
   )
   speech_metadata: Optional[SpeechMetadata] = Field(
       default=None,
-      description="""Extra metadata associated with the part for speech synthesis, such
-      as speaker and style. Only valid when `Part.data` is set to `text`.""",
+      description="""Optional. Turn-level metadata for speech generation, such as speaker and style. May be set alongside `text` to attach speaker and style information to a text part.""",
   )
   document_metadata: Optional[DocumentMetadata] = Field(
       default=None,
-      description="""Document metadata. The metadata should only be specified while the
-      document data is presented in inline_data or file_data.""",
+      description="""Optional. Document metadata. The metadata should only be specified while the document data is presented in inline_data or file_data.""",
   )
   spreadsheet_metadata: Optional[SpreadsheetMetadata] = Field(
       default=None,
-      description="""Spreadsheet metadata. The metadata should only be specified while
-      the spreadsheet data is presented in inline_data or file_data.""",
+      description="""Optional. Spreadsheet metadata. The metadata should only be specified while the spreadsheet data is presented in inline_data or file_data.""",
   )
   audio_metadata: Optional[AudioMetadata] = Field(
       default=None,
-      description="""Audio metadata. The metadata should only be specified while the
-      audio data is presented in inline_data or file_data.""",
+      description="""Optional. Audio metadata. The metadata should only be specified while the audio data is presented in inline_data or file_data.""",
+  )
+  image_metadata: Optional[ImageMetadata] = Field(
+      default=None,
+      description="""Optional. Metadata describing how the model uses an input image. Only valid on parts that contain an image.""",
   )
 
   def __init__(
@@ -2931,35 +2993,34 @@ class PartDict(TypedDict, total=False):
   """Optional. Video metadata. The metadata should only be specified while the video data is presented in inline_data or file_data."""
 
   tool_call: Optional[ToolCallDict]
-  """Server-side tool call. This field is populated when the model predicts a tool invocation that should be executed on the server. The client is expected to echo this message back to the API."""
+  """Optional. Server-side tool call. This field is populated when the model predicts a tool invocation that should be executed on the server. The client is expected to echo this message back to the API."""
 
   tool_response: Optional[ToolResponseDict]
-  """The output from a server-side ToolCall execution. This field is populated by the client with the results of executing the corresponding ToolCall."""
+  """Optional. The output from a server-side `ToolCall` execution. This field is populated by the client with the results of executing the corresponding `ToolCall`."""
 
   part_metadata: Optional[dict[str, Any]]
-  """Custom metadata associated with the Part. Agents using genai.Part as content representation may need to keep track of the additional information. For example it can be name of a file/source from which the Part originates or a way to multiplex multiple Part streams. This field is not supported in Vertex AI."""
+  """Custom metadata associated with the Part. Agents using genai.Part as content representation may need to keep track of the additional information. For example it can be name of a file/source from which the Part originates or a way to multiplex multiple Part streams. This field is not supported in Gemini platform."""
 
   audio_transcription: Optional[TranscriptionDict]
   """Output only. The transcription of the audio part."""
 
   media_processing: Optional[MediaProcessing]
-  """Optional. How the model processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field."""
+  """Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field."""
 
   speech_metadata: Optional[SpeechMetadataDict]
-  """Extra metadata associated with the part for speech synthesis, such
-      as speaker and style. Only valid when `Part.data` is set to `text`."""
+  """Optional. Turn-level metadata for speech generation, such as speaker and style. May be set alongside `text` to attach speaker and style information to a text part."""
 
   document_metadata: Optional[DocumentMetadataDict]
-  """Document metadata. The metadata should only be specified while the
-      document data is presented in inline_data or file_data."""
+  """Optional. Document metadata. The metadata should only be specified while the document data is presented in inline_data or file_data."""
 
   spreadsheet_metadata: Optional[SpreadsheetMetadataDict]
-  """Spreadsheet metadata. The metadata should only be specified while
-      the spreadsheet data is presented in inline_data or file_data."""
+  """Optional. Spreadsheet metadata. The metadata should only be specified while the spreadsheet data is presented in inline_data or file_data."""
 
   audio_metadata: Optional[AudioMetadataDict]
-  """Audio metadata. The metadata should only be specified while the
-      audio data is presented in inline_data or file_data."""
+  """Optional. Audio metadata. The metadata should only be specified while the audio data is presented in inline_data or file_data."""
+
+  image_metadata: Optional[ImageMetadataDict]
+  """Optional. Metadata describing how the model uses an input image. Only valid on parts that contain an image."""
 
 
 PartOrDict = Union[Part, PartDict]
@@ -3020,7 +3081,7 @@ class HttpRetryOptions(_common.BaseModel):
   http_status_codes: Optional[list[int]] = Field(
       default=None,
       description="""List of HTTP status codes that should trigger a retry.
-      If not specified, a default set of retryable codes (408, 429, and 5xx) may be used.""",
+      If not specified, the default retryable codes are 408, 429, 500, 502, 503, 504, and 529.""",
   )
 
 
@@ -3045,7 +3106,7 @@ class HttpRetryOptionsDict(TypedDict, total=False):
 
   http_status_codes: Optional[list[int]]
   """List of HTTP status codes that should trigger a retry.
-      If not specified, a default set of retryable codes (408, 429, and 5xx) may be used."""
+      If not specified, the default retryable codes are 408, 429, 500, 502, 503, 504, and 529."""
 
 
 HttpRetryOptionsOrDict = Union[HttpRetryOptions, HttpRetryOptionsDict]
@@ -3082,7 +3143,7 @@ class HttpOptions(_common.BaseModel):
       default=None,
       description="""Extra parameters to add to the request body.
       The structure must match the backend API's request structure.
-      - Gemini Enterprise Agent Platform backend API docs: https://cloud.google.com/vertex-ai/docs/reference/rest
+      - Gemini platform backend API docs: https://cloud.google.com/vertex-ai/docs/reference/rest
       - GeminiAPI backend API docs: https://aistudio.google.com/api-reference""",
   )
   retry_options: Optional[HttpRetryOptions] = Field(
@@ -3130,7 +3191,7 @@ class HttpOptionsDict(TypedDict, total=False):
   extra_body: Optional[dict[str, Any]]
   """Extra parameters to add to the request body.
       The structure must match the backend API's request structure.
-      - Gemini Enterprise Agent Platform backend API docs: https://cloud.google.com/vertex-ai/docs/reference/rest
+      - Gemini platform backend API docs: https://cloud.google.com/vertex-ai/docs/reference/rest
       - GeminiAPI backend API docs: https://aistudio.google.com/api-reference"""
 
   retry_options: Optional[HttpRetryOptionsDict]
@@ -3420,8 +3481,8 @@ class Schema(_common.BaseModel):
 
      Note: Conversion of fields that are not included in the JSONSchema class
      are ignored.
-     Json Schema is now supported natively by both Gemini Enterprise Agent
-     Platform and Gemini API. Users
+     Json Schema is now supported natively by both Gemini platform and Gemini
+     API. Users
      are recommended to pass/receive Json Schema directly to/from the API. For
      example:
      1. the counter part of GenerateContentConfig.response_schema is
@@ -3440,7 +3501,7 @@ class Schema(_common.BaseModel):
       info_message = """
 Note: Conversion of fields that are not included in the JSONSchema class are
 ignored.
-Json Schema is now supported natively by both Gemini Enterprise Agent Platform and Gemini API. Users
+Json Schema is now supported natively by both Gemini platform and Gemini API. Users
 are recommended to pass/receive Json Schema directly to/from the API. For example:
 1. the counter part of GenerateContentConfig.response_schema is
    GenerateContentConfig.response_json_schema, which accepts [JSON
@@ -3529,8 +3590,8 @@ are recommended to pass/receive Json Schema directly to/from the API. For exampl
 
      Note: Conversion of fields that are not included in the JSONSchema class
      are ignored.
-     Json Schema is now supported natively by both Gemini Enterprise Agent
-     Platform and Gemini API. Users
+     Json Schema is now supported natively by both Gemini platform and Gemini
+     API. Users
      are recommended to pass/receive Json Schema directly to/from the API. For
      example:
      1. the counter part of GenerateContentConfig.response_schema is
@@ -3549,9 +3610,9 @@ are recommended to pass/receive Json Schema directly to/from the API. For exampl
          json_schema: JSONSchema object to be converted.
          api_option: API option to be used. If set to 'VERTEX_AI', the
            JSONSchema will be converted to a Schema object that is compatible
-           with Gemini Enterprise Agent Platform API. If set to 'GEMINI_API',
-           the JSONSchema will be converted to a Schema object that is
-           compatible with Gemini API. Default is 'GEMINI_API'.
+           with Gemini platform API. If set to 'GEMINI_API', the JSONSchema will
+           be converted to a Schema object that is compatible with Gemini API.
+           Default is 'GEMINI_API'.
          raise_error_on_unsupported_field: If set to True, an error will be
            raised if the JSONSchema contains any unsupported fields. Default is
            False.
@@ -3567,7 +3628,7 @@ are recommended to pass/receive Json Schema directly to/from the API. For exampl
     if not _from_json_schema_warning_logged:
       info_message = """
 Note: Conversion of fields that are not included in the JSONSchema class are ignored.
-Json Schema is now supported natively by both Gemini Enterprise Agent Platform and Gemini API. Users
+Json Schema is now supported natively by both Gemini platform and Gemini API. Users
 are recommended to pass/receive Json Schema directly to/from the API. For example:
 1. the counter part of GenerateContentConfig.response_schema is
    GenerateContentConfig.response_json_schema, which accepts [JSON
@@ -4247,7 +4308,8 @@ GoogleMapsPlacesOrDict = Union[GoogleMapsPlaces, GoogleMapsPlacesDict]
 class GoogleMapsRouting(_common.BaseModel):
   """Grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute).
 
-  This data type is not supported in Gemini API.
+  Also enabled by default for Gemini 4 and later models when no grounding type
+  is specified. This data type is not supported in Gemini API.
   """
 
   pass
@@ -4256,7 +4318,8 @@ class GoogleMapsRouting(_common.BaseModel):
 class GoogleMapsRoutingDict(TypedDict, total=False):
   """Grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute).
 
-  This data type is not supported in Gemini API.
+  Also enabled by default for Gemini 4 and later models when no grounding type
+  is specified. This data type is not supported in Gemini API.
   """
 
   pass
@@ -4277,7 +4340,7 @@ class GoogleMapsGroundingTypes(_common.BaseModel):
   )
   routing: Optional[GoogleMapsRouting] = Field(
       default=None,
-      description="""Optional. Enables grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute).""",
+      description="""Optional. Enables grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute). Also enabled by default for Gemini 4 and later models when no `GroundingTypes` are specified.""",
   )
 
 
@@ -4291,7 +4354,7 @@ class GoogleMapsGroundingTypesDict(TypedDict, total=False):
   """Optional. Enables grounding with Google Maps Places. This is the default grounding type when no `GroundingTypes` are specified."""
 
   routing: Optional[GoogleMapsRoutingDict]
-  """Optional. Enables grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute)."""
+  """Optional. Enables grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute). Also enabled by default for Gemini 4 and later models when no `GroundingTypes` are specified."""
 
 
 GoogleMapsGroundingTypesOrDict = Union[
@@ -4308,11 +4371,11 @@ class GoogleMaps(_common.BaseModel):
   )
   enable_widget: Optional[bool] = Field(
       default=None,
-      description="""Deprecated. The Google Maps contextual widget behavior in Grounding with Google Maps is being deprecated; this field is planned for removal and no longer has any effect once removed. Optional. Whether to return a widget context token in the GroundingMetadata of the response.""",
+      description="""Optional. Deprecated: The Google Maps contextual widget behavior in Grounding with Google Maps is being deprecated; this field is planned for removal and no longer has any effect once removed. If true, include the widget context token in the response.""",
   )
   grounding_types: Optional[GoogleMapsGroundingTypes] = Field(
       default=None,
-      description="""Optional. Specifies the types of Google Maps grounding to enable. Defaults to `places` when unset. This field is not supported in Gemini API.""",
+      description="""Optional. Specifies the types of Google Maps grounding to enable. Defaults to `places` when unset, and to `places` and `routing` for Gemini 4 and later models. When set, only the listed types are enabled; for example, setting only `places` disables routing. This field is not supported in Gemini API.""",
   )
 
 
@@ -4323,10 +4386,10 @@ class GoogleMapsDict(TypedDict, total=False):
   """The authentication config to access the API. Only API key is supported. This field is not supported in Gemini API."""
 
   enable_widget: Optional[bool]
-  """Deprecated. The Google Maps contextual widget behavior in Grounding with Google Maps is being deprecated; this field is planned for removal and no longer has any effect once removed. Optional. Whether to return a widget context token in the GroundingMetadata of the response."""
+  """Optional. Deprecated: The Google Maps contextual widget behavior in Grounding with Google Maps is being deprecated; this field is planned for removal and no longer has any effect once removed. If true, include the widget context token in the response."""
 
   grounding_types: Optional[GoogleMapsGroundingTypesDict]
-  """Optional. Specifies the types of Google Maps grounding to enable. Defaults to `places` when unset. This field is not supported in Gemini API."""
+  """Optional. Specifies the types of Google Maps grounding to enable. Defaults to `places` when unset, and to `places` and `routing` for Gemini 4 and later models. When set, only the listed types are enabled; for example, setting only `places` disables routing. This field is not supported in Gemini API."""
 
 
 GoogleMapsOrDict = Union[GoogleMaps, GoogleMapsDict]
@@ -4959,7 +5022,7 @@ class FileSearch(_common.BaseModel):
   """The FileSearch tool that retrieves knowledge from Semantic Retrieval corpora.
 
   Files are imported to Semantic Retrieval corpora using the ImportFile API.
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   file_search_store_names: Optional[list[str]] = Field(
@@ -4980,7 +5043,7 @@ class FileSearchDict(TypedDict, total=False):
   """The FileSearch tool that retrieves knowledge from Semantic Retrieval corpora.
 
   Files are imported to Semantic Retrieval corpora using the ImportFile API.
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   file_search_store_names: Optional[list[str]]
@@ -5114,7 +5177,7 @@ class GoogleSearch(_common.BaseModel):
   )
   time_range_filter: Optional[Interval] = Field(
       default=None,
-      description="""Optional. Filter search results to a specific time range. If customers set a start time, they must set an end time (and vice versa). This field is not supported in Vertex AI.""",
+      description="""Optional. Filter search results to a specific time range. If customers set a start time, they must set an end time (and vice versa). This field is not supported in Gemini platform.""",
   )
 
 
@@ -5134,7 +5197,7 @@ class GoogleSearchDict(TypedDict, total=False):
   """Optional. List of domains to be excluded from the search results. The default limit is 2000 domains. Example: ["amazon.com", "facebook.com"]. This field is not supported in Gemini API."""
 
   time_range_filter: Optional[IntervalDict]
-  """Optional. Filter search results to a specific time range. If customers set a start time, they must set an end time (and vice versa). This field is not supported in Vertex AI."""
+  """Optional. Filter search results to a specific time range. If customers set a start time, they must set an end time (and vice versa). This field is not supported in Gemini platform."""
 
 
 GoogleSearchOrDict = Union[GoogleSearch, GoogleSearchDict]
@@ -5602,7 +5665,7 @@ UrlContextOrDict = Union[UrlContext, UrlContextDict]
 class StreamableHttpTransport(_common.BaseModel):
   """A transport that can stream HTTP requests and responses.
 
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   headers: Optional[dict[str, str]] = Field(
@@ -5628,7 +5691,7 @@ class StreamableHttpTransport(_common.BaseModel):
 class StreamableHttpTransportDict(TypedDict, total=False):
   """A transport that can stream HTTP requests and responses.
 
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   headers: Optional[dict[str, str]]
@@ -5656,7 +5719,7 @@ class McpServer(_common.BaseModel):
   """A MCPServer is a server that can be called by the model to perform actions.
 
   It is a server that implements the MCP protocol. This data type is not
-  supported in Vertex AI.
+  supported in Gemini platform.
   """
 
   name: Optional[str] = Field(
@@ -5672,7 +5735,7 @@ class McpServerDict(TypedDict, total=False):
   """A MCPServer is a server that can be called by the model to perform actions.
 
   It is a server that implements the MCP protocol. This data type is not
-  supported in Vertex AI.
+  supported in Gemini platform.
   """
 
   name: Optional[str]
@@ -5731,7 +5794,7 @@ class Tool(_common.BaseModel):
   )
   file_search: Optional[FileSearch] = Field(
       default=None,
-      description="""Optional. FileSearch tool type. Tool to retrieve knowledge from Semantic Retrieval corpora. This field is not supported in Vertex AI.""",
+      description="""Optional. FileSearch tool type. Tool to retrieve knowledge from Semantic Retrieval corpora. This field is not supported in Gemini platform.""",
   )
   google_search: Optional[GoogleSearch] = Field(
       default=None,
@@ -5768,7 +5831,7 @@ class Tool(_common.BaseModel):
   )
   mcp_servers: Optional[list[McpServer]] = Field(
       default=None,
-      description="""Optional. MCP Servers to connect to. This field is not supported in Vertex AI.""",
+      description="""Optional. MCP Servers to connect to. This field is not supported in Gemini platform.""",
   )
   exa_ai_search: Optional[ToolExaAiSearch] = Field(
       default=None,
@@ -5786,7 +5849,7 @@ class ToolDict(TypedDict, total=False):
   """Optional. Tool to support the model interacting directly with the computer. If enabled, it automatically populates computer-use specific Function Declarations."""
 
   file_search: Optional[FileSearchDict]
-  """Optional. FileSearch tool type. Tool to retrieve knowledge from Semantic Retrieval corpora. This field is not supported in Vertex AI."""
+  """Optional. FileSearch tool type. Tool to retrieve knowledge from Semantic Retrieval corpora. This field is not supported in Gemini platform."""
 
   google_search: Optional[GoogleSearchDict]
   """Optional. GoogleSearch tool type. Tool to support Google Search in Model. Powered by Google."""
@@ -5814,7 +5877,7 @@ class ToolDict(TypedDict, total=False):
   """Optional. Tool to support URL context retrieval."""
 
   mcp_servers: Optional[list[McpServerDict]]
-  """Optional. MCP Servers to connect to. This field is not supported in Vertex AI."""
+  """Optional. MCP Servers to connect to. This field is not supported in Gemini platform."""
 
   exa_ai_search: Optional[ToolExaAiSearchDict]
   """Optional. Uses Exa.ai to search for information to answer user queries. The search results will be grounded on Exa.ai and presented to the model for response generation. This field is not supported in Gemini API."""
@@ -5979,7 +6042,8 @@ class VoiceConfig(_common.BaseModel):
       default=None, description="""The configuration for a prebuilt voice."""
   )
   voice: Optional[str] = Field(
-      default=None, description="""The speaker identifier for synthesis."""
+      default=None,
+      description="""Optional. The speaker identifier for synthesis. Supported formats: * Speaker name for prebuilt voices (for example, `Orus` or `Kore`). * Voice ID for stored voices (for example, `voice_xxx`). * Voice replication key (for example, `voicekey_xxx`).""",
   )
 
 
@@ -5995,7 +6059,7 @@ class VoiceConfigDict(TypedDict, total=False):
   """The configuration for a prebuilt voice."""
 
   voice: Optional[str]
-  """The speaker identifier for synthesis."""
+  """Optional. The speaker identifier for synthesis. Supported formats: * Speaker name for prebuilt voices (for example, `Orus` or `Kore`). * Voice ID for stored voices (for example, `voice_xxx`). * Voice replication key (for example, `voicekey_xxx`)."""
 
 
 VoiceConfigOrDict = Union[VoiceConfig, VoiceConfigDict]
@@ -6032,7 +6096,7 @@ class MultiSpeakerVoiceConfig(_common.BaseModel):
 
   speaker_voice_configs: Optional[list[SpeakerVoiceConfig]] = Field(
       default=None,
-      description="""Required. A list of configurations for the voices of the speakers. Exactly two speaker voice configurations must be provided.""",
+      description="""Required. A list of configurations for the voices of the speakers. Between two and ten speaker voice configurations must be provided.""",
   )
 
 
@@ -6040,7 +6104,7 @@ class MultiSpeakerVoiceConfigDict(TypedDict, total=False):
   """Configuration for a multi-speaker text-to-speech request."""
 
   speaker_voice_configs: Optional[list[SpeakerVoiceConfigDict]]
-  """Required. A list of configurations for the voices of the speakers. Exactly two speaker voice configurations must be provided."""
+  """Required. A list of configurations for the voices of the speakers. Between two and ten speaker voice configurations must be provided."""
 
 
 MultiSpeakerVoiceConfigOrDict = Union[
@@ -6152,8 +6216,7 @@ class ThinkingConfig(_common.BaseModel):
 
   include_thoughts: Optional[bool] = Field(
       default=None,
-      description="""Indicates whether to include thoughts in the response. If true, thoughts are returned only if the model supports thought and thoughts are available.
-      """,
+      description="""Optional. If true, the model will include its thoughts in the response. "Thoughts" are the intermediate steps the model takes to arrive at the final response. They can provide insights into the model's reasoning process and help with debugging. If this is true, thoughts are returned only when available.""",
   )
   thinking_budget: Optional[int] = Field(
       default=None,
@@ -6170,8 +6233,7 @@ class ThinkingConfigDict(TypedDict, total=False):
   """The thinking features configuration."""
 
   include_thoughts: Optional[bool]
-  """Indicates whether to include thoughts in the response. If true, thoughts are returned only if the model supports thought and thoughts are available.
-      """
+  """Optional. If true, the model will include its thoughts in the response. "Thoughts" are the intermediate steps the model takes to arrive at the final response. They can provide insights into the model's reasoning process and help with debugging. If this is true, thoughts are returned only when available."""
 
   thinking_budget: Optional[int]
   """Indicates the thinking budget in tokens. 0 is DISABLED. -1 is AUTOMATIC. The default values and allowed ranges are model dependent.
@@ -6223,14 +6285,18 @@ class ImageConfig(_common.BaseModel):
 
   aspect_ratio: Optional[str] = Field(
       default=None,
-      description="""Aspect ratio of the generated images. Supported values are
-      "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", and "21:9".""",
+      description="""Aspect ratio of the generated images. Supported values depend on
+      the model and include "1:1", "1:4", "4:1", "1:8", "8:1", "2:3", "3:2",
+      "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", and "21:9". Cannot be
+      specified when `image_size` is set to custom pixel dimensions.""",
   )
   image_size: Optional[str] = Field(
       default=None,
       description="""Optional. Specifies the size of generated images. Supported
-      values are `1K`, `2K`, `4K`. If not specified, the model will use default
-      value `1K`.""",
+      values depend on the model and include `512`, `1K`, `2K`, `4K`, `8K`, or
+      custom pixel dimensions in `<width>x<height>` format (for example,
+      `1024x1024`). Custom pixel dimensions cannot be combined with
+      `aspect_ratio`. If not specified, the model uses its default size.""",
   )
   person_generation: Optional[str] = Field(
       default=None,
@@ -6255,19 +6321,31 @@ class ImageConfig(_common.BaseModel):
       default=None,
       description="""Optional. The image output format for generated images. This field is not supported in Gemini API.""",
   )
+  background: Optional[Background] = Field(
+      default=None,
+      description="""Optional. Background transparency mode for generated images.""",
+  )
+  task: Optional[ImageTask] = Field(
+      default=None,
+      description="""Optional. Optional image task. If not set, the model decides what to do from the prompt and input images.""",
+  )
 
 
 class ImageConfigDict(TypedDict, total=False):
   """The image generation configuration to be used in GenerateContentConfig."""
 
   aspect_ratio: Optional[str]
-  """Aspect ratio of the generated images. Supported values are
-      "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", and "21:9"."""
+  """Aspect ratio of the generated images. Supported values depend on
+      the model and include "1:1", "1:4", "4:1", "1:8", "8:1", "2:3", "3:2",
+      "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", and "21:9". Cannot be
+      specified when `image_size` is set to custom pixel dimensions."""
 
   image_size: Optional[str]
   """Optional. Specifies the size of generated images. Supported
-      values are `1K`, `2K`, `4K`. If not specified, the model will use default
-      value `1K`."""
+      values depend on the model and include `512`, `1K`, `2K`, `4K`, `8K`, or
+      custom pixel dimensions in `<width>x<height>` format (for example,
+      `1024x1024`). Custom pixel dimensions cannot be combined with
+      `aspect_ratio`. If not specified, the model uses its default size."""
 
   person_generation: Optional[str]
   """Controls the generation of people. Supported values are:
@@ -6286,6 +6364,12 @@ class ImageConfigDict(TypedDict, total=False):
 
   image_output_options: Optional[ImageConfigImageOutputOptionsDict]
   """Optional. The image output format for generated images. This field is not supported in Gemini API."""
+
+  background: Optional[Background]
+  """Optional. Background transparency mode for generated images."""
+
+  task: Optional[ImageTask]
+  """Optional. Optional image task. If not set, the model decides what to do from the prompt and input images."""
 
 
 ImageConfigOrDict = Union[ImageConfig, ImageConfigDict]
@@ -6727,7 +6811,7 @@ class ToolConfig(_common.BaseModel):
   )
   include_server_side_tool_invocations: Optional[bool] = Field(
       default=None,
-      description="""Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions. This field is not supported in Vertex AI.""",
+      description="""Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions.""",
   )
 
 
@@ -6744,7 +6828,7 @@ class ToolConfigDict(TypedDict, total=False):
   """Optional. Function calling config."""
 
   include_server_side_tool_invocations: Optional[bool]
-  """Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions. This field is not supported in Vertex AI."""
+  """Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions."""
 
 
 ToolConfigOrDict = Union[ToolConfig, ToolConfigDict]
@@ -6844,21 +6928,18 @@ class AudioTranscriptionConfig(_common.BaseModel):
   )
   custom_vocabulary: Optional[list[str]] = Field(
       default=None,
-      description="""A list of custom vocabulary phrases, which biases the ASR model to improve recognition of these specific terms.""",
+      description="""Optional. A list of custom vocabulary phrases to bias the speech recognition model toward recognizing specific terms.""",
   )
   adaptation_phrases: Optional[list[str]] = Field(
       default=None,
-      description="""Deprecated. A list of phrases used for speech adaptation, which biases the ASR model to improve recognition of these specific terms.""",
+      description="""Optional. Deprecated: Use `custom_vocabulary` instead. A list of phrases to bias the speech recognition model towards.""",
   )
   word_timestamp: Optional[bool] = Field(
       default=None,
-      description="""Configures word-level timestamp generation.
-      """,
+      description="""Optional. Configures word-level timestamp generation.""",
   )
   diarization: Optional[bool] = Field(
-      default=None,
-      description="""Configures speaker diarization.
-      """,
+      default=None, description="""Optional. Configures speaker diarization."""
   )
   mode: Optional[AudioTranscriptionConfigMode] = Field(
       default=None,
@@ -6883,18 +6964,16 @@ class AudioTranscriptionConfigDict(TypedDict, total=False):
   """Deprecated: Use top-level language_codes instead. This field will be removed in a future version."""
 
   custom_vocabulary: Optional[list[str]]
-  """A list of custom vocabulary phrases, which biases the ASR model to improve recognition of these specific terms."""
+  """Optional. A list of custom vocabulary phrases to bias the speech recognition model toward recognizing specific terms."""
 
   adaptation_phrases: Optional[list[str]]
-  """Deprecated. A list of phrases used for speech adaptation, which biases the ASR model to improve recognition of these specific terms."""
+  """Optional. Deprecated: Use `custom_vocabulary` instead. A list of phrases to bias the speech recognition model towards."""
 
   word_timestamp: Optional[bool]
-  """Configures word-level timestamp generation.
-      """
+  """Optional. Configures word-level timestamp generation."""
 
   diarization: Optional[bool]
-  """Configures speaker diarization.
-      """
+  """Optional. Configures speaker diarization."""
 
   mode: Optional[AudioTranscriptionConfigMode]
   """Optional. Configures transcription mode. Supported values: `VERBATIM`, `SMART`. If unspecified, defaults to `VERBATIM` transcription. In `SMART` mode, the model performs disfluency removal (eliminating filler words, repetitions, and false starts), light grammatical cleanup, automatic formatting (paragraphs, bullet points, numbered lists), and minor user edits (inline self-corrections). Timestamps and diarization are incompatible with mode `SMART`."""
@@ -6906,6 +6985,31 @@ class AudioTranscriptionConfigDict(TypedDict, total=False):
 AudioTranscriptionConfigOrDict = Union[
     AudioTranscriptionConfig, AudioTranscriptionConfigDict
 ]
+
+
+class RequestCacheControl(_common.BaseModel):
+  """Request-level prefix caching controls.
+
+  This data type is not supported in Gemini platform.
+  """
+
+  mode: Optional[RequestCacheControlMode] = Field(
+      default=None,
+      description="""Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default.""",
+  )
+
+
+class RequestCacheControlDict(TypedDict, total=False):
+  """Request-level prefix caching controls.
+
+  This data type is not supported in Gemini platform.
+  """
+
+  mode: Optional[RequestCacheControlMode]
+  """Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default."""
+
+
+RequestCacheControlOrDict = Union[RequestCacheControl, RequestCacheControlDict]
 
 
 class GenerateContentConfig(_common.BaseModel):
@@ -7120,7 +7224,7 @@ class GenerateContentConfig(_common.BaseModel):
   enable_enhanced_civic_answers: Optional[bool] = Field(
       default=None,
       description="""Enables enhanced civic answers. It may not be available for all
-      models. This field is not supported in Gemini Enterprise Agent Platform.
+      models. This field is not supported in Gemini platform.
       """,
   )
   model_armor_config: Optional[ModelArmorConfig] = Field(
@@ -7163,7 +7267,14 @@ class GenerateContentConfig(_common.BaseModel):
       default=None,
       description="""Configures the logging behavior for a given request. If set, it
       takes precedence over the project-level logging config. This field is not
-      supported in Gemini Enterprise Agent Platform.
+      supported in Gemini platform.
+      """,
+  )
+  cache_control: Optional[RequestCacheControl] = Field(
+      default=None,
+      description="""Request-level prefix caching controls. When omitted, the project or
+      platform default applies. Cannot be combined with `cached_content` unless
+      `mode` is `OFF`. This field is not supported in Gemini platform.
       """,
   )
 
@@ -7372,7 +7483,7 @@ class GenerateContentConfigDict(TypedDict, total=False):
 
   enable_enhanced_civic_answers: Optional[bool]
   """Enables enhanced civic answers. It may not be available for all
-      models. This field is not supported in Gemini Enterprise Agent Platform.
+      models. This field is not supported in Gemini platform.
       """
 
   model_armor_config: Optional[ModelArmorConfigDict]
@@ -7408,7 +7519,13 @@ class GenerateContentConfigDict(TypedDict, total=False):
   store: Optional[bool]
   """Configures the logging behavior for a given request. If set, it
       takes precedence over the project-level logging config. This field is not
-      supported in Gemini Enterprise Agent Platform.
+      supported in Gemini platform.
+      """
+
+  cache_control: Optional[RequestCacheControlDict]
+  """Request-level prefix caching controls. When omitted, the project or
+      platform default applies. Cannot be combined with `cached_content` unless
+      `mode` is `OFF`. This field is not supported in Gemini platform.
       """
 
 
@@ -8023,7 +8140,10 @@ RagChunkOrDict = Union[RagChunk, RagChunkDict]
 
 
 class GroundingChunkStringList(_common.BaseModel):
-  """A list of string values. This data type is not supported in Vertex AI."""
+  """A list of string values.
+
+  This data type is not supported in Gemini platform.
+  """
 
   values: Optional[list[str]] = Field(
       default=None, description="""The string values of the list."""
@@ -8031,7 +8151,10 @@ class GroundingChunkStringList(_common.BaseModel):
 
 
 class GroundingChunkStringListDict(TypedDict, total=False):
-  """A list of string values. This data type is not supported in Vertex AI."""
+  """A list of string values.
+
+  This data type is not supported in Gemini platform.
+  """
 
   values: Optional[list[str]]
   """The string values of the list."""
@@ -8045,7 +8168,7 @@ GroundingChunkStringListOrDict = Union[
 class GroundingChunkCustomMetadata(_common.BaseModel):
   """User provided metadata about the GroundingFact.
 
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   key: Optional[str] = Field(
@@ -8068,7 +8191,7 @@ class GroundingChunkCustomMetadata(_common.BaseModel):
 class GroundingChunkCustomMetadataDict(TypedDict, total=False):
   """User provided metadata about the GroundingFact.
 
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   key: Optional[str]
@@ -8115,19 +8238,19 @@ class GroundingChunkRetrievedContext(_common.BaseModel):
   )
   custom_metadata: Optional[list[GroundingChunkCustomMetadata]] = Field(
       default=None,
-      description="""Optional. User-provided metadata about the retrieved context. This field is not supported in Vertex AI.""",
+      description="""Optional. User-provided metadata about the retrieved context. This field is not supported in Gemini platform.""",
   )
   file_search_store: Optional[str] = Field(
       default=None,
-      description="""Optional. Name of the `FileSearchStore` containing the document. Example: `fileSearchStores/123`. This field is not supported in Vertex AI.""",
+      description="""Optional. Name of the `FileSearchStore` containing the document. Example: `fileSearchStores/123`. This field is not supported in Gemini platform.""",
   )
   page_number: Optional[int] = Field(
       default=None,
-      description="""Optional. Page number of the retrieved context, if applicable. This field is not supported in Vertex AI.""",
+      description="""Optional. Page number of the retrieved context, if applicable. This field is not supported in Gemini platform.""",
   )
   media_id: Optional[str] = Field(
       default=None,
-      description="""Optional. The media blob resource name for multimodal file search results. Format: fileSearchStores/{file_search_store_id}/media/{blob_id}. This field is not supported in Vertex AI.""",
+      description="""Optional. The media blob resource name for multimodal file search results. Format: fileSearchStores/{file_search_store_id}/media/{blob_id}. This field is not supported in Gemini platform.""",
   )
 
 
@@ -8154,16 +8277,16 @@ class GroundingChunkRetrievedContextDict(TypedDict, total=False):
   """The URI of the retrieved data source."""
 
   custom_metadata: Optional[list[GroundingChunkCustomMetadataDict]]
-  """Optional. User-provided metadata about the retrieved context. This field is not supported in Vertex AI."""
+  """Optional. User-provided metadata about the retrieved context. This field is not supported in Gemini platform."""
 
   file_search_store: Optional[str]
-  """Optional. Name of the `FileSearchStore` containing the document. Example: `fileSearchStores/123`. This field is not supported in Vertex AI."""
+  """Optional. Name of the `FileSearchStore` containing the document. Example: `fileSearchStores/123`. This field is not supported in Gemini platform."""
 
   page_number: Optional[int]
-  """Optional. Page number of the retrieved context, if applicable. This field is not supported in Vertex AI."""
+  """Optional. Page number of the retrieved context, if applicable. This field is not supported in Gemini platform."""
 
   media_id: Optional[str]
-  """Optional. The media blob resource name for multimodal file search results. Format: fileSearchStores/{file_search_store_id}/media/{blob_id}. This field is not supported in Vertex AI."""
+  """Optional. The media blob resource name for multimodal file search results. Format: fileSearchStores/{file_search_store_id}/media/{blob_id}. This field is not supported in Gemini platform."""
 
 
 GroundingChunkRetrievedContextOrDict = Union[
@@ -8491,16 +8614,15 @@ class GroundingMetadata(_common.BaseModel):
   )
   retrieval_metadata: Optional[RetrievalMetadata] = Field(
       default=None,
-      description="""Metadata related to retrieval in the grounding flow.""",
+      description="""Optional. Output only. Metadata related to the retrieval grounding source.""",
   )
   search_entry_point: Optional[SearchEntryPoint] = Field(
       default=None,
-      description="""Optional. Google search entry for the following-up web
-      searches.""",
+      description="""Optional. A web search entry point that can be used to display search results. This field is populated only when the grounding source is Google Search.""",
   )
   web_search_queries: Optional[list[str]] = Field(
       default=None,
-      description="""Web search queries for the following-up web search.""",
+      description="""Optional. The web search queries that were used to generate the content. This field is populated only when the grounding source is Google Search.""",
   )
   google_maps_widget_context_token: Optional[str] = Field(
       default=None,
@@ -8534,14 +8656,13 @@ class GroundingMetadataDict(TypedDict, total=False):
   """List of grounding support."""
 
   retrieval_metadata: Optional[RetrievalMetadataDict]
-  """Metadata related to retrieval in the grounding flow."""
+  """Optional. Output only. Metadata related to the retrieval grounding source."""
 
   search_entry_point: Optional[SearchEntryPointDict]
-  """Optional. Google search entry for the following-up web
-      searches."""
+  """Optional. A web search entry point that can be used to display search results. This field is populated only when the grounding source is Google Search."""
 
   web_search_queries: Optional[list[str]]
-  """Web search queries for the following-up web search."""
+  """Optional. The web search queries that were used to generate the content. This field is populated only when the grounding source is Google Search."""
 
   google_maps_widget_context_token: Optional[str]
   """Optional. Output only. Deprecated: The Google Maps contextual widget behavior in Grounding with Google Maps is being deprecated; this field is planned for removal and will no longer be populated once removed. A token that can be used to render a Google Maps widget with the contextual data. This field is populated only when the grounding source is Google Maps."""
@@ -8638,7 +8759,7 @@ class LogprobsResult(_common.BaseModel):
   )
   log_probability_sum: Optional[float] = Field(
       default=None,
-      description="""Sum of log probabilities for all tokens. This field is not supported in Vertex AI.""",
+      description="""Sum of log probabilities for all tokens. This field is not supported in Gemini platform.""",
   )
 
 
@@ -8660,7 +8781,7 @@ class LogprobsResultDict(TypedDict, total=False):
   """A list of the top candidate tokens at each decoding step. The length of this list is equal to the total number of decoding steps."""
 
   log_probability_sum: Optional[float]
-  """Sum of log probabilities for all tokens. This field is not supported in Vertex AI."""
+  """Sum of log probabilities for all tokens. This field is not supported in Gemini platform."""
 
 
 LogprobsResultOrDict = Union[LogprobsResult, LogprobsResultDict]
@@ -8791,19 +8912,15 @@ class Candidate(_common.BaseModel):
   )
   finish_message: Optional[str] = Field(
       default=None,
-      description="""Describes the reason the model stopped generating tokens.
-      """,
+      description="""Output only. Describes the reason the model stopped generating tokens in more detail. This field is returned only when `finish_reason` is set.""",
   )
   token_count: Optional[int] = Field(
       default=None,
-      description="""Number of tokens for this candidate.
-      """,
+      description="""Output only. Token count for this candidate. This field is not supported in Gemini platform.""",
   )
   finish_reason: Optional[FinishReason] = Field(
       default=None,
-      description="""The reason why the model stopped generating tokens.
-      If empty, the model has not stopped generating the tokens.
-      """,
+      description="""Output only. The reason why the model stopped generating tokens. If empty, the model has not stopped generating.""",
   )
   grounding_metadata: Optional[GroundingMetadata] = Field(
       default=None,
@@ -8849,17 +8966,13 @@ class CandidateDict(TypedDict, total=False):
       """
 
   finish_message: Optional[str]
-  """Describes the reason the model stopped generating tokens.
-      """
+  """Output only. Describes the reason the model stopped generating tokens in more detail. This field is returned only when `finish_reason` is set."""
 
   token_count: Optional[int]
-  """Number of tokens for this candidate.
-      """
+  """Output only. Token count for this candidate. This field is not supported in Gemini platform."""
 
   finish_reason: Optional[FinishReason]
-  """The reason why the model stopped generating tokens.
-      If empty, the model has not stopped generating the tokens.
-      """
+  """Output only. The reason why the model stopped generating tokens. If empty, the model has not stopped generating."""
 
   grounding_metadata: Optional[GroundingMetadataDict]
   """Output only. Metadata returned when grounding is enabled. It
@@ -8886,6 +8999,154 @@ class CandidateDict(TypedDict, total=False):
 
 
 CandidateOrDict = Union[Candidate, CandidateDict]
+
+
+class ModalityTokenCount(_common.BaseModel):
+  """Represents a breakdown of token usage by modality.
+
+  This message is used in CountTokensResponse and
+  GenerateContentResponse.UsageMetadata to provide a detailed view of how many
+  tokens are used by each modality (e.g., text, image, video) in a request. This
+  is particularly useful for multimodal models, allowing you to track and manage
+  token consumption for billing and quota purposes.
+  """
+
+  modality: Optional[MediaModality] = Field(
+      default=None,
+      description="""The modality that this token count applies to.""",
+  )
+  token_count: Optional[int] = Field(
+      default=None,
+      description="""The number of tokens counted for this modality.""",
+  )
+
+
+class ModalityTokenCountDict(TypedDict, total=False):
+  """Represents a breakdown of token usage by modality.
+
+  This message is used in CountTokensResponse and
+  GenerateContentResponse.UsageMetadata to provide a detailed view of how many
+  tokens are used by each modality (e.g., text, image, video) in a request. This
+  is particularly useful for multimodal models, allowing you to track and manage
+  token consumption for billing and quota purposes.
+  """
+
+  modality: Optional[MediaModality]
+  """The modality that this token count applies to."""
+
+  token_count: Optional[int]
+  """The number of tokens counted for this modality."""
+
+
+ModalityTokenCountOrDict = Union[ModalityTokenCount, ModalityTokenCountDict]
+
+
+class GenerateContentResponseUsageMetadata(_common.BaseModel):
+  """Usage metadata about the content generation request and response."""
+
+  cache_tokens_details: Optional[list[ModalityTokenCount]] = Field(
+      default=None,
+      description="""Output only. A detailed breakdown of the token count for each modality in the cached content.""",
+  )
+  cached_content_token_count: Optional[int] = Field(
+      default=None,
+      description="""Output only. The number of tokens in the cached content that was used for this request.""",
+  )
+  candidates_token_count: Optional[int] = Field(
+      default=None,
+      description="""The total number of tokens in the generated candidates.""",
+  )
+  candidates_tokens_details: Optional[list[ModalityTokenCount]] = Field(
+      default=None,
+      description="""Output only. A detailed breakdown of the token count for each modality in the generated candidates.""",
+  )
+  prompt_token_count: Optional[int] = Field(
+      default=None,
+      description="""The total number of tokens in the prompt. This includes any text, images, or other media provided in the request. When `cached_content` is set, this also includes the number of tokens in the cached content.""",
+  )
+  prompt_tokens_details: Optional[list[ModalityTokenCount]] = Field(
+      default=None,
+      description="""Output only. A detailed breakdown of the token count for each modality in the prompt.""",
+  )
+  thoughts_token_count: Optional[int] = Field(
+      default=None,
+      description="""Output only. The number of tokens that were part of the model's generated "thoughts" output, if applicable.""",
+  )
+  tool_use_prompt_token_count: Optional[int] = Field(
+      default=None,
+      description="""Output only. The number of tokens in the results from tool executions, which are provided back to the model as input, if applicable.""",
+  )
+  tool_use_prompt_tokens_details: Optional[list[ModalityTokenCount]] = Field(
+      default=None,
+      description="""Output only. A detailed breakdown by modality of the token counts from the results of tool executions, which are provided back to the model as input.""",
+  )
+  total_token_count: Optional[int] = Field(
+      default=None,
+      description="""The total number of tokens for the entire request. This is the sum of `prompt_token_count`, `candidates_token_count`, `tool_use_prompt_token_count`, and `thoughts_token_count`.""",
+  )
+  traffic_type: Optional[TrafficType] = Field(
+      default=None,
+      description="""Output only. The traffic type for this request.""",
+  )
+  service_tier: Optional[ServiceTier] = Field(
+      default=None, description="""Output only. Service tier of the request."""
+  )
+  _initial_prompt_token_count: Optional[int] = pydantic.PrivateAttr(
+      default=None
+  )
+
+  @property
+  def initial_prompt_token_count(self) -> Optional[int]:
+    """Returns the prompt token count from the initial request prior to any continuation hops."""
+    if self._initial_prompt_token_count is not None:
+      return self._initial_prompt_token_count
+    return self.prompt_token_count
+
+
+class GenerateContentResponseUsageMetadataDict(TypedDict, total=False):
+  """Usage metadata about the content generation request and response."""
+
+  cache_tokens_details: Optional[list[ModalityTokenCountDict]]
+  """Output only. A detailed breakdown of the token count for each modality in the cached content."""
+
+  cached_content_token_count: Optional[int]
+  """Output only. The number of tokens in the cached content that was used for this request."""
+
+  candidates_token_count: Optional[int]
+  """The total number of tokens in the generated candidates."""
+
+  candidates_tokens_details: Optional[list[ModalityTokenCountDict]]
+  """Output only. A detailed breakdown of the token count for each modality in the generated candidates."""
+
+  prompt_token_count: Optional[int]
+  """The total number of tokens in the prompt. This includes any text, images, or other media provided in the request. When `cached_content` is set, this also includes the number of tokens in the cached content."""
+
+  prompt_tokens_details: Optional[list[ModalityTokenCountDict]]
+  """Output only. A detailed breakdown of the token count for each modality in the prompt."""
+
+  thoughts_token_count: Optional[int]
+  """Output only. The number of tokens that were part of the model's generated "thoughts" output, if applicable."""
+
+  tool_use_prompt_token_count: Optional[int]
+  """Output only. The number of tokens in the results from tool executions, which are provided back to the model as input, if applicable."""
+
+  tool_use_prompt_tokens_details: Optional[list[ModalityTokenCountDict]]
+  """Output only. A detailed breakdown by modality of the token counts from the results of tool executions, which are provided back to the model as input."""
+
+  total_token_count: Optional[int]
+  """The total number of tokens for the entire request. This is the sum of `prompt_token_count`, `candidates_token_count`, `tool_use_prompt_token_count`, and `thoughts_token_count`."""
+
+  traffic_type: Optional[TrafficType]
+  """Output only. The traffic type for this request."""
+
+  service_tier: Optional[ServiceTier]
+  """Output only. Service tier of the request."""
+
+
+GenerateContentResponseUsageMetadataOrDict = Union[
+    GenerateContentResponseUsageMetadata,
+    GenerateContentResponseUsageMetadataDict,
+]
 
 
 class GenerateContentResponsePromptFeedback(_common.BaseModel):
@@ -8932,161 +9193,11 @@ GenerateContentResponsePromptFeedbackOrDict = Union[
 ]
 
 
-class ModalityTokenCount(_common.BaseModel):
-  """Represents a breakdown of token usage by modality.
-
-  This message is used in CountTokensResponse and
-  GenerateContentResponse.UsageMetadata to provide a detailed view of how many
-  tokens are used by each modality (e.g., text, image, video) in a request. This
-  is particularly useful for multimodal models, allowing you to track and manage
-  token consumption for billing and quota purposes.
-  """
-
-  modality: Optional[MediaModality] = Field(
-      default=None,
-      description="""The modality that this token count applies to.""",
-  )
-  token_count: Optional[int] = Field(
-      default=None,
-      description="""The number of tokens counted for this modality.""",
-  )
-
-
-class ModalityTokenCountDict(TypedDict, total=False):
-  """Represents a breakdown of token usage by modality.
-
-  This message is used in CountTokensResponse and
-  GenerateContentResponse.UsageMetadata to provide a detailed view of how many
-  tokens are used by each modality (e.g., text, image, video) in a request. This
-  is particularly useful for multimodal models, allowing you to track and manage
-  token consumption for billing and quota purposes.
-  """
-
-  modality: Optional[MediaModality]
-  """The modality that this token count applies to."""
-
-  token_count: Optional[int]
-  """The number of tokens counted for this modality."""
-
-
-ModalityTokenCountOrDict = Union[ModalityTokenCount, ModalityTokenCountDict]
-
-
-class GenerateContentResponseUsageMetadata(_common.BaseModel):
-  """Usage metadata about the content generation request and response.
-
-  This message provides a detailed breakdown of token usage and other relevant
-  metrics. This data type is not supported in Gemini API.
-  """
-
-  cache_tokens_details: Optional[list[ModalityTokenCount]] = Field(
-      default=None,
-      description="""Output only. A detailed breakdown of the token count for each modality in the cached content.""",
-  )
-  cached_content_token_count: Optional[int] = Field(
-      default=None,
-      description="""Output only. The number of tokens in the cached content that was used for this request.""",
-  )
-  candidates_token_count: Optional[int] = Field(
-      default=None,
-      description="""The total number of tokens in the generated candidates.""",
-  )
-  candidates_tokens_details: Optional[list[ModalityTokenCount]] = Field(
-      default=None,
-      description="""Output only. A detailed breakdown of the token count for each modality in the generated candidates.""",
-  )
-  prompt_token_count: Optional[int] = Field(
-      default=None,
-      description="""The total number of tokens in the prompt. This includes any text, images, or other media provided in the request. When `cached_content` is set, this also includes the number of tokens in the cached content.""",
-  )
-  prompt_tokens_details: Optional[list[ModalityTokenCount]] = Field(
-      default=None,
-      description="""Output only. A detailed breakdown of the token count for each modality in the prompt.""",
-  )
-  thoughts_token_count: Optional[int] = Field(
-      default=None,
-      description="""Output only. The number of tokens that were part of the model's generated "thoughts" output, if applicable.""",
-  )
-  tool_use_prompt_token_count: Optional[int] = Field(
-      default=None,
-      description="""Output only. The number of tokens in the results from tool executions, which are provided back to the model as input, if applicable.""",
-  )
-  tool_use_prompt_tokens_details: Optional[list[ModalityTokenCount]] = Field(
-      default=None,
-      description="""Output only. A detailed breakdown by modality of the token counts from the results of tool executions, which are provided back to the model as input.""",
-  )
-  total_token_count: Optional[int] = Field(
-      default=None,
-      description="""The total number of tokens for the entire request. This is the sum of `prompt_token_count`, `candidates_token_count`, `tool_use_prompt_token_count`, and `thoughts_token_count`.""",
-  )
-  traffic_type: Optional[TrafficType] = Field(
-      default=None,
-      description="""Output only. The traffic type for this request.""",
-  )
-  _initial_prompt_token_count: Optional[int] = pydantic.PrivateAttr(
-      default=None
-  )
-
-  @property
-  def initial_prompt_token_count(self) -> Optional[int]:
-    """Returns the prompt token count from the initial request prior to any continuation hops."""
-    if self._initial_prompt_token_count is not None:
-      return self._initial_prompt_token_count
-    return self.prompt_token_count
-
-
-class GenerateContentResponseUsageMetadataDict(TypedDict, total=False):
-  """Usage metadata about the content generation request and response.
-
-  This message provides a detailed breakdown of token usage and other relevant
-  metrics. This data type is not supported in Gemini API.
-  """
-
-  cache_tokens_details: Optional[list[ModalityTokenCountDict]]
-  """Output only. A detailed breakdown of the token count for each modality in the cached content."""
-
-  cached_content_token_count: Optional[int]
-  """Output only. The number of tokens in the cached content that was used for this request."""
-
-  candidates_token_count: Optional[int]
-  """The total number of tokens in the generated candidates."""
-
-  candidates_tokens_details: Optional[list[ModalityTokenCountDict]]
-  """Output only. A detailed breakdown of the token count for each modality in the generated candidates."""
-
-  prompt_token_count: Optional[int]
-  """The total number of tokens in the prompt. This includes any text, images, or other media provided in the request. When `cached_content` is set, this also includes the number of tokens in the cached content."""
-
-  prompt_tokens_details: Optional[list[ModalityTokenCountDict]]
-  """Output only. A detailed breakdown of the token count for each modality in the prompt."""
-
-  thoughts_token_count: Optional[int]
-  """Output only. The number of tokens that were part of the model's generated "thoughts" output, if applicable."""
-
-  tool_use_prompt_token_count: Optional[int]
-  """Output only. The number of tokens in the results from tool executions, which are provided back to the model as input, if applicable."""
-
-  tool_use_prompt_tokens_details: Optional[list[ModalityTokenCountDict]]
-  """Output only. A detailed breakdown by modality of the token counts from the results of tool executions, which are provided back to the model as input."""
-
-  total_token_count: Optional[int]
-  """The total number of tokens for the entire request. This is the sum of `prompt_token_count`, `candidates_token_count`, `tool_use_prompt_token_count`, and `thoughts_token_count`."""
-
-  traffic_type: Optional[TrafficType]
-  """Output only. The traffic type for this request."""
-
-
-GenerateContentResponseUsageMetadataOrDict = Union[
-    GenerateContentResponseUsageMetadata,
-    GenerateContentResponseUsageMetadataDict,
-]
-
-
 class ModelStatus(_common.BaseModel):
   """The status of the underlying model.
 
   This is used to indicate the stage of the underlying model and the retirement
-  time if applicable. This data type is not supported in Vertex AI.
+  time if applicable. This data type is not supported in Gemini platform.
   """
 
   message: Optional[str] = Field(
@@ -9105,7 +9216,7 @@ class ModelStatusDict(TypedDict, total=False):
   """The status of the underlying model.
 
   This is used to indicate the stage of the underlying model and the retirement
-  time if applicable. This data type is not supported in Vertex AI.
+  time if applicable. This data type is not supported in Gemini platform.
   """
 
   message: Optional[str]
@@ -9134,8 +9245,7 @@ class GenerateContentResponse(_common.BaseModel):
   )
   create_time: Optional[datetime.datetime] = Field(
       default=None,
-      description="""Timestamp when the request is made to the server.
-      """,
+      description="""Output only. Timestamp when the request is made to the server. This field is not supported in Gemini API.""",
   )
   model_version: Optional[str] = Field(
       default=None,
@@ -9154,7 +9264,7 @@ class GenerateContentResponse(_common.BaseModel):
   )
   model_status: Optional[ModelStatus] = Field(
       default=None,
-      description="""Output only. The current model status of this model. This field is not supported in Vertex AI.""",
+      description="""Output only. The current model status of this model. This field is not supported in Gemini platform.""",
   )
   automatic_function_calling_history: Optional[list[Content]] = None
   parsed: Optional[Union[pydantic.BaseModel, dict[Any, Any], Enum]] = Field(
@@ -9464,8 +9574,7 @@ class GenerateContentResponseDict(TypedDict, total=False):
       """
 
   create_time: Optional[datetime.datetime]
-  """Timestamp when the request is made to the server.
-      """
+  """Output only. Timestamp when the request is made to the server. This field is not supported in Gemini API."""
 
   model_version: Optional[str]
   """Output only. The model version used to generate the response."""
@@ -9480,7 +9589,7 @@ class GenerateContentResponseDict(TypedDict, total=False):
   """Usage metadata about the response(s)."""
 
   model_status: Optional[ModelStatusDict]
-  """Output only. The current model status of this model. This field is not supported in Vertex AI."""
+  """Output only. The current model status of this model. This field is not supported in Gemini platform."""
 
 
 GenerateContentResponseOrDict = Union[
@@ -9512,25 +9621,25 @@ class EmbedContentConfig(_common.BaseModel):
   )
   mime_type: Optional[str] = Field(
       default=None,
-      description="""Gemini Enterprise Agent Platform only. The MIME type of the input.
+      description="""Gemini platform only. The MIME type of the input.
       """,
   )
   auto_truncate: Optional[bool] = Field(
       default=None,
-      description="""Gemini Enterprise Agent Platform only. Whether to silently truncate inputs longer than
+      description="""Gemini platform only. Whether to silently truncate inputs longer than
       the max sequence length. If this option is set to false, oversized inputs
       will lead to an INVALID_ARGUMENT error, similar to other text APIs.
       """,
   )
   document_ocr: Optional[bool] = Field(
       default=None,
-      description="""Gemini Enterprise Agent Platform only. Whether to enable OCR for document content.
+      description="""Gemini platform only. Whether to enable OCR for document content.
       Only applicable to Gemini Embedding 2 models.
       """,
   )
   audio_track_extraction: Optional[bool] = Field(
       default=None,
-      description="""Gemini Enterprise Agent Platform only. Whether to extract audio from video content.
+      description="""Gemini platform only. Whether to extract audio from video content.
       Only applicable to Gemini Embedding 2 models.
       """,
   )
@@ -9559,22 +9668,22 @@ class EmbedContentConfigDict(TypedDict, total=False):
       """
 
   mime_type: Optional[str]
-  """Gemini Enterprise Agent Platform only. The MIME type of the input.
+  """Gemini platform only. The MIME type of the input.
       """
 
   auto_truncate: Optional[bool]
-  """Gemini Enterprise Agent Platform only. Whether to silently truncate inputs longer than
+  """Gemini platform only. Whether to silently truncate inputs longer than
       the max sequence length. If this option is set to false, oversized inputs
       will lead to an INVALID_ARGUMENT error, similar to other text APIs.
       """
 
   document_ocr: Optional[bool]
-  """Gemini Enterprise Agent Platform only. Whether to enable OCR for document content.
+  """Gemini platform only. Whether to enable OCR for document content.
       Only applicable to Gemini Embedding 2 models.
       """
 
   audio_track_extraction: Optional[bool]
-  """Gemini Enterprise Agent Platform only. Whether to extract audio from video content.
+  """Gemini platform only. Whether to extract audio from video content.
       Only applicable to Gemini Embedding 2 models.
       """
 
@@ -9605,7 +9714,7 @@ class _EmbedContentParametersPrivate(_common.BaseModel):
   )
   embedding_api_type: Optional[EmbeddingApiType] = Field(
       default=None,
-      description="""The Gemini Enterprise Agent Platform embedding API to use.
+      description="""The Gemini platform embedding API to use.
       """,
   )
   batch_contents: Optional[ContentListUnion] = Field(
@@ -9636,7 +9745,7 @@ class _EmbedContentParametersPrivateDict(TypedDict, total=False):
       """
 
   embedding_api_type: Optional[EmbeddingApiType]
-  """The Gemini Enterprise Agent Platform embedding API to use.
+  """The Gemini platform embedding API to use.
       """
 
   batch_contents: Optional[ContentListUnionDict]
@@ -9658,18 +9767,18 @@ class ContentEmbeddingStatistics(_common.BaseModel):
 
   truncated: Optional[bool] = Field(
       default=None,
-      description="""Gemini Enterprise Agent Platform only. If the input text was truncated due to having
+      description="""Gemini platform only. If the input text was truncated due to having
       a length longer than the allowed maximum input.
       """,
   )
   token_count: Optional[float] = Field(
       default=None,
-      description="""Gemini Enterprise Agent Platform only. Number of tokens of the input text.
+      description="""Gemini platform only. Number of tokens of the input text.
       """,
   )
   tokens_details: Optional[list[ModalityTokenCount]] = Field(
       default=None,
-      description="""Gemini Enterprise Agent Platform only. List of modalities and their token count for the input content.
+      description="""Gemini platform only. List of modalities and their token count for the input content.
       """,
   )
 
@@ -9678,16 +9787,16 @@ class ContentEmbeddingStatisticsDict(TypedDict, total=False):
   """Statistics of the input text associated with the result of content embedding."""
 
   truncated: Optional[bool]
-  """Gemini Enterprise Agent Platform only. If the input text was truncated due to having
+  """Gemini platform only. If the input text was truncated due to having
       a length longer than the allowed maximum input.
       """
 
   token_count: Optional[float]
-  """Gemini Enterprise Agent Platform only. Number of tokens of the input text.
+  """Gemini platform only. Number of tokens of the input text.
       """
 
   tokens_details: Optional[list[ModalityTokenCountDict]]
-  """Gemini Enterprise Agent Platform only. List of modalities and their token count for the input content.
+  """Gemini platform only. List of modalities and their token count for the input content.
       """
 
 
@@ -9706,7 +9815,7 @@ class ContentEmbedding(_common.BaseModel):
   )
   statistics: Optional[ContentEmbeddingStatistics] = Field(
       default=None,
-      description="""Gemini Enterprise Agent Platform only. Statistics of the input text associated with this
+      description="""Gemini platform only. Statistics of the input text associated with this
       embedding.
       """,
   )
@@ -9720,7 +9829,7 @@ class ContentEmbeddingDict(TypedDict, total=False):
       """
 
   statistics: Optional[ContentEmbeddingStatisticsDict]
-  """Gemini Enterprise Agent Platform only. Statistics of the input text associated with this
+  """Gemini platform only. Statistics of the input text associated with this
       embedding.
       """
 
@@ -9729,21 +9838,21 @@ ContentEmbeddingOrDict = Union[ContentEmbedding, ContentEmbeddingDict]
 
 
 class EmbedContentMetadata(_common.BaseModel):
-  """Request-level metadata for the Gemini Enterprise Agent Platform Embed Content API."""
+  """Request-level metadata for the Gemini platform Embed Content API."""
 
   billable_character_count: Optional[int] = Field(
       default=None,
-      description="""Gemini Enterprise Agent Platform only. The total number of billable characters included
+      description="""Gemini platform only. The total number of billable characters included
       in the request.
       """,
   )
 
 
 class EmbedContentMetadataDict(TypedDict, total=False):
-  """Request-level metadata for the Gemini Enterprise Agent Platform Embed Content API."""
+  """Request-level metadata for the Gemini platform Embed Content API."""
 
   billable_character_count: Optional[int]
-  """Gemini Enterprise Agent Platform only. The total number of billable characters included
+  """Gemini platform only. The total number of billable characters included
       in the request.
       """
 
@@ -9802,7 +9911,7 @@ class UsageMetadata(_common.BaseModel):
   )
   service_tier: Optional[ServiceTier] = Field(
       default=None,
-      description="""Output only. Service tier of the request. This field is not supported in Vertex AI.""",
+      description="""Output only. Service tier of the request. This field is not supported in Gemini platform.""",
   )
 
 
@@ -9843,7 +9952,7 @@ class UsageMetadataDict(TypedDict, total=False):
   """Output only. The traffic type for this request. This field is not supported in Gemini API."""
 
   service_tier: Optional[ServiceTier]
-  """Output only. Service tier of the request. This field is not supported in Vertex AI."""
+  """Output only. Service tier of the request. This field is not supported in Gemini platform."""
 
 
 UsageMetadataOrDict = Union[UsageMetadata, UsageMetadataDict]
@@ -9863,7 +9972,7 @@ class EmbedContentResponse(_common.BaseModel):
   )
   metadata: Optional[EmbedContentMetadata] = Field(
       default=None,
-      description="""Gemini Enterprise Agent Platform only. Metadata about the request.
+      description="""Gemini platform only. Metadata about the request.
       """,
   )
   truncated: Optional[bool] = Field(
@@ -9887,7 +9996,7 @@ class EmbedContentResponseDict(TypedDict, total=False):
       """
 
   metadata: Optional[EmbedContentMetadataDict]
-  """Gemini Enterprise Agent Platform only. Metadata about the request.
+  """Gemini platform only. Metadata about the request.
       """
 
   truncated: Optional[bool]
@@ -11482,39 +11591,36 @@ TunedModelInfoOrDict = Union[TunedModelInfo, TunedModelInfoDict]
 
 
 class Checkpoint(_common.BaseModel):
-  """Describes the machine learning model version checkpoint."""
+  """Describes the machine learning model version checkpoint.
+
+  This data type is not supported in Gemini API.
+  """
 
   checkpoint_id: Optional[str] = Field(
-      default=None,
-      description="""The ID of the checkpoint.
-      """,
+      default=None, description="""The ID of the checkpoint."""
   )
   epoch: Optional[int] = Field(
-      default=None,
-      description="""The epoch of the checkpoint.
-      """,
+      default=None, description="""The epoch of the checkpoint."""
   )
   step: Optional[int] = Field(
-      default=None,
-      description="""The step of the checkpoint.
-      """,
+      default=None, description="""The step of the checkpoint."""
   )
 
 
 class CheckpointDict(TypedDict, total=False):
-  """Describes the machine learning model version checkpoint."""
+  """Describes the machine learning model version checkpoint.
+
+  This data type is not supported in Gemini API.
+  """
 
   checkpoint_id: Optional[str]
-  """The ID of the checkpoint.
-      """
+  """The ID of the checkpoint."""
 
   epoch: Optional[int]
-  """The epoch of the checkpoint.
-      """
+  """The epoch of the checkpoint."""
 
   step: Optional[int]
-  """The step of the checkpoint.
-      """
+  """The step of the checkpoint."""
 
 
 CheckpointOrDict = Union[Checkpoint, CheckpointDict]
@@ -12071,11 +12177,11 @@ class TranslationConfig(_common.BaseModel):
 
   echo_target_language: Optional[bool] = Field(
       default=None,
-      description="""If true, the model will generate audio when the target language is spoken, essentially it will parrot the input. If false, we will not produce audio for the target language.""",
+      description="""Optional. If `true`, the model will generate audio when the target language is spoken, essentially it will parrot the input. If `false`, we will not produce audio for the target language.""",
   )
   target_language_code: Optional[str] = Field(
       default=None,
-      description="""The target language for translation. Supported values are BCP-47 language codes (e.g. "en", "es", "fr").""",
+      description="""Required. The target language for translation. Supported values are BCP-47 language codes (e.g. "en", "es", "fr").""",
   )
 
 
@@ -12083,10 +12189,10 @@ class TranslationConfigDict(TypedDict, total=False):
   """Config for stream translation."""
 
   echo_target_language: Optional[bool]
-  """If true, the model will generate audio when the target language is spoken, essentially it will parrot the input. If false, we will not produce audio for the target language."""
+  """Optional. If `true`, the model will generate audio when the target language is spoken, essentially it will parrot the input. If `false`, we will not produce audio for the target language."""
 
   target_language_code: Optional[str]
-  """The target language for translation. Supported values are BCP-47 language codes (e.g. "en", "es", "fr")."""
+  """Required. The target language for translation. Supported values are BCP-47 language codes (e.g. "en", "es", "fr")."""
 
 
 TranslationConfigOrDict = Union[TranslationConfig, TranslationConfigDict]
@@ -12185,7 +12291,7 @@ class GenerationConfig(_common.BaseModel):
   )
   enable_enhanced_civic_answers: Optional[bool] = Field(
       default=None,
-      description="""Optional. Enables enhanced civic answers. It may not be available for all models. This field is not supported in Vertex AI.""",
+      description="""Optional. Enables enhanced civic answers. It may not be available for all models. This field is not supported in Gemini platform.""",
   )
   response_format: Optional[list[ResponseFormat]] = Field(
       default=None,
@@ -12196,8 +12302,7 @@ class GenerationConfig(_common.BaseModel):
   )
   audio_transcription_config: Optional[AudioTranscriptionConfig] = Field(
       default=None,
-      description="""Optional. Configuration for audio transcription (speech recognition).
-      """,
+      description="""Optional. Configuration for audio transcription (speech recognition).""",
   )
 
 
@@ -12273,7 +12378,7 @@ class GenerationConfigDict(TypedDict, total=False):
   """Optional. Specifies the nucleus sampling threshold. The model considers only the smallest set of tokens whose cumulative probability is at least `top_p`. This helps generate more diverse and less repetitive responses. For example, a `top_p` of 0.9 means the model considers tokens until the cumulative probability of the tokens to select from reaches 0.9. It's recommended to adjust either temperature or `top_p`, but not both."""
 
   enable_enhanced_civic_answers: Optional[bool]
-  """Optional. Enables enhanced civic answers. It may not be available for all models. This field is not supported in Vertex AI."""
+  """Optional. Enables enhanced civic answers. It may not be available for all models. This field is not supported in Gemini platform."""
 
   response_format: Optional[list[ResponseFormatDict]]
   """Optional. New response format field for the model to configure output formatting and delivery."""
@@ -12282,8 +12387,7 @@ class GenerationConfigDict(TypedDict, total=False):
   """Optional. Config for translation."""
 
   audio_transcription_config: Optional[AudioTranscriptionConfigDict]
-  """Optional. Configuration for audio transcription (speech recognition).
-      """
+  """Optional. Configuration for audio transcription (speech recognition)."""
 
 
 GenerationConfigOrDict = Union[GenerationConfig, GenerationConfigDict]
@@ -13148,50 +13252,43 @@ _GetTuningJobParametersOrDict = Union[
 
 
 class TunedModelCheckpoint(_common.BaseModel):
-  """TunedModelCheckpoint for the Tuned Model of a Tuning Job."""
+  """TunedModelCheckpoint for the Tuned Model of a Tuning Job.
+
+  This data type is not supported in Gemini API.
+  """
 
   checkpoint_id: Optional[str] = Field(
-      default=None,
-      description="""The ID of the checkpoint.
-      """,
+      default=None, description="""The ID of the checkpoint."""
   )
   epoch: Optional[int] = Field(
-      default=None,
-      description="""The epoch of the checkpoint.
-      """,
+      default=None, description="""The epoch of the checkpoint."""
   )
   step: Optional[int] = Field(
-      default=None,
-      description="""The step of the checkpoint.
-      """,
+      default=None, description="""The step of the checkpoint."""
   )
   endpoint: Optional[str] = Field(
       default=None,
-      description="""The Endpoint resource name that the checkpoint is deployed to.
-      Format: `projects/{project}/locations/{location}/endpoints/{endpoint}`.
-      """,
+      description="""The Endpoint resource name that the checkpoint is deployed to. Format: `projects/{project}/locations/{location}/endpoints/{endpoint}`.""",
   )
 
 
 class TunedModelCheckpointDict(TypedDict, total=False):
-  """TunedModelCheckpoint for the Tuned Model of a Tuning Job."""
+  """TunedModelCheckpoint for the Tuned Model of a Tuning Job.
+
+  This data type is not supported in Gemini API.
+  """
 
   checkpoint_id: Optional[str]
-  """The ID of the checkpoint.
-      """
+  """The ID of the checkpoint."""
 
   epoch: Optional[int]
-  """The epoch of the checkpoint.
-      """
+  """The epoch of the checkpoint."""
 
   step: Optional[int]
-  """The step of the checkpoint.
-      """
+  """The step of the checkpoint."""
 
   endpoint: Optional[str]
-  """The Endpoint resource name that the checkpoint is deployed to.
-      Format: `projects/{project}/locations/{location}/endpoints/{endpoint}`.
-      """
+  """The Endpoint resource name that the checkpoint is deployed to. Format: `projects/{project}/locations/{location}/endpoints/{endpoint}`."""
 
 
 TunedModelCheckpointOrDict = Union[
@@ -16165,6 +16262,84 @@ class VeoLoraTuningSpecDict(TypedDict, total=False):
 VeoLoraTuningSpecOrDict = Union[VeoLoraTuningSpec, VeoLoraTuningSpecDict]
 
 
+class OmniHyperParameters(_common.BaseModel):
+  """Hyperparameters for Omni LoRA tuning.
+
+  This data type is not supported in Gemini API.
+  """
+
+  adapter_size: Optional[AdapterSize] = Field(
+      default=None,
+      description="""Optional. Adapter size for Omni LoRA tuning.""",
+  )
+  epoch_count: Optional[int] = Field(
+      default=None,
+      description="""Optional. Number of complete passes the model makes over the entire training dataset during training.""",
+  )
+  learning_rate_multiplier: Optional[float] = Field(
+      default=None,
+      description="""Optional. Multiplier for adjusting the default learning rate.""",
+  )
+  tuning_task: Optional[TuningTask] = Field(
+      default=None,
+      description="""Optional. The tuning task for Omni LoRA tuning.""",
+  )
+
+
+class OmniHyperParametersDict(TypedDict, total=False):
+  """Hyperparameters for Omni LoRA tuning.
+
+  This data type is not supported in Gemini API.
+  """
+
+  adapter_size: Optional[AdapterSize]
+  """Optional. Adapter size for Omni LoRA tuning."""
+
+  epoch_count: Optional[int]
+  """Optional. Number of complete passes the model makes over the entire training dataset during training."""
+
+  learning_rate_multiplier: Optional[float]
+  """Optional. Multiplier for adjusting the default learning rate."""
+
+  tuning_task: Optional[TuningTask]
+  """Optional. The tuning task for Omni LoRA tuning."""
+
+
+OmniHyperParametersOrDict = Union[OmniHyperParameters, OmniHyperParametersDict]
+
+
+class OmniLoraTuningSpec(_common.BaseModel):
+  """Tuning Spec for Omni LoRA Model Tuning.
+
+  This data type is not supported in Gemini API.
+  """
+
+  hyper_parameters: Optional[OmniHyperParameters] = Field(
+      default=None,
+      description="""Optional. Hyperparameters for Omni LoRA tuning.""",
+  )
+  training_dataset_uri: Optional[str] = Field(
+      default=None,
+      description="""Required. Cloud Storage path to the file containing training dataset for Omni LoRA tuning. The dataset must be formatted as a JSONL file.""",
+  )
+
+
+class OmniLoraTuningSpecDict(TypedDict, total=False):
+  """Tuning Spec for Omni LoRA Model Tuning.
+
+  This data type is not supported in Gemini API.
+  """
+
+  hyper_parameters: Optional[OmniHyperParametersDict]
+  """Optional. Hyperparameters for Omni LoRA tuning."""
+
+  training_dataset_uri: Optional[str]
+  """Required. Cloud Storage path to the file containing training dataset for Omni LoRA tuning. The dataset must be formatted as a JSONL file."""
+
+
+OmniLoraTuningSpecOrDict = Union[OmniLoraTuningSpec, OmniLoraTuningSpecDict]
+
+
 class TuningJob(_common.BaseModel):
   """A tuning job."""
 
@@ -16296,6 +16471,10 @@ class TuningJob(_common.BaseModel):
       default=None,
       description="""Output only. The Cloud Storage metrics URI associated with this TuningJob.""",
   )
+  omni_lora_tuning_spec: Optional[OmniLoraTuningSpec] = Field(
+      default=None,
+      description="""Optional. Tuning Spec for Omni LoRA Tuning.""",
+  )
 
   @property
   def has_ended(self) -> bool:
@@ -16415,6 +16594,9 @@ class TuningJobDict(TypedDict, total=False):
 
   gcs_metrics_uri: Optional[str]
   """Output only. The Cloud Storage metrics URI associated with this TuningJob."""
+
+  omni_lora_tuning_spec: Optional[OmniLoraTuningSpecDict]
+  """Optional. Tuning Spec for Omni LoRA Tuning."""
 
 
 TuningJobOrDict = Union[TuningJob, TuningJobDict]
@@ -16574,7 +16756,7 @@ CancelTuningJobResponseOrDict = Union[
 class TuningExample(_common.BaseModel):
   """A single example for tuning.
 
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   output: Optional[str] = Field(
@@ -16588,7 +16770,7 @@ class TuningExample(_common.BaseModel):
 class TuningExampleDict(TypedDict, total=False):
   """A single example for tuning.
 
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   output: Optional[str]
@@ -16610,7 +16792,7 @@ class TuningDataset(_common.BaseModel):
   )
   vertex_dataset_resource: Optional[str] = Field(
       default=None,
-      description="""The resource name of the Gemini Enterprise Agent Platform (previously known as Vertex AI) Multimodal Dataset that is used as training dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'.""",
+      description="""The resource name of the Gemini platform (previously known as Vertex AI) Multimodal Dataset that is used as training dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'.""",
   )
   examples: Optional[list[TuningExample]] = Field(
       default=None,
@@ -16625,7 +16807,7 @@ class TuningDatasetDict(TypedDict, total=False):
   """GCS URI of the file containing training dataset in JSONL format."""
 
   vertex_dataset_resource: Optional[str]
-  """The resource name of the Gemini Enterprise Agent Platform (previously known as Vertex AI) Multimodal Dataset that is used as training dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'."""
+  """The resource name of the Gemini platform (previously known as Vertex AI) Multimodal Dataset that is used as training dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'."""
 
   examples: Optional[list[TuningExampleDict]]
   """Inline examples with simple input/output text."""
@@ -16642,7 +16824,7 @@ class TuningValidationDataset(_common.BaseModel):
   )
   vertex_dataset_resource: Optional[str] = Field(
       default=None,
-      description="""The resource name of the Gemini Enterprise Agent Platform (previously known as Vertex AI) Multimodal Dataset that is used as validation dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'.""",
+      description="""The resource name of the Gemini platform (previously known as Vertex AI) Multimodal Dataset that is used as validation dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'.""",
   )
 
 
@@ -16652,7 +16834,7 @@ class TuningValidationDatasetDict(TypedDict, total=False):
   """GCS URI of the file containing validation dataset in JSONL format."""
 
   vertex_dataset_resource: Optional[str]
-  """The resource name of the Gemini Enterprise Agent Platform (previously known as Vertex AI) Multimodal Dataset that is used as validation dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'."""
+  """The resource name of the Gemini platform (previously known as Vertex AI) Multimodal Dataset that is used as validation dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'."""
 
 
 TuningValidationDatasetOrDict = Union[
@@ -16705,11 +16887,11 @@ class CreateTuningJobConfig(_common.BaseModel):
   )
   custom_base_model: Optional[str] = Field(
       default=None,
-      description="""Custom base model for tuning. This is only supported for OSS models in Gemini Enterprise Agent Platform.""",
+      description="""Custom base model for tuning. This is only supported for OSS models in Gemini platform.""",
   )
   batch_size: Optional[int] = Field(
       default=None,
-      description="""The batch size hyperparameter for tuning. This is only supported for OSS models in Gemini Enterprise Agent Platform.""",
+      description="""The batch size hyperparameter for tuning. This is only supported for OSS models in Gemini platform.""",
   )
   learning_rate: Optional[float] = Field(
       default=None,
@@ -16819,10 +17001,10 @@ class CreateTuningJobConfigDict(TypedDict, total=False):
   """Tuning mode for tuning."""
 
   custom_base_model: Optional[str]
-  """Custom base model for tuning. This is only supported for OSS models in Gemini Enterprise Agent Platform."""
+  """Custom base model for tuning. This is only supported for OSS models in Gemini platform."""
 
   batch_size: Optional[int]
-  """The batch size hyperparameter for tuning. This is only supported for OSS models in Gemini Enterprise Agent Platform."""
+  """The batch size hyperparameter for tuning. This is only supported for OSS models in Gemini platform."""
 
   learning_rate: Optional[float]
   """The learning rate for tuning. OSS models only. Mutually exclusive with learning_rate_multiplier."""
@@ -17621,29 +17803,31 @@ _ListCachedContentsParametersOrDict = Union[
 
 
 class ListCachedContentsResponse(_common.BaseModel):
+  """Response for caches.list method."""
 
   sdk_http_response: Optional[HttpResponse] = Field(
       default=None, description="""Used to retain the full HTTP response."""
   )
-  next_page_token: Optional[str] = Field(default=None, description="""""")
-  cached_contents: Optional[list[CachedContent]] = Field(
+  next_page_token: Optional[str] = Field(
       default=None,
-      description="""List of cached contents.
-      """,
+      description="""A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages.""",
+  )
+  cached_contents: Optional[list[CachedContent]] = Field(
+      default=None, description="""List of cached contents."""
   )
 
 
 class ListCachedContentsResponseDict(TypedDict, total=False):
+  """Response for caches.list method."""
 
   sdk_http_response: Optional[HttpResponseDict]
   """Used to retain the full HTTP response."""
 
   next_page_token: Optional[str]
-  """"""
+  """A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages."""
 
   cached_contents: Optional[list[CachedContentDict]]
-  """List of cached contents.
-      """
+  """List of cached contents."""
 
 
 ListCachedContentsResponseOrDict = Union[
@@ -17701,7 +17885,7 @@ _GetDocumentParametersOrDict = Union[
 class StringList(_common.BaseModel):
   """User provided string values assigned to a single metadata key.
 
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   values: Optional[list[str]] = Field(
@@ -17713,7 +17897,7 @@ class StringList(_common.BaseModel):
 class StringListDict(TypedDict, total=False):
   """User provided string values assigned to a single metadata key.
 
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   values: Optional[list[str]]
@@ -17726,7 +17910,7 @@ StringListOrDict = Union[StringList, StringListDict]
 class CustomMetadata(_common.BaseModel):
   """User provided metadata stored as key-value pairs.
 
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   key: Optional[str] = Field(
@@ -17749,7 +17933,7 @@ class CustomMetadata(_common.BaseModel):
 class CustomMetadataDict(TypedDict, total=False):
   """User provided metadata stored as key-value pairs.
 
-  This data type is not supported in Vertex AI.
+  This data type is not supported in Gemini platform.
   """
 
   key: Optional[str]
@@ -18334,7 +18518,7 @@ WhiteSpaceConfigOrDict = Union[WhiteSpaceConfig, WhiteSpaceConfigDict]
 
 
 class ChunkingConfig(_common.BaseModel):
-  """Config for telling the service how to chunk the file."""
+  """Parameters for telling the service how to chunk the file."""
 
   white_space_config: Optional[WhiteSpaceConfig] = Field(
       default=None, description="""White space chunking configuration."""
@@ -18342,7 +18526,7 @@ class ChunkingConfig(_common.BaseModel):
 
 
 class ChunkingConfigDict(TypedDict, total=False):
-  """Config for telling the service how to chunk the file."""
+  """Parameters for telling the service how to chunk the file."""
 
   white_space_config: Optional[WhiteSpaceConfigDict]
   """White space chunking configuration."""
@@ -18702,11 +18886,11 @@ class ListFilesResponse(_common.BaseModel):
   )
   next_page_token: Optional[str] = Field(
       default=None,
-      description="""A token that can be sent as a `page_token` into a subsequent `ListFiles` call. This field is not supported in Vertex AI.""",
+      description="""A token that can be sent as a `page_token` into a subsequent `ListFiles` call. This field is not supported in Gemini platform.""",
   )
   files: Optional[list[File]] = Field(
       default=None,
-      description="""The list of `File`s. This field is not supported in Vertex AI.""",
+      description="""The list of `File`s. This field is not supported in Gemini platform.""",
   )
   data: Optional[list[ClaudeFile]] = Field(
       default=None,
@@ -18725,10 +18909,10 @@ class ListFilesResponseDict(TypedDict, total=False):
   """Used to retain the full HTTP response."""
 
   next_page_token: Optional[str]
-  """A token that can be sent as a `page_token` into a subsequent `ListFiles` call. This field is not supported in Vertex AI."""
+  """A token that can be sent as a `page_token` into a subsequent `ListFiles` call. This field is not supported in Gemini platform."""
 
   files: Optional[list[FileDict]]
-  """The list of `File`s. This field is not supported in Vertex AI."""
+  """The list of `File`s. This field is not supported in Gemini platform."""
 
   data: Optional[list[ClaudeFileDict]]
   """The files. This field is not supported in Gemini API."""
@@ -19001,7 +19185,8 @@ class RegisterFilesResponse(_common.BaseModel):
       default=None, description="""Used to retain the full HTTP response."""
   )
   files: Optional[list[File]] = Field(
-      default=None, description="""The registered files."""
+      default=None,
+      description="""The registered files to be used when calling GenerateContent.""",
   )
 
 
@@ -19012,7 +19197,7 @@ class RegisterFilesResponseDict(TypedDict, total=False):
   """Used to retain the full HTTP response."""
 
   files: Optional[list[FileDict]]
-  """The registered files."""
+  """The registered files to be used when calling GenerateContent."""
 
 
 RegisterFilesResponseOrDict = Union[
@@ -19148,7 +19333,7 @@ class VertexMultimodalDatasetDestination(_common.BaseModel):
   )
   display_name: Optional[str] = Field(
       default=None,
-      description="""The display name of the multimodal dataset.""",
+      description="""Optional. Display name of the output dataset.""",
   )
 
 
@@ -19162,7 +19347,7 @@ class VertexMultimodalDatasetDestinationDict(TypedDict, total=False):
   """The BigQuery destination for the multimodal dataset."""
 
   display_name: Optional[str]
-  """The display name of the multimodal dataset."""
+  """Optional. Display name of the output dataset."""
 
 
 VertexMultimodalDatasetDestinationOrDict = Union[
@@ -19622,7 +19807,7 @@ class BatchJob(_common.BaseModel):
   )
   end_time: Optional[datetime.datetime] = Field(
       default=None,
-      description="""The time when the BatchJob was completed. This field is for Gemini Enterprise Agent Platform only.
+      description="""The time when the BatchJob was completed. This field is for Gemini platform only.
       """,
   )
   update_time: Optional[datetime.datetime] = Field(
@@ -19637,7 +19822,7 @@ class BatchJob(_common.BaseModel):
   )
   src: Optional[BatchJobSource] = Field(
       default=None,
-      description="""Configuration for the input data. This field is for Gemini Enterprise Agent Platform only.
+      description="""Configuration for the input data. This field is for Gemini platform only.
       """,
   )
   dest: Optional[BatchJobDestination] = Field(
@@ -19647,7 +19832,7 @@ class BatchJob(_common.BaseModel):
   )
   completion_stats: Optional[CompletionStats] = Field(
       default=None,
-      description="""Statistics on completed and failed prediction instances. This field is for Gemini Enterprise Agent Platform only.
+      description="""Statistics on completed and failed prediction instances. This field is for Gemini platform only.
       """,
   )
   output_info: Optional[BatchJobOutputInfo] = Field(
@@ -19709,7 +19894,7 @@ class BatchJobDict(TypedDict, total=False):
   """Output only. Time when the Job for the first time entered the `JOB_STATE_RUNNING` state."""
 
   end_time: Optional[datetime.datetime]
-  """The time when the BatchJob was completed. This field is for Gemini Enterprise Agent Platform only.
+  """The time when the BatchJob was completed. This field is for Gemini platform only.
       """
 
   update_time: Optional[datetime.datetime]
@@ -19721,7 +19906,7 @@ class BatchJobDict(TypedDict, total=False):
       """
 
   src: Optional[BatchJobSourceDict]
-  """Configuration for the input data. This field is for Gemini Enterprise Agent Platform only.
+  """Configuration for the input data. This field is for Gemini platform only.
       """
 
   dest: Optional[BatchJobDestinationDict]
@@ -19729,7 +19914,7 @@ class BatchJobDict(TypedDict, total=False):
       """
 
   completion_stats: Optional[CompletionStatsDict]
-  """Statistics on completed and failed prediction instances. This field is for Gemini Enterprise Agent Platform only.
+  """Statistics on completed and failed prediction instances. This field is for Gemini platform only.
       """
 
   output_info: Optional[BatchJobOutputInfoDict]
@@ -20236,7 +20421,7 @@ class _GetProjectOperationParameters(_common.BaseModel):
 
   operation_id: Optional[str] = Field(
       default=None,
-      description="""The ID of the project-level Gemini Enterprise Agent Platform operation to get. For example if the operation resource name is
+      description="""The ID of the project-level Gemini platform operation to get. For example if the operation resource name is
       projects/123/locations/us-central1/operations/456, the operation_id is
       456.""",
   )
@@ -20250,7 +20435,7 @@ class _GetProjectOperationParametersDict(TypedDict, total=False):
   """Parameters for the getProjectOperation method."""
 
   operation_id: Optional[str]
-  """The ID of the project-level Gemini Enterprise Agent Platform operation to get. For example if the operation resource name is
+  """The ID of the project-level Gemini platform operation to get. For example if the operation resource name is
       projects/123/locations/us-central1/operations/456, the operation_id is
       456."""
 
@@ -20264,7 +20449,7 @@ _GetProjectOperationParametersOrDict = Union[
 
 
 class ProjectOperation(_common.BaseModel):
-  """A project-level operation in Gemini Enterprise Agent Platform."""
+  """A project-level operation in Gemini platform."""
 
   name: Optional[str] = Field(
       default=None,
@@ -20285,7 +20470,7 @@ class ProjectOperation(_common.BaseModel):
 
 
 class ProjectOperationDict(TypedDict, total=False):
-  """A project-level operation in Gemini Enterprise Agent Platform."""
+  """A project-level operation in Gemini platform."""
 
   name: Optional[str]
   """The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`."""
@@ -22306,7 +22491,7 @@ class AutomaticActivityDetection(_common.BaseModel):
   )
   prefix_padding_ms: Optional[int] = Field(
       default=None,
-      description="""The required duration of detected speech before start-of-speech is committed. The lower this value the more sensitive the start-of-speech detection is and the shorter speech can be recognized. However, this also increases the probability of false positives.""",
+      description="""The duration of audio in milliseconds to include before speech is detected. This look-back ensures the model captures the full onset of speech, including the first syllable, which may start before voice activity detection triggers. A smaller value may cause the beginning of words to be clipped.""",
   )
   silence_duration_ms: Optional[int] = Field(
       default=None,
@@ -22327,7 +22512,7 @@ class AutomaticActivityDetectionDict(TypedDict, total=False):
   """Determines how likely detected speech is ended."""
 
   prefix_padding_ms: Optional[int]
-  """The required duration of detected speech before start-of-speech is committed. The lower this value the more sensitive the start-of-speech detection is and the shorter speech can be recognized. However, this also increases the probability of false positives."""
+  """The duration of audio in milliseconds to include before speech is detected. This look-back ensures the model captures the full onset of speech, including the first syllable, which may start before voice activity detection triggers. A smaller value may cause the beginning of words to be clipped."""
 
   silence_duration_ms: Optional[int]
   """The required duration of detected non-speech (e.g. silence) before end-of-speech is committed. The larger this value, the longer speech gaps can be without interrupting the user's activity but this will increase the model's latency."""
@@ -22529,7 +22714,7 @@ If included the server will send SessionResumptionUpdate messages.""",
   labels: Optional[dict[str, str]] = Field(
       default=None,
       description="""Labels with user-defined metadata for the session. In Gemini
-      Enterprise Agent Platform, they are used for billing and reporting.""",
+      platform, they are used for billing and reporting.""",
   )
 
 
@@ -22654,7 +22839,7 @@ If included the server will send SessionResumptionUpdate messages."""
 
   labels: Optional[dict[str, str]]
   """Labels with user-defined metadata for the session. In Gemini
-      Enterprise Agent Platform, they are used for billing and reporting."""
+      platform, they are used for billing and reporting."""
 
 
 LiveConnectConfigOrDict = Union[LiveConnectConfig, LiveConnectConfigDict]
@@ -23857,12 +24042,11 @@ class PredefinedMetricSpec(_common.BaseModel):
 
   metric_spec_name: Optional[str] = Field(
       default=None,
-      description="""The name of a pre-defined metric, such as "instruction_following_v1" or
-      "text_quality_v1".""",
+      description="""Required. The name of a pre-defined metric, such as "instruction_following_v1" or "text_quality_v1".""",
   )
   metric_spec_parameters: Optional[dict[str, Any]] = Field(
       default=None,
-      description="""The parameters needed to run the pre-defined metric.""",
+      description="""Optional. The parameters needed to run the pre-defined metric.""",
   )
   step_autorater_configs: Optional[dict[str, AutoraterConfig]] = Field(
       default=None,
@@ -23874,11 +24058,10 @@ class PredefinedMetricSpecDict(TypedDict, total=False):
   """Spec for predefined metric."""
 
   metric_spec_name: Optional[str]
-  """The name of a pre-defined metric, such as "instruction_following_v1" or
-      "text_quality_v1"."""
+  """Required. The name of a pre-defined metric, such as "instruction_following_v1" or "text_quality_v1"."""
 
   metric_spec_parameters: Optional[dict[str, Any]]
-  """The parameters needed to run the pre-defined metric."""
+  """Optional. The parameters needed to run the pre-defined metric."""
 
   step_autorater_configs: Optional[dict[str, AutoraterConfigDict]]
   """Optional. Per-step autorater overrides for this predefined metric. Keys are evaluation stage names (snake_case). Valid keys: "intent_extraction", "rubric_generation", "rubric_validation". Unknown keys return INVALID_ARGUMENT."""
@@ -23894,7 +24077,7 @@ class RubricGenerationSpec(_common.BaseModel):
 
   prompt_template: Optional[str] = Field(
       default=None,
-      description="""Template for the prompt used to generate rubrics.""",
+      description="""Template for the prompt used to generate rubrics. The details should be updated based on the most-recent recipe requirements.""",
   )
   rubric_content_type: Optional[RubricContentType] = Field(
       default=None,
@@ -23902,9 +24085,7 @@ class RubricGenerationSpec(_common.BaseModel):
   )
   rubric_type_ontology: Optional[list[str]] = Field(
       default=None,
-      description="""An optional, pre-defined list of allowed types for generated rubrics.
-      If this field is provided, it implies `include_rubric_type` should be true,
-      and the generated rubric types should be chosen from this ontology.""",
+      description="""Optional. An optional, pre-defined list of allowed types for generated rubrics. If this field is provided, it implies `include_rubric_type` should be true, and the generated rubric types should be chosen from this ontology.""",
   )
 
 
@@ -23912,15 +24093,13 @@ class RubricGenerationSpecDict(TypedDict, total=False):
   """Specification for how rubrics should be generated."""
 
   prompt_template: Optional[str]
-  """Template for the prompt used to generate rubrics."""
+  """Template for the prompt used to generate rubrics. The details should be updated based on the most-recent recipe requirements."""
 
   rubric_content_type: Optional[RubricContentType]
   """The type of rubric content to be generated."""
 
   rubric_type_ontology: Optional[list[str]]
-  """An optional, pre-defined list of allowed types for generated rubrics.
-      If this field is provided, it implies `include_rubric_type` should be true,
-      and the generated rubric types should be chosen from this ontology."""
+  """Optional. An optional, pre-defined list of allowed types for generated rubrics. If this field is provided, it implies `include_rubric_type` should be true, and the generated rubric types should be chosen from this ontology."""
 
 
 RubricGenerationSpecOrDict = Union[
@@ -24003,10 +24182,11 @@ class LLMBasedMetricSpec(_common.BaseModel):
 
   metric_prompt_template: Optional[str] = Field(
       default=None,
-      description="""Template for the prompt sent to the judge model.""",
+      description="""Required. Template for the prompt sent to the judge model.""",
   )
   system_instruction: Optional[str] = Field(
-      default=None, description="""System instruction for the judge model."""
+      default=None,
+      description="""Optional. System instructions for the judge model.""",
   )
   judge_autorater_config: Optional[AutoraterConfig] = Field(
       default=None,
@@ -24014,8 +24194,7 @@ class LLMBasedMetricSpec(_common.BaseModel):
   )
   rubric_group_key: Optional[str] = Field(
       default=None,
-      description="""Use a pre-defined group of rubrics associated with the input.
-      Refers to a key in the rubric_groups map of EvaluationInstance.""",
+      description="""Use a pre-defined group of rubrics associated with the input. Refers to a key in the rubric_groups map of EvaluationInstance.""",
   )
   predefined_rubric_generation_spec: Optional[PredefinedMetricSpec] = Field(
       default=None,
@@ -24039,17 +24218,16 @@ class LLMBasedMetricSpecDict(TypedDict, total=False):
   """Specification for an LLM based metric."""
 
   metric_prompt_template: Optional[str]
-  """Template for the prompt sent to the judge model."""
+  """Required. Template for the prompt sent to the judge model."""
 
   system_instruction: Optional[str]
-  """System instruction for the judge model."""
+  """Optional. System instructions for the judge model."""
 
   judge_autorater_config: Optional[AutoraterConfigDict]
   """Optional configuration for the judge LLM (Autorater)."""
 
   rubric_group_key: Optional[str]
-  """Use a pre-defined group of rubrics associated with the input.
-      Refers to a key in the rubric_groups map of EvaluationInstance."""
+  """Use a pre-defined group of rubrics associated with the input. Refers to a key in the rubric_groups map of EvaluationInstance."""
 
   predefined_rubric_generation_spec: Optional[PredefinedMetricSpecDict]
   """Dynamically generate rubrics using a predefined spec."""
@@ -24114,7 +24292,7 @@ class ComputationBasedMetricSpec(_common.BaseModel):
   )
   parameters: Optional[dict[str, Any]] = Field(
       default=None,
-      description="""A map of parameters for the metric. ROUGE example: {"rouge_type": "rougeL", "split_summaries": True, "use_stemmer": True}. BLEU example: {"use_effective_order": True}.""",
+      description="""Optional. A map of parameters for the metric, e.g. {"rouge_type": "rougeL"}.""",
   )
 
 
@@ -24125,7 +24303,7 @@ class ComputationBasedMetricSpecDict(TypedDict, total=False):
   """Required. The type of the computation based metric."""
 
   parameters: Optional[dict[str, Any]]
-  """A map of parameters for the metric. ROUGE example: {"rouge_type": "rougeL", "split_summaries": True, "use_stemmer": True}. BLEU example: {"use_effective_order": True}."""
+  """Optional. A map of parameters for the metric, e.g. {"rouge_type": "rougeL"}."""
 
 
 ComputationBasedMetricSpecOrDict = Union[
