@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.12.0](https://github.com/googleapis/python-genai/compare/v3.11.1...v3.12.0) (2026-12-18)
+
+
+### Features
+
+* **interactions:** Update sdk model enum ([63b31ea](https://github.com/googleapis/python-genai/commit/63b31ea41b9454b27c201c8d6839a0fd56e6a385))
+* **interactions:** Update sdk model enum ([a2c9ff2](https://github.com/googleapis/python-genai/commit/a2c9ff2884f14507c3bbd4e677ca86fb5bb4f965))
+
+
+### Bug Fixes
+
+* Authenticate file downloads that use Google Cloud credentials ([feb5afa](https://github.com/googleapis/python-genai/commit/feb5afa74555c74546546d3d8c5699e17f76f72a))
+
 ## [3.11.1](https://github.com/googleapis/python-genai/compare/v3.11.0...v3.11.1) (2026-12-16)
 
 
