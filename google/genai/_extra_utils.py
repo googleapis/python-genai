@@ -1309,7 +1309,8 @@ def merge_pydantic_models(prev: C, curr: C) -> C:
     # Without both hops' token counts the mean cannot be reconstructed, so
     # report None instead of one hop's score.
     if (
-        isinstance(curr, types.Candidate)
+        isinstance(prev, types.Candidate)
+        and isinstance(curr, types.Candidate)
         and field_name == 'avg_logprobs'
         and prev_val is not None
         and curr_val is not None
