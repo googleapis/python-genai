@@ -521,7 +521,7 @@ def test_chat_stream_with_empty_content(
   assert not chat.get_history(curated=True)
 
 
-def test_get_history_returns_copy():
+def test_get_history_returns_copy() -> None:
   """Mutating the list returned by get_history() must not mutate the chat."""
   chat = chats._BaseChat(
       model='gemini-2.5-flash',
@@ -543,5 +543,5 @@ def test_get_history_returns_copy():
 
   fresh_comprehensive = chat.get_history()
   fresh_curated = chat.get_history(curated=True)
-  assert [c.parts[0].text for c in fresh_comprehensive] == ['hi', 'hello']
-  assert [c.parts[0].text for c in fresh_curated] == ['hi', 'hello']
+  assert [c.parts[0].text for c in fresh_comprehensive if c.parts] == ['hi', 'hello']
+  assert [c.parts[0].text for c in fresh_curated if c.parts] == ['hi', 'hello']
