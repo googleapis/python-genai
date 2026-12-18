@@ -60,6 +60,17 @@ ImageResponseFormatAspectRatio = Union[
 r"""The aspect ratio for the image output."""
 
 
+ImageBackground = Union[
+    Literal[
+        "auto",
+        "transparent",
+        "opaque",
+    ],
+    UnrecognizedStr,
+]
+r"""Background transparency mode for the image output."""
+
+
 ImageResponseFormatDelivery = Union[
     Literal[
         "inline",
@@ -76,13 +87,20 @@ ImageResponseFormatImageSize = Union[
         "1K",
         "2K",
         "4K",
+        "8K",
     ],
     UnrecognizedStr,
 ]
 r"""The size of the image output."""
 
 
-ImageResponseFormatMimeType = Union[Literal["image/jpeg",], UnrecognizedStr]
+ImageResponseFormatMimeType = Union[
+    Literal[
+        "image/jpeg",
+        "image/png",
+    ],
+    UnrecognizedStr,
+]
 r"""The MIME type of the image output."""
 
 
@@ -91,8 +109,14 @@ class ImageResponseFormatParam(TypedDict):
 
     aspect_ratio: NotRequired[ImageResponseFormatAspectRatio]
     r"""The aspect ratio for the image output."""
+    background: NotRequired[ImageBackground]
+    r"""Background transparency mode for the image output."""
     delivery: NotRequired[ImageResponseFormatDelivery]
     r"""The delivery mode for the image output."""
+    gcs_uri: NotRequired[str]
+    r"""The Cloud Storage URI to write the image output to. Required for Vertex if
+    delivery mode is URI.
+    """
     image_size: NotRequired[ImageResponseFormatImageSize]
     r"""The size of the image output."""
     mime_type: NotRequired[ImageResponseFormatMimeType]
@@ -106,8 +130,16 @@ class ImageResponseFormat(BaseModel):
     aspect_ratio: Optional[ImageResponseFormatAspectRatio] = None
     r"""The aspect ratio for the image output."""
 
+    background: Optional[ImageBackground] = None
+    r"""Background transparency mode for the image output."""
+
     delivery: Optional[ImageResponseFormatDelivery] = None
     r"""The delivery mode for the image output."""
+
+    gcs_uri: Optional[str] = None
+    r"""The Cloud Storage URI to write the image output to. Required for Vertex if
+    delivery mode is URI.
+    """
 
     image_size: Optional[ImageResponseFormatImageSize] = None
     r"""The size of the image output."""
@@ -128,7 +160,16 @@ class ImageResponseFormat(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["aspect_ratio", "delivery", "image_size", "mime_type"])
+        optional_fields = set(
+            [
+                "aspect_ratio",
+                "background",
+                "delivery",
+                "gcs_uri",
+                "image_size",
+                "mime_type",
+            ]
+        )
         exclude_none = current_exclude_none()
         by_alias = current_by_alias()
         use_field_names = by_alias is False
