@@ -1587,6 +1587,47 @@ class GeminiNextGenEnvironmentFiles(GeneratedFiles):
             """Lists directory contents or files inside an environment workspace."""
             return wrap_sdk_call(super().list, *args, **kwargs)
 
+    @staticmethod
+    def _validate_environment_id(target_env: str) -> str:
+        env_id = (
+            target_env[len('environments/') :]
+            if target_env.startswith('environments/')
+            else target_env
+        )
+        if (
+            not env_id
+            or any(
+                c in ('/', '\\', '?', '#', '%', '{', '}')
+                or ord(c) < 0x20
+                or ord(c) == 0x7F
+                for c in env_id
+            )
+            or env_id.split(';', 1)[0] in ('.', '..')
+        ):
+            raise ValueError(f'Invalid environment identifier: {target_env!r}')
+        return env_id
+
+    @staticmethod
+    def _validate_environment_file_path(path: str) -> str:
+        clean_path = path.lstrip('/')
+        if not clean_path or clean_path.endswith('/'):
+            raise ValueError(f'Invalid environment file path: {path!r}')
+        if any(
+            c in ('\\', '?', '#', '%', '{', '}')
+            or ord(c) < 0x20
+            or ord(c) == 0x7F
+            for c in clean_path
+        ):
+            raise ValueError(
+                f'Invalid environment file path (disallowed character): {path!r}'
+            )
+        for segment in clean_path.split('/'):
+            if not segment or segment.split(';', 1)[0] in ('.', '..'):
+                raise ValueError(
+                    f'Invalid environment file path (path traversal): {path!r}'
+                )
+        return clean_path
+
     def download(
         self,
         *,
@@ -1601,13 +1642,9 @@ class GeminiNextGenEnvironmentFiles(GeneratedFiles):
         target_env = environment or environment_id
         if not target_env:
             raise ValueError('environment or environment_id is required.')
-        env_name = (
-            target_env
-            if target_env.startswith('environments/')
-            else f'environments/{target_env}'
-        )
-        clean_path = path.lstrip('/')
-        download_path = f'{env_name}/files/{clean_path}?alt=media'
+        env_id = self._validate_environment_id(target_env)
+        clean_path = self._validate_environment_file_path(path)
+        download_path = f'environments/{env_id}/files/{clean_path}?alt=media'
         return self._api_client.download_file(
             download_path,
             http_options=http_options,
@@ -1631,12 +1668,8 @@ class GeminiNextGenEnvironmentFiles(GeneratedFiles):
         target_env = environment or environment_id
         if not target_env:
             raise ValueError('environment or environment_id is required.')
-        clean_env = (
-            target_env.removeprefix('environments/')
-            if target_env.startswith('environments/')
-            else target_env
-        )
-        clean_path = path.lstrip('/')
+        clean_env = GeminiNextGenEnvironmentFiles._validate_environment_id(target_env)
+        clean_path = GeminiNextGenEnvironmentFiles._validate_environment_file_path(path)
 
         file_obj: Union[str, io.IOBase]
         if isinstance(file, (bytes, bytearray)):
@@ -1759,13 +1792,9 @@ class AsyncGeminiNextGenEnvironmentFiles(GeneratedAsyncFiles):
         target_env = environment or environment_id
         if not target_env:
             raise ValueError('environment or environment_id is required.')
-        env_name = (
-            target_env
-            if target_env.startswith('environments/')
-            else f'environments/{target_env}'
-        )
-        clean_path = path.lstrip('/')
-        download_path = f'{env_name}/files/{clean_path}?alt=media'
+        env_id = GeminiNextGenEnvironmentFiles._validate_environment_id(target_env)
+        clean_path = GeminiNextGenEnvironmentFiles._validate_environment_file_path(path)
+        download_path = f'environments/{env_id}/files/{clean_path}?alt=media'
         return await self._api_client.async_download_file(
             download_path,
             http_options=http_options,
@@ -1789,12 +1818,8 @@ class AsyncGeminiNextGenEnvironmentFiles(GeneratedAsyncFiles):
         target_env = environment or environment_id
         if not target_env:
             raise ValueError('environment or environment_id is required.')
-        clean_env = (
-            target_env.removeprefix('environments/')
-            if target_env.startswith('environments/')
-            else target_env
-        )
-        clean_path = path.lstrip('/')
+        clean_env = GeminiNextGenEnvironmentFiles._validate_environment_id(target_env)
+        clean_path = GeminiNextGenEnvironmentFiles._validate_environment_file_path(path)
 
         file_obj: Union[str, io.IOBase]
         if isinstance(file, (bytes, bytearray)):
