@@ -41,6 +41,7 @@ from .googlesearchresultdelta import (
     GoogleSearchResultDelta,
     GoogleSearchResultDeltaTypedDict,
 )
+from .imageannotationdelta import ImageAnnotationDelta, ImageAnnotationDeltaTypedDict
 from .imagedelta import ImageDelta, ImageDeltaTypedDict
 from .mcpservertoolcalldelta import (
     MCPServerToolCallDelta,
@@ -81,9 +82,10 @@ StepDeltaDataTypedDict = TypeAliasType(
         FileSearchCallDeltaTypedDict,
         ThoughtSignatureDeltaTypedDict,
         ArgumentsDeltaTypedDict,
+        ImageAnnotationDeltaTypedDict,
         ToolSearchCallDeltaTypedDict,
-        GoogleMapsResultDeltaTypedDict,
         GoogleSearchCallDeltaTypedDict,
+        GoogleMapsResultDeltaTypedDict,
         GoogleMapsCallDeltaTypedDict,
         FileSearchResultDeltaTypedDict,
         RetrievalResultDeltaTypedDict,
@@ -132,6 +134,7 @@ _STEP_DELTA_DATA_VARIANTS: dict[str, Any] = {
     "google_maps_result": GoogleMapsResultDelta,
     "google_search_call": GoogleSearchCallDelta,
     "google_search_result": GoogleSearchResultDelta,
+    "image_annotation_delta": ImageAnnotationDelta,
     "image": ImageDelta,
     "mcp_server_tool_call": MCPServerToolCallDelta,
     "mcp_server_tool_result": MCPServerToolResultDelta,
@@ -165,6 +168,7 @@ StepDeltaData = Annotated[
         GoogleMapsResultDelta,
         GoogleSearchCallDelta,
         GoogleSearchResultDelta,
+        ImageAnnotationDelta,
         ImageDelta,
         MCPServerToolCallDelta,
         MCPServerToolResultDelta,

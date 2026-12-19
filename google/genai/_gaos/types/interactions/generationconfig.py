@@ -24,7 +24,9 @@ from ..basemodel import (
     current_filtered_dump,
     current_serialization_methods_dump,
 )
+from .audioconfig import AudioConfig, AudioConfigParam
 from .imageconfig import ImageConfig, ImageConfigParam
+from .proactivityconfig import ProactivityConfig, ProactivityConfigParam
 from .speakerconfig import SpeakerConfig, SpeakerConfigParam
 from .speechconfig import SpeechConfig, SpeechConfigParam
 from .thinkinglevel import ThinkingLevel
@@ -64,16 +66,24 @@ r"""The tool choice configuration."""
 class GenerationConfigParam(TypedDict):
     r"""Configuration parameters for model interactions."""
 
+    audio_config: NotRequired[AudioConfigParam]
+    r"""Configuration for audio processing in interactions."""
     image_config: NotRequired[ImageConfigParam]
     r"""The configuration for image interaction."""
     max_output_tokens: NotRequired[int]
     r"""The maximum number of tokens to include in the response."""
+    proactivity_config: NotRequired[ProactivityConfigParam]
+    r"""Configuration for model proactivity in live bidirectional interactions."""
     seed: NotRequired[int]
     r"""Seed used in decoding for reproducibility."""
     speech_config: NotRequired[SpeechConfigUnionParam]
     r"""Optional. Speech and multi-speaker configuration."""
     stop_sequences: NotRequired[List[str]]
     r"""A list of character sequences that will stop output interaction."""
+    stream_function_call_arguments: NotRequired[bool]
+    r"""When true, the arguments of a single function call stream out in multiple
+    `arguments_delta` pieces. Independent of the tool choice mode.
+    """
     temperature: NotRequired[float]
     r"""Controls the randomness of the output."""
     thinking_level: NotRequired[ThinkingLevel]
@@ -91,6 +101,9 @@ class GenerationConfigParam(TypedDict):
 class GenerationConfig(BaseModel):
     r"""Configuration parameters for model interactions."""
 
+    audio_config: Optional[AudioConfig] = None
+    r"""Configuration for audio processing in interactions."""
+
     image_config: Annotated[
         Optional[ImageConfig],
         pydantic.Field(
@@ -102,6 +115,9 @@ class GenerationConfig(BaseModel):
     max_output_tokens: Optional[int] = None
     r"""The maximum number of tokens to include in the response."""
 
+    proactivity_config: Optional[ProactivityConfig] = None
+    r"""Configuration for model proactivity in live bidirectional interactions."""
+
     seed: Optional[int] = None
     r"""Seed used in decoding for reproducibility."""
 
@@ -110,6 +126,11 @@ class GenerationConfig(BaseModel):
 
     stop_sequences: Optional[List[str]] = None
     r"""A list of character sequences that will stop output interaction."""
+
+    stream_function_call_arguments: Optional[bool] = None
+    r"""When true, the arguments of a single function call stream out in multiple
+    `arguments_delta` pieces. Independent of the tool choice mode.
+    """
 
     temperature: Annotated[
         Optional[float],
@@ -147,11 +168,14 @@ class GenerationConfig(BaseModel):
     def serialize_model(self, handler):
         optional_fields = set(
             [
+                "audio_config",
                 "image_config",
                 "max_output_tokens",
+                "proactivity_config",
                 "seed",
                 "speech_config",
                 "stop_sequences",
+                "stream_function_call_arguments",
                 "temperature",
                 "thinking_level",
                 "thinking_summaries",

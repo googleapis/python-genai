@@ -46,12 +46,40 @@ class UsageTypedDict(TypedDict):
     r"""A breakdown of output token usage by modality."""
     tool_use_tokens_by_modality: NotRequired[List[ModalityTokensTypedDict]]
     r"""A breakdown of tool-use token usage by modality."""
+    total_audio_seconds: NotRequired[int]
+    r"""Output only. Total wall-clock seconds of active audio-only live inference during this
+    interaction, rounded down to whole seconds. Mutually exclusive with
+    `total_audio_video_seconds` and `total_standby_seconds` (seconds counted
+    in those buckets are excluded here). Reported only as cumulative totals
+    on `interaction.status_update`, terminal `interaction.completed` /
+    `interaction.cancelled`, and unary `GET` responses; omitted on
+    `usage_update`.
+    """
+    total_audio_video_seconds: NotRequired[int]
+    r"""Output only. Total wall-clock seconds of active audio and video live inference during
+    this interaction, rounded down to whole seconds. Each accepted
+    `input.video.append` frame while audio is active covers a 1-second
+    window, with overlapping frames or concurrent video streams merged
+    without double-counting. Mutually exclusive with `total_audio_seconds`
+    and `total_standby_seconds`. Reported only as cumulative totals on
+    `interaction.status_update`, terminal `interaction.completed` /
+    `interaction.cancelled`, and unary `GET` responses; omitted on
+    `usage_update`.
+    """
     total_cached_tokens: NotRequired[int]
     r"""Number of tokens in the cached part of the prompt (the cached content)."""
     total_input_tokens: NotRequired[int]
     r"""Number of tokens in the prompt (context)."""
     total_output_tokens: NotRequired[int]
     r"""Total number of tokens across all the generated responses."""
+    total_standby_seconds: NotRequired[int]
+    r"""Output only. Total wall-clock seconds this interaction spent in standby mode, rounded
+    down to whole seconds. Mutually exclusive with `total_audio_seconds` and
+    `total_audio_video_seconds`. Reported only as cumulative totals on
+    `interaction.status_update`, terminal `interaction.completed` /
+    `interaction.cancelled`, and unary `GET` responses; omitted on
+    `usage_update`.
+    """
     total_thought_tokens: NotRequired[int]
     r"""Number of tokens of thoughts for thinking models."""
     total_tokens: NotRequired[int]
@@ -83,6 +111,28 @@ class Usage(BaseModel):
     tool_use_tokens_by_modality: Optional[List[ModalityTokens]] = None
     r"""A breakdown of tool-use token usage by modality."""
 
+    total_audio_seconds: Optional[int] = None
+    r"""Output only. Total wall-clock seconds of active audio-only live inference during this
+    interaction, rounded down to whole seconds. Mutually exclusive with
+    `total_audio_video_seconds` and `total_standby_seconds` (seconds counted
+    in those buckets are excluded here). Reported only as cumulative totals
+    on `interaction.status_update`, terminal `interaction.completed` /
+    `interaction.cancelled`, and unary `GET` responses; omitted on
+    `usage_update`.
+    """
+
+    total_audio_video_seconds: Optional[int] = None
+    r"""Output only. Total wall-clock seconds of active audio and video live inference during
+    this interaction, rounded down to whole seconds. Each accepted
+    `input.video.append` frame while audio is active covers a 1-second
+    window, with overlapping frames or concurrent video streams merged
+    without double-counting. Mutually exclusive with `total_audio_seconds`
+    and `total_standby_seconds`. Reported only as cumulative totals on
+    `interaction.status_update`, terminal `interaction.completed` /
+    `interaction.cancelled`, and unary `GET` responses; omitted on
+    `usage_update`.
+    """
+
     total_cached_tokens: Optional[int] = None
     r"""Number of tokens in the cached part of the prompt (the cached content)."""
 
@@ -91,6 +141,15 @@ class Usage(BaseModel):
 
     total_output_tokens: Optional[int] = None
     r"""Total number of tokens across all the generated responses."""
+
+    total_standby_seconds: Optional[int] = None
+    r"""Output only. Total wall-clock seconds this interaction spent in standby mode, rounded
+    down to whole seconds. Mutually exclusive with `total_audio_seconds` and
+    `total_audio_video_seconds`. Reported only as cumulative totals on
+    `interaction.status_update`, terminal `interaction.completed` /
+    `interaction.cancelled`, and unary `GET` responses; omitted on
+    `usage_update`.
+    """
 
     total_thought_tokens: Optional[int] = None
     r"""Number of tokens of thoughts for thinking models."""
@@ -116,9 +175,12 @@ class Usage(BaseModel):
                 "input_tokens_by_modality",
                 "output_tokens_by_modality",
                 "tool_use_tokens_by_modality",
+                "total_audio_seconds",
+                "total_audio_video_seconds",
                 "total_cached_tokens",
                 "total_input_tokens",
                 "total_output_tokens",
+                "total_standby_seconds",
                 "total_thought_tokens",
                 "total_tokens",
                 "total_tool_use_tokens",
