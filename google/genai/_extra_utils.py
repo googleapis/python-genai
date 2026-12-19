@@ -1302,7 +1302,10 @@ def merge_candidates(
   for prev_candidate, curr_candidate in zip(prev_candidates, curr_candidates):
     merged_candidate = merge_pydantic_models(prev_candidate, curr_candidate)
     result.append(merged_candidate)
-  result.extend(prev_candidates[len(curr_candidates) :])
+  result.extend(
+      merge_pydantic_models(prev_candidate, types.Candidate())
+      for prev_candidate in prev_candidates[len(curr_candidates) :]
+  )
   result.extend(curr_candidates[len(prev_candidates) :])
   return result
 
