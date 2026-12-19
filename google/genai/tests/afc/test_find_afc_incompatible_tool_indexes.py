@@ -98,7 +98,6 @@ def test_all_compatible_tools_returns_empty_list_with_empty_fd():
                 types.Tool(code_execution=types.ToolCodeExecution()),
                 types.Tool(google_maps=types.GoogleMaps()),
                 types.Tool(url_context=types.UrlContext()),
-                types.Tool(computer_use=types.ComputerUse()),
                 types.Tool(code_execution=types.ToolCodeExecution()),
                 types.Tool(function_declarations=[]),
                 mcp_types.Tool(
@@ -134,7 +133,6 @@ def test_all_compatible_tools_returns_empty_list_with_none_fd():
                 types.Tool(code_execution=types.ToolCodeExecution()),
                 types.Tool(google_maps=types.GoogleMaps()),
                 types.Tool(url_context=types.UrlContext()),
-                types.Tool(computer_use=types.ComputerUse()),
                 types.Tool(code_execution=types.ToolCodeExecution()),
                 types.Tool(function_declarations=None),
                 mcp_types.Tool(
@@ -170,7 +168,6 @@ def test_all_compatible_tools_returns_empty_list():
                 types.Tool(code_execution=types.ToolCodeExecution()),
                 types.Tool(google_maps=types.GoogleMaps()),
                 types.Tool(url_context=types.UrlContext()),
-                types.Tool(computer_use=types.ComputerUse()),
                 types.Tool(code_execution=types.ToolCodeExecution()),
                 types.Tool(function_declarations=[]),
                 mcp_types.Tool(
@@ -214,32 +211,32 @@ def test_single_incompatible_tool():
 
 
 def test_multiple_incompatible_tools():
-    """Verifies correct indexes are returned for multiple incompatible tools."""
-    result = find_afc_incompatible_tool_indexes(
-        config=types.GenerateContentConfig(
-            tools=[
-                types.Tool(
-                    google_search_retrieval=types.GoogleSearchRetrieval()
-                ),
-                types.Tool(retrieval=types.Retrieval()),
-                types.Tool(
-                    function_declarations=[
-                        types.FunctionDeclaration(name='test_function')
-                    ]
-                ),
-                types.Tool(computer_use=types.ComputerUse()),
-                types.Tool(code_execution=types.ToolCodeExecution()),
-                types.Tool(
-                    function_declarations=[
-                        types.FunctionDeclaration(name='test_function_2')
-                    ]
-                ),
-                get_weather_tool,
-                mcp_to_genai_tool_adapter,
-            ]
-        )
-    )
-    assert result == [2, 5]
+  """Verifies correct indexes are returned for multiple incompatible tools."""
+  result = find_afc_incompatible_tool_indexes(
+      config=types.GenerateContentConfig(
+          tools=[
+              types.Tool(
+                  google_search_retrieval=types.GoogleSearchRetrieval()
+              ),
+              types.Tool(retrieval=types.Retrieval()),
+              types.Tool(
+                  function_declarations=[
+                      types.FunctionDeclaration(name='test_function')
+                  ]
+              ),
+              types.Tool(computer_use=types.ComputerUse()),
+              types.Tool(code_execution=types.ToolCodeExecution()),
+              types.Tool(
+                  function_declarations=[
+                      types.FunctionDeclaration(name='test_function_2')
+                  ]
+              ),
+              get_weather_tool,
+              mcp_to_genai_tool_adapter,
+          ]
+      )
+  )
+  assert result == [2, 3, 5]
 
 def test_mcp_tool_incompatible():
     """Verifies correct indexes are returned for multiple incompatible tools."""
@@ -266,3 +263,17 @@ def test_mcp_tool_incompatible():
         )
     )
     assert result == [2, 6]
+
+
+def test_computer_use_tool_incompatible():
+  """Verifies that a computer_use tool is marked AFC-incompatible."""
+  result = find_afc_incompatible_tool_indexes(
+      config=types.GenerateContentConfig(
+          tools=[
+              types.Tool(google_search_retrieval=types.GoogleSearchRetrieval()),
+              types.Tool(computer_use=types.ComputerUse()),
+              get_weather_tool,
+          ]
+      )
+  )
+  assert result == [1]
