@@ -34,6 +34,12 @@ if TYPE_CHECKING:
         CreateAgentRequest,
         CreateAgentRequestParam,
     )
+    from .createagenttemplate import (
+        CreateAgentTemplateGlobals,
+        CreateAgentTemplateGlobalsTypedDict,
+        CreateAgentTemplateRequest,
+        CreateAgentTemplateRequestParam,
+    )
     from .createcredential import (
         CreateCredentialGlobals,
         CreateCredentialGlobalsTypedDict,
@@ -92,6 +98,12 @@ if TYPE_CHECKING:
         DeleteAgentRequest,
         DeleteAgentRequestParam,
     )
+    from .deleteagenttemplate import (
+        DeleteAgentTemplateGlobals,
+        DeleteAgentTemplateGlobalsTypedDict,
+        DeleteAgentTemplateRequest,
+        DeleteAgentTemplateRequestParam,
+    )
     from .deletecredential import (
         DeleteCredentialGlobals,
         DeleteCredentialGlobalsTypedDict,
@@ -139,6 +151,12 @@ if TYPE_CHECKING:
         GetAgentGlobalsTypedDict,
         GetAgentRequest,
         GetAgentRequestParam,
+    )
+    from .getagenttemplate import (
+        GetAgentTemplateGlobals,
+        GetAgentTemplateGlobalsTypedDict,
+        GetAgentTemplateRequest,
+        GetAgentTemplateRequestParam,
     )
     from .getcredential import (
         GetCredentialGlobals,
@@ -189,6 +207,12 @@ if TYPE_CHECKING:
         ListAgentsGlobalsTypedDict,
         ListAgentsRequest,
         ListAgentsRequestParam,
+    )
+    from .listagenttemplates import (
+        ListAgentTemplatesGlobals,
+        ListAgentTemplatesGlobalsTypedDict,
+        ListAgentTemplatesRequest,
+        ListAgentTemplatesRequestParam,
     )
     from .listcredentials import (
         ListCredentialsGlobals,
@@ -252,6 +276,18 @@ if TYPE_CHECKING:
         StartEnvironmentFileUploadResponse,
         StartEnvironmentFileUploadResponseTypedDict,
     )
+    from .updateagent import (
+        UpdateAgentGlobals,
+        UpdateAgentGlobalsTypedDict,
+        UpdateAgentRequest,
+        UpdateAgentRequestParam,
+    )
+    from .updateagenttemplate import (
+        UpdateAgentTemplateGlobals,
+        UpdateAgentTemplateGlobalsTypedDict,
+        UpdateAgentTemplateRequest,
+        UpdateAgentTemplateRequestParam,
+    )
     from .updatecredential import (
         UpdateCredentialGlobals,
         UpdateCredentialGlobalsTypedDict,
@@ -281,6 +317,10 @@ __all__ = [
     "CreateAgentGlobalsTypedDict",
     "CreateAgentRequest",
     "CreateAgentRequestParam",
+    "CreateAgentTemplateGlobals",
+    "CreateAgentTemplateGlobalsTypedDict",
+    "CreateAgentTemplateRequest",
+    "CreateAgentTemplateRequestParam",
     "CreateCredentialGlobals",
     "CreateCredentialGlobalsTypedDict",
     "CreateCredentialRequest",
@@ -321,6 +361,10 @@ __all__ = [
     "DeleteAgentGlobalsTypedDict",
     "DeleteAgentRequest",
     "DeleteAgentRequestParam",
+    "DeleteAgentTemplateGlobals",
+    "DeleteAgentTemplateGlobalsTypedDict",
+    "DeleteAgentTemplateRequest",
+    "DeleteAgentTemplateRequestParam",
     "DeleteCredentialGlobals",
     "DeleteCredentialGlobalsTypedDict",
     "DeleteCredentialRequest",
@@ -353,6 +397,10 @@ __all__ = [
     "GetAgentGlobalsTypedDict",
     "GetAgentRequest",
     "GetAgentRequestParam",
+    "GetAgentTemplateGlobals",
+    "GetAgentTemplateGlobalsTypedDict",
+    "GetAgentTemplateRequest",
+    "GetAgentTemplateRequestParam",
     "GetCredentialGlobals",
     "GetCredentialGlobalsTypedDict",
     "GetCredentialRequest",
@@ -383,6 +431,10 @@ __all__ = [
     "GetWebhookGlobalsTypedDict",
     "GetWebhookRequest",
     "GetWebhookRequestParam",
+    "ListAgentTemplatesGlobals",
+    "ListAgentTemplatesGlobalsTypedDict",
+    "ListAgentTemplatesRequest",
+    "ListAgentTemplatesRequestParam",
     "ListAgentsGlobals",
     "ListAgentsGlobalsTypedDict",
     "ListAgentsRequest",
@@ -429,6 +481,14 @@ __all__ = [
     "StartEnvironmentFileUploadRequestParam",
     "StartEnvironmentFileUploadResponse",
     "StartEnvironmentFileUploadResponseTypedDict",
+    "UpdateAgentGlobals",
+    "UpdateAgentGlobalsTypedDict",
+    "UpdateAgentRequest",
+    "UpdateAgentRequestParam",
+    "UpdateAgentTemplateGlobals",
+    "UpdateAgentTemplateGlobalsTypedDict",
+    "UpdateAgentTemplateRequest",
+    "UpdateAgentTemplateRequestParam",
     "UpdateCredentialGlobals",
     "UpdateCredentialGlobalsTypedDict",
     "UpdateCredentialRequest",
@@ -452,6 +512,10 @@ _dynamic_imports: dict[str, str] = {
     "CreateAgentGlobalsTypedDict": ".createagent",
     "CreateAgentRequest": ".createagent",
     "CreateAgentRequestParam": ".createagent",
+    "CreateAgentTemplateGlobals": ".createagenttemplate",
+    "CreateAgentTemplateGlobalsTypedDict": ".createagenttemplate",
+    "CreateAgentTemplateRequest": ".createagenttemplate",
+    "CreateAgentTemplateRequestParam": ".createagenttemplate",
     "CreateCredentialGlobals": ".createcredential",
     "CreateCredentialGlobalsTypedDict": ".createcredential",
     "CreateCredentialRequest": ".createcredential",
@@ -492,6 +556,10 @@ _dynamic_imports: dict[str, str] = {
     "DeleteAgentGlobalsTypedDict": ".deleteagent",
     "DeleteAgentRequest": ".deleteagent",
     "DeleteAgentRequestParam": ".deleteagent",
+    "DeleteAgentTemplateGlobals": ".deleteagenttemplate",
+    "DeleteAgentTemplateGlobalsTypedDict": ".deleteagenttemplate",
+    "DeleteAgentTemplateRequest": ".deleteagenttemplate",
+    "DeleteAgentTemplateRequestParam": ".deleteagenttemplate",
     "DeleteCredentialGlobals": ".deletecredential",
     "DeleteCredentialGlobalsTypedDict": ".deletecredential",
     "DeleteCredentialRequest": ".deletecredential",
@@ -524,6 +592,10 @@ _dynamic_imports: dict[str, str] = {
     "GetAgentGlobalsTypedDict": ".getagent",
     "GetAgentRequest": ".getagent",
     "GetAgentRequestParam": ".getagent",
+    "GetAgentTemplateGlobals": ".getagenttemplate",
+    "GetAgentTemplateGlobalsTypedDict": ".getagenttemplate",
+    "GetAgentTemplateRequest": ".getagenttemplate",
+    "GetAgentTemplateRequestParam": ".getagenttemplate",
     "GetCredentialGlobals": ".getcredential",
     "GetCredentialGlobalsTypedDict": ".getcredential",
     "GetCredentialRequest": ".getcredential",
@@ -558,6 +630,10 @@ _dynamic_imports: dict[str, str] = {
     "ListAgentsGlobalsTypedDict": ".listagents",
     "ListAgentsRequest": ".listagents",
     "ListAgentsRequestParam": ".listagents",
+    "ListAgentTemplatesGlobals": ".listagenttemplates",
+    "ListAgentTemplatesGlobalsTypedDict": ".listagenttemplates",
+    "ListAgentTemplatesRequest": ".listagenttemplates",
+    "ListAgentTemplatesRequestParam": ".listagenttemplates",
     "ListCredentialsGlobals": ".listcredentials",
     "ListCredentialsGlobalsTypedDict": ".listcredentials",
     "ListCredentialsRequest": ".listcredentials",
@@ -600,6 +676,14 @@ _dynamic_imports: dict[str, str] = {
     "StartEnvironmentFileUploadRequestParam": ".startenvironmentfileupload",
     "StartEnvironmentFileUploadResponse": ".startenvironmentfileupload",
     "StartEnvironmentFileUploadResponseTypedDict": ".startenvironmentfileupload",
+    "UpdateAgentGlobals": ".updateagent",
+    "UpdateAgentGlobalsTypedDict": ".updateagent",
+    "UpdateAgentRequest": ".updateagent",
+    "UpdateAgentRequestParam": ".updateagent",
+    "UpdateAgentTemplateGlobals": ".updateagenttemplate",
+    "UpdateAgentTemplateGlobalsTypedDict": ".updateagenttemplate",
+    "UpdateAgentTemplateRequest": ".updateagenttemplate",
+    "UpdateAgentTemplateRequestParam": ".updateagenttemplate",
     "UpdateCredentialGlobals": ".updatecredential",
     "UpdateCredentialGlobalsTypedDict": ".updatecredential",
     "UpdateCredentialRequest": ".updatecredential",

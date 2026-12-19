@@ -23,6 +23,7 @@ import pathlib
 import time
 from unittest import mock
 from typing import Any
+import google.auth.credentials
 import google.auth.transport.requests
 import httpx
 import pytest
@@ -530,6 +531,355 @@ async def test_async_httpx_destination_awaitable_writer(client):
   assert result is None
   assert async_writer.written_chunks == [b'chunk1', b'chunk2']
   mock_response.aclose.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    'invalid_name',
+    [
+        '',
+        'files/',
+        '..',
+        '.',
+        '..;foo',
+        '../models',
+        'files/../models',
+        'files/../models?',
+        'files/abc#frag',
+        'files/%2e%2e/models',
+        'files/a/b',
+        'files/a\\b',
+    ],
+)
+def test_t_file_name_invalid_rejected(client, invalid_name: str) -> None:
+  del client
+  with pytest.raises(ValueError, match='Invalid (file name|URL path parameter)'):
+    t.t_file_name(invalid_name)
+
+
+def _make_adc_api_client(
+    *, token: str = 'adc-token', quota_project_id: str | None = 'quota-proj'
+) -> BaseApiClient:
+  creds = mock.create_autospec(
+      google.auth.credentials.Credentials, instance=True
+  )
+  creds.token = token
+  creds.expired = False
+  creds.valid = True
+  creds.quota_project_id = quota_project_id
+  return BaseApiClient(
+      vertexai=True,
+      project='test-project',
+      location='us-central1',
+      credentials=creds,
+  )
+
+
+@pytest.mark.parametrize('quota_project_id', ['quota-proj', None])
+@pytest.mark.parametrize('stream_to_dest', [False, True])
+def test_adc_download_file_sets_auth_headers(
+    client, quota_project_id, stream_to_dest
+):
+  if not client._api_client.vertexai:
+    return
+
+  api_client = _make_adc_api_client(quota_project_id=quota_project_id)
+
+  if stream_to_dest:
+    mock_response = mock.create_autospec(httpx.Response, instance=True)
+    mock_response.status_code = 200
+    mock_response.iter_bytes.return_value = [b'part1', b'part2']
+    buffer = io.BytesIO()
+    with mock.patch.object(
+        api_client, '_use_google_auth_sync', return_value=False
+    ), mock.patch.object(
+        api_client._httpx_client, 'send', return_value=mock_response
+    ) as mock_send:
+      result = api_client.download_file(
+          'files/test_123:download?alt=media',
+          destination=buffer,
+      )
+    assert result is None
+    assert buffer.getvalue() == b'part1part2'
+    sent_headers = mock_send.call_args.args[0].headers
+  else:
+    mock_response = mock.create_autospec(httpx.Response, instance=True)
+    mock_response.status_code = 200
+    mock_response.read.return_value = b'file-bytes'
+    with mock.patch.object(
+        api_client, '_use_google_auth_sync', return_value=False
+    ), mock.patch.object(
+        api_client._httpx_client, 'request', return_value=mock_response
+    ) as mock_request:
+      result = api_client.download_file(
+          'files/test_123:download?alt=media',
+      )
+    assert result == b'file-bytes'
+    sent_headers = mock_request.call_args.kwargs['headers']
+
+  assert sent_headers['Authorization'] == 'Bearer adc-token'
+  if quota_project_id is not None:
+    assert sent_headers['x-goog-user-project'] == quota_project_id
+  else:
+    assert 'x-goog-user-project' not in sent_headers
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(
+    AIOHTTP_NOT_INSTALLED, reason='aiohttp is not installed, skipping test.'
+)
+@pytest.mark.parametrize('quota_project_id', ['quota-proj', None])
+@pytest.mark.parametrize('stream_to_dest', [False, True])
+async def test_adc_async_download_file_aiohttp_sets_auth_headers(
+    client, quota_project_id, stream_to_dest
+):
+  if not client._api_client.vertexai:
+    return
+
+  api_client = _make_adc_api_client(quota_project_id=quota_project_id)
+
+  mock_response = mock.create_autospec(aiohttp.ClientResponse, instance=True)
+  mock_response.status = 200
+  mock_response.content = _AsyncMockChunkIter()
+  mock_response.read = mock.AsyncMock(return_value=b'file-bytes')
+
+  mock_session = mock.create_autospec(aiohttp.ClientSession, instance=True)
+  mock_session.request = mock.AsyncMock(return_value=mock_response)
+
+  destination = io.BytesIO() if stream_to_dest else None
+  with mock.patch.object(
+      api_client, '_use_aiohttp', return_value=True
+  ), mock.patch.object(
+      api_client, '_use_google_auth_async', return_value=False
+  ), mock.patch.object(
+      api_client, '_get_aiohttp_session', return_value=mock_session
+  ):
+    result = await api_client.async_download_file(
+        'files/test_123:download?alt=media',
+        destination=destination,
+    )
+
+  if stream_to_dest:
+    assert result is None
+    assert destination.getvalue() == b'chunk1chunk2'
+  else:
+    assert result == b'file-bytes'
+
+  sent_headers = mock_session.request.call_args.kwargs['headers']
+  assert sent_headers['Authorization'] == 'Bearer adc-token'
+  if quota_project_id is not None:
+    assert sent_headers['x-goog-user-project'] == quota_project_id
+  else:
+    assert 'x-goog-user-project' not in sent_headers
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('quota_project_id', ['quota-proj', None])
+@pytest.mark.parametrize('stream_to_dest', [False, True])
+async def test_adc_async_download_file_httpx_sets_auth_headers(
+    client, quota_project_id, stream_to_dest
+):
+  if not client._api_client.vertexai:
+    return
+
+  api_client = _make_adc_api_client(quota_project_id=quota_project_id)
+
+  mock_response = mock.create_autospec(httpx.Response, instance=True)
+  mock_response.status_code = 200
+  mock_response.aiter_bytes = _AsyncHttpxMockChunkIter()
+  mock_response.aclose = mock.AsyncMock()
+  mock_response.read.return_value = b'file-bytes'
+
+  if stream_to_dest:
+    buffer = io.BytesIO()
+    with mock.patch.object(
+        api_client, '_use_aiohttp', return_value=False
+    ), mock.patch.object(
+        api_client._async_httpx_client,
+        'send',
+        mock.AsyncMock(return_value=mock_response),
+    ) as mock_send:
+      result = await api_client.async_download_file(
+          'files/test_123:download?alt=media',
+          destination=buffer,
+      )
+    assert result is None
+    assert buffer.getvalue() == b'chunk1chunk2'
+    sent_headers = mock_send.call_args.args[0].headers
+  else:
+    with mock.patch.object(
+        api_client, '_use_aiohttp', return_value=False
+    ), mock.patch.object(
+        api_client._async_httpx_client,
+        'request',
+        mock.AsyncMock(return_value=mock_response),
+    ) as mock_request:
+      result = await api_client.async_download_file(
+          'files/test_123:download?alt=media',
+      )
+    assert result == b'file-bytes'
+    sent_headers = mock_request.call_args.kwargs['headers']
+
+  assert sent_headers['Authorization'] == 'Bearer adc-token'
+  if quota_project_id is not None:
+    assert sent_headers['x-goog-user-project'] == quota_project_id
+  else:
+    assert 'x-goog-user-project' not in sent_headers
+
+
+# Clients that authenticate with an API key. The ADC branch in `download_file`
+# and `async_download_file` must not run for them.
+_API_KEY_CLIENT_KWARGS = [
+    pytest.param(
+        {'vertexai': False, 'api_key': 'test-api-key'},
+        id='gemini_developer_api',
+    ),
+    pytest.param(
+        {'vertexai': True, 'api_key': 'test-api-key'}, id='express_mode'
+    ),
+]
+
+
+@pytest.mark.parametrize('client_kwargs', _API_KEY_CLIENT_KWARGS)
+@pytest.mark.parametrize('stream_to_dest', [False, True])
+def test_api_key_download_file_does_not_use_adc(
+    client, client_kwargs, stream_to_dest
+):
+  del client
+  api_client = BaseApiClient(**client_kwargs)
+
+  mock_response = mock.create_autospec(httpx.Response, instance=True)
+  mock_response.status_code = 200
+  mock_response.iter_bytes.return_value = [b'part1', b'part2']
+  mock_response.read.return_value = b'file-bytes'
+
+  with mock.patch.object(
+      api_client, '_use_google_auth_sync', return_value=False
+  ), mock.patch.object(
+      api_client, '_access_token', autospec=True
+  ) as mock_access_token, mock.patch.object(
+      api_client._httpx_client, 'send', return_value=mock_response
+  ) as mock_send, mock.patch.object(
+      api_client._httpx_client, 'request', return_value=mock_response
+  ) as mock_request:
+    if stream_to_dest:
+      buffer = io.BytesIO()
+      result = api_client.download_file(
+          'files/test_123:download?alt=media',
+          destination=buffer,
+      )
+      assert result is None
+      assert buffer.getvalue() == b'part1part2'
+      sent_headers = mock_send.call_args.args[0].headers
+    else:
+      result = api_client.download_file(
+          'files/test_123:download?alt=media',
+      )
+      assert result == b'file-bytes'
+      sent_headers = mock_request.call_args.kwargs['headers']
+
+  mock_access_token.assert_not_called()
+  assert 'Authorization' not in sent_headers
+  assert 'x-goog-user-project' not in sent_headers
+  assert sent_headers['x-goog-api-key'] == 'test-api-key'
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(
+    AIOHTTP_NOT_INSTALLED, reason='aiohttp is not installed, skipping test.'
+)
+@pytest.mark.parametrize('client_kwargs', _API_KEY_CLIENT_KWARGS)
+@pytest.mark.parametrize('stream_to_dest', [False, True])
+async def test_api_key_async_download_file_aiohttp_does_not_use_adc(
+    client, client_kwargs, stream_to_dest
+):
+  del client
+  api_client = BaseApiClient(**client_kwargs)
+
+  mock_response = mock.create_autospec(aiohttp.ClientResponse, instance=True)
+  mock_response.status = 200
+  mock_response.content = _AsyncMockChunkIter()
+  mock_response.read = mock.AsyncMock(return_value=b'file-bytes')
+
+  mock_session = mock.create_autospec(aiohttp.ClientSession, instance=True)
+  mock_session.request = mock.AsyncMock(return_value=mock_response)
+
+  destination = io.BytesIO() if stream_to_dest else None
+  with mock.patch.object(
+      api_client, '_use_aiohttp', return_value=True
+  ), mock.patch.object(
+      api_client, '_use_google_auth_async', return_value=False
+  ), mock.patch.object(
+      api_client, '_async_access_token', autospec=True
+  ) as mock_async_access_token, mock.patch.object(
+      api_client, '_get_aiohttp_session', return_value=mock_session
+  ):
+    result = await api_client.async_download_file(
+        'files/test_123:download?alt=media',
+        destination=destination,
+    )
+
+  if stream_to_dest:
+    assert result is None
+    assert destination.getvalue() == b'chunk1chunk2'
+  else:
+    assert result == b'file-bytes'
+
+  sent_headers = mock_session.request.call_args.kwargs['headers']
+  mock_async_access_token.assert_not_called()
+  assert 'Authorization' not in sent_headers
+  assert 'x-goog-user-project' not in sent_headers
+  assert sent_headers['x-goog-api-key'] == 'test-api-key'
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('client_kwargs', _API_KEY_CLIENT_KWARGS)
+@pytest.mark.parametrize('stream_to_dest', [False, True])
+async def test_api_key_async_download_file_httpx_does_not_use_adc(
+    client, client_kwargs, stream_to_dest
+):
+  del client
+  api_client = BaseApiClient(**client_kwargs)
+
+  mock_response = mock.create_autospec(httpx.Response, instance=True)
+  mock_response.status_code = 200
+  mock_response.aiter_bytes = _AsyncHttpxMockChunkIter()
+  mock_response.aclose = mock.AsyncMock()
+  mock_response.read.return_value = b'file-bytes'
+
+  with mock.patch.object(
+      api_client, '_use_aiohttp', return_value=False
+  ), mock.patch.object(
+      api_client, '_async_access_token', autospec=True
+  ) as mock_async_access_token, mock.patch.object(
+      api_client._async_httpx_client,
+      'send',
+      mock.AsyncMock(return_value=mock_response),
+  ) as mock_send, mock.patch.object(
+      api_client._async_httpx_client,
+      'request',
+      mock.AsyncMock(return_value=mock_response),
+  ) as mock_request:
+    if stream_to_dest:
+      buffer = io.BytesIO()
+      result = await api_client.async_download_file(
+          'files/test_123:download?alt=media',
+          destination=buffer,
+      )
+      assert result is None
+      assert buffer.getvalue() == b'chunk1chunk2'
+      sent_headers = mock_send.call_args.args[0].headers
+    else:
+      result = await api_client.async_download_file(
+          'files/test_123:download?alt=media',
+      )
+      assert result == b'file-bytes'
+      sent_headers = mock_request.call_args.kwargs['headers']
+
+  mock_async_access_token.assert_not_called()
+  assert 'Authorization' not in sent_headers
+  assert 'x-goog-user-project' not in sent_headers
+  assert sent_headers['x-goog-api-key'] == 'test-api-key'
+
 
 
 
