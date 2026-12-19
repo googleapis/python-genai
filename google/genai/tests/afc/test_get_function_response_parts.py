@@ -17,10 +17,15 @@
 """Tests for get_function_response_parts."""
 
 import datetime
+import logging
 import typing
 from typing import Any
+from unittest import mock
 import uuid
 import pytest
+from ... import _api_client
+from ... import models
+from ... import types
 from ..._extra_utils import get_function_response_parts, get_function_response_parts_async
 from ...errors import UnsupportedFunctionError
 from ...types import Candidate
@@ -397,3 +402,375 @@ async def test_mcp_tool_error():
       ),
   )
   assert is_error == True
+
+
+def test_unknown_function_returns_error(caplog):
+  """An unknown function call logs a warning and returns an error response."""
+  response = GenerateContentResponse(
+      candidates=[
+          Candidate(
+              content=Content(
+                  parts=[
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_missing',
+                              name='unknown_func',
+                              args={'a': 1},
+                          )
+                      ),
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_missing_no_args',
+                              name='unknown_no_args',
+                          )
+                      ),
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_empty_name',
+                              name='',
+                          )
+                      ),
+                  ]
+              )
+          )
+      ]
+  )
+  with caplog.at_level(logging.WARNING, logger='google_genai.models'):
+    actual_parts = get_function_response_parts(response, {})
+
+  assert len(actual_parts) == 3
+  assert actual_parts[0].function_response.id == 'call_missing'
+  assert actual_parts[0].function_response.name == 'unknown_func'
+  assert actual_parts[0].function_response.response == {
+      'error': "Function 'unknown_func' is not found in the tools list."
+  }
+  assert actual_parts[1].function_response.id == 'call_missing_no_args'
+  assert actual_parts[1].function_response.name == 'unknown_no_args'
+  assert actual_parts[1].function_response.response == {
+      'error': "Function 'unknown_no_args' is not found in the tools list."
+  }
+  assert actual_parts[2].function_response == FunctionResponse(
+      id='call_empty_name',
+      name='',
+      response={'error': "Function '' is not found in the tools list."},
+  )
+  assert (
+      "Function 'unknown_func' is not found in the tools list." in caplog.text
+  )
+  assert "Function '' is not found in the tools list." in caplog.text
+
+
+def test_known_function_with_none_args_skipped():
+  """Sync path skips known function calls whose args are None."""
+  called = False
+
+  def func_under_test() -> int:
+    nonlocal called
+    called = True
+    return 1
+
+  response = GenerateContentResponse(
+      candidates=[
+          Candidate(
+              content=Content(
+                  parts=[
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_no_args',
+                              name='func_under_test',
+                              args=None,
+                          )
+                      )
+                  ]
+              )
+          )
+      ]
+  )
+  actual_parts = get_function_response_parts(
+      response, {'func_under_test': func_under_test}
+  )
+
+  assert not actual_parts
+  assert not called
+
+
+def test_mixed_known_and_unknown_functions():
+  """Known functions still run when paired with an unknown function call."""
+
+  def func_under_test(a: int) -> int:
+    return a + 1
+
+  response = GenerateContentResponse(
+      candidates=[
+          Candidate(
+              content=Content(
+                  parts=[
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_ok',
+                              name='func_under_test',
+                              args={'a': 1},
+                          )
+                      ),
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_missing',
+                              name='unknown_func',
+                          )
+                      ),
+                  ]
+              )
+          )
+      ]
+  )
+  actual_parts = get_function_response_parts(
+      response, {'func_under_test': func_under_test}
+  )
+
+  assert len(actual_parts) == 2
+  assert actual_parts[0].function_response.id == 'call_ok'
+  assert actual_parts[0].function_response.name == 'func_under_test'
+  assert actual_parts[0].function_response.response == {'result': 2}
+  assert actual_parts[1].function_response.id == 'call_missing'
+  assert actual_parts[1].function_response.name == 'unknown_func'
+  assert actual_parts[1].function_response.response == {
+      'error': "Function 'unknown_func' is not found in the tools list."
+  }
+
+
+@pytest.mark.asyncio
+async def test_unknown_function_returns_error_async(caplog):
+  """The async path logs a warning and returns an error for unknown calls."""
+  response = GenerateContentResponse(
+      candidates=[
+          Candidate(
+              content=Content(
+                  parts=[
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_missing',
+                              name='unknown_func',
+                          )
+                      )
+                  ]
+              )
+          )
+      ]
+  )
+  with caplog.at_level(logging.WARNING, logger='google_genai.models'):
+    actual_parts = await get_function_response_parts_async(response, {})
+
+  assert len(actual_parts) == 1
+  assert actual_parts[0].function_response.id == 'call_missing'
+  assert actual_parts[0].function_response.name == 'unknown_func'
+  assert actual_parts[0].function_response.response == {
+      'error': "Function 'unknown_func' is not found in the tools list."
+  }
+  assert (
+      "Function 'unknown_func' is not found in the tools list." in caplog.text
+  )
+
+
+@pytest.mark.asyncio
+async def test_mixed_known_and_unknown_functions_async():
+  """Known functions still run when paired with an unknown function call."""
+
+  def func_under_test(a: int) -> int:
+    return a + 1
+
+  response = GenerateContentResponse(
+      candidates=[
+          Candidate(
+              content=Content(
+                  parts=[
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_ok',
+                              name='func_under_test',
+                              args={'a': 1},
+                          )
+                      ),
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_missing',
+                              name='unknown_func',
+                              args={},
+                          )
+                      ),
+                  ]
+              )
+          )
+      ]
+  )
+  actual_parts = await get_function_response_parts_async(
+      response, {'func_under_test': func_under_test}
+  )
+
+  assert len(actual_parts) == 2
+  assert actual_parts[0].function_response.id == 'call_ok'
+  assert actual_parts[0].function_response.name == 'func_under_test'
+  assert actual_parts[0].function_response.response == {'result': 2}
+  assert actual_parts[1].function_response.id == 'call_missing'
+  assert actual_parts[1].function_response.name == 'unknown_func'
+  assert actual_parts[1].function_response.response == {
+      'error': "Function 'unknown_func' is not found in the tools list."
+  }
+
+
+def _make_mock_api_client():
+  api_client = mock.MagicMock(spec=_api_client.BaseApiClient)
+  api_client.api_key = 'TEST_API_KEY'
+  setattr(api_client, '_host', lambda: 'test_host')
+  setattr(api_client, '_http_options', {'headers': {}})
+  api_client.vertexai = False
+  setattr(api_client, '_ws_connection', None)
+  setattr(api_client, '_async_ws_connection', None)
+  api_client.tls_connection = None
+  return api_client
+
+
+def test_afc_unknown_function_recovers_on_next_turn():
+  """An unknown function call feeds back an error and recovers on next turn."""
+
+  def func_under_test(a: int) -> int:
+    return a + 1
+
+  responses = iter([
+      GenerateContentResponse(
+          candidates=[
+              Candidate(
+                  content=Content(
+                      role='model',
+                      parts=[
+                          Part(
+                              function_call=FunctionCall(
+                                  id='call_missing',
+                                  name='unknown_func',
+                                  args={'a': 1},
+                              )
+                          )
+                      ],
+                  )
+              )
+          ]
+      ),
+      GenerateContentResponse(
+          candidates=[
+              Candidate(
+                  content=Content(
+                      role='model',
+                      parts=[
+                          Part(
+                              function_call=FunctionCall(
+                                  id='call_ok',
+                                  name='func_under_test',
+                                  args={'a': 1},
+                              )
+                          )
+                      ],
+                  )
+              )
+          ]
+      ),
+      GenerateContentResponse(
+          candidates=[
+              Candidate(
+                  content=Content(
+                      role='model',
+                      parts=[Part(text='The answer is 2.')],
+                  )
+              )
+          ]
+      ),
+  ])
+  seen_contents = []
+
+  def fake_generate_content(*, model, contents, config):
+    del model, config
+    seen_contents.append(
+        list(contents) if isinstance(contents, list) else contents
+    )
+    return next(responses)
+
+  with mock.patch.object(
+      models.Models, '_generate_content', side_effect=fake_generate_content
+  ):
+    result = models.Models(
+        api_client_=_make_mock_api_client()
+    ).generate_content(
+        model='test_model',
+        contents='compute 1 + 1',
+        config=types.GenerateContentConfig(tools=[func_under_test]),
+    )
+
+  assert len(seen_contents) == 3
+  assert seen_contents[1][-1].parts[0].function_response == FunctionResponse(
+      id='call_missing',
+      name='unknown_func',
+      response={
+          'error': "Function 'unknown_func' is not found in the tools list."
+      },
+  )
+  assert seen_contents[2][-1].parts[0].function_response == FunctionResponse(
+      id='call_ok',
+      name='func_under_test',
+      response={'result': 2},
+  )
+  assert result.text == 'The answer is 2.'
+  assert len(result.automatic_function_calling_history) == 5
+
+
+def test_afc_repeated_unknown_function_stops_at_max_remote_calls():
+  """Repeated unknown function calls stop cleanly at maximum_remote_calls."""
+
+  def func_under_test(a: int) -> int:
+    return a + 1
+
+  unknown_call_response = GenerateContentResponse(
+      candidates=[
+          Candidate(
+              content=Content(
+                  role='model',
+                  parts=[
+                      Part(
+                          function_call=FunctionCall(
+                              id='call_missing',
+                              name='unknown_func',
+                              args={'a': 1},
+                          )
+                      )
+                  ],
+              )
+          )
+      ]
+  )
+
+  with mock.patch.object(
+      models.Models, '_generate_content', return_value=unknown_call_response
+  ) as mock_generate_content:
+    result = models.Models(
+        api_client_=_make_mock_api_client()
+    ).generate_content(
+        model='test_model',
+        contents='run the tool',
+        config=types.GenerateContentConfig(
+            tools=[func_under_test],
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(
+                maximum_remote_calls=3
+            ),
+        ),
+    )
+
+  assert mock_generate_content.call_count == 3
+  assert (
+      result.candidates[0].content.parts[0].function_call.name == 'unknown_func'
+  )
+  # 1 user prompt + 2 completed (model call, user error response) turns;
+  # the 3rd call hits maximum_remote_calls and exits without executing.
+  assert len(result.automatic_function_calling_history) == 5
+  for history_index in (2, 4):
+    assert result.automatic_function_calling_history[history_index].parts[
+        0
+    ].function_response.response == {
+        'error': "Function 'unknown_func' is not found in the tools list."
+    }
