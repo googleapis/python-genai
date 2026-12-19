@@ -3136,3 +3136,72 @@ def test_from_response_malformed_json_parsed_is_none():
   )
   assert response.text == '{not json'
   assert response.parsed is None
+
+
+class _RecipeModel(pydantic.BaseModel):
+  name: str
+  ingredients: list[str]
+
+
+_RECIPE_JSON = '{"name": "Pancakes", "ingredients": ["flour", "eggs"]}'
+
+
+def test_from_response_optional_pydantic_schema_parses_model():
+  """Optional[Model] parses into the model, not a plain dict."""
+  response = types.GenerateContentResponse._from_response(
+      response=_text_response(_RECIPE_JSON),
+      kwargs={
+          'config': {'response_schema': typing.Optional[_RecipeModel]}
+      },
+  )
+  assert isinstance(response.parsed, _RecipeModel)
+  assert response.parsed.name == 'Pancakes'
+  assert response.parsed.ingredients == ['flour', 'eggs']
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 10),
+    reason='| is not supported in Python 3.9',
+)
+def test_from_response_pydantic_union_type_parses_model():
+  """Model | None parses into the model, not a plain dict."""
+  response = types.GenerateContentResponse._from_response(
+      response=_text_response(_RECIPE_JSON),
+      kwargs={'config': {'response_schema': _RecipeModel | None}},
+  )
+  assert isinstance(response.parsed, _RecipeModel)
+  assert response.parsed.name == 'Pancakes'
+
+
+def test_from_response_union_with_list_member_parses_model():
+  """Union[Model, list[Model]] parses an object body into the model."""
+  response = types.GenerateContentResponse._from_response(
+      response=_text_response(_RECIPE_JSON),
+      kwargs={
+          'config': {
+              'response_schema': typing.Union[
+                  _RecipeModel, list[_RecipeModel]
+              ]
+          }
+      },
+  )
+  assert isinstance(response.parsed, _RecipeModel)
+  assert response.parsed.name == 'Pancakes'
+
+
+def test_from_response_union_with_list_member_parses_model_list():
+  """Union[Model, list[Model]] parses an array body into a list of models."""
+  response = types.GenerateContentResponse._from_response(
+      response=_text_response('[' + _RECIPE_JSON + ']'),
+      kwargs={
+          'config': {
+              'response_schema': typing.Union[
+                  _RecipeModel, list[_RecipeModel]
+              ]
+          }
+      },
+  )
+  assert isinstance(response.parsed, list)
+  assert len(response.parsed) == 1
+  assert isinstance(response.parsed[0], _RecipeModel)
+  assert response.parsed[0].name == 'Pancakes'
