@@ -1704,7 +1704,7 @@ class BaseApiClient:
             ctx = httpx2.create_ssl_context()
         else:
           ctx = ssl.create_default_context(
-              cafile=os.environ.get('SSL_CERT_FILE', certifi.where()),
+              cafile=os.environ.get('SSL_CERT_FILE') or certifi.where(),
               capath=os.environ.get('SSL_CERT_DIR'),
           )
 
@@ -1780,7 +1780,7 @@ class BaseApiClient:
 
       if ctx is None:
         ctx = ssl.create_default_context(
-            cafile=os.environ.get('SSL_CERT_FILE', certifi.where()),
+            cafile=os.environ.get('SSL_CERT_FILE') or certifi.where(),
             capath=os.environ.get('SSL_CERT_DIR'),
         )
 
@@ -1846,7 +1846,7 @@ class BaseApiClient:
 
       if ctx is None:
         ctx = ssl.create_default_context(
-            cafile=os.environ.get('SSL_CERT_FILE', certifi.where()),
+            cafile=os.environ.get('SSL_CERT_FILE') or certifi.where(),
             capath=os.environ.get('SSL_CERT_DIR'),
         )
 
