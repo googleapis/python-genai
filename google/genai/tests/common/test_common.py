@@ -18,14 +18,17 @@
 
 import collections
 import concurrent.futures
+import datetime
 from enum import Enum
 import inspect
+import json
 import logging
 import sys
 import textwrap
 import threading
 import typing
 from typing import List, Optional
+import uuid
 import warnings
 
 import pydantic
@@ -1190,3 +1193,151 @@ def test_model_rebuild_resolves_caller_namespace():
 
   assert Model.model_fields["x"].annotation is later_int
   assert Model(x=1).x == 1
+
+
+class _Status(Enum):
+  PLACED = 'placed'
+
+
+def test_encode_unserializable_types_datetime():
+  data = {'at': datetime.datetime(2026, 1, 2, 3, 4, 5)}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {'at': '2026-01-02T03:04:05'}
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_date():
+  data = {'placed_on': datetime.date(2026, 1, 2)}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {'placed_on': '2026-01-02'}
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_time():
+  data = {'at': datetime.time(3, 4, 5)}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {'at': '03:04:05'}
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_uuid():
+  value = uuid.UUID('12345678-1234-5678-1234-567812345678')
+  data = {'id': value}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {'id': '12345678-1234-5678-1234-567812345678'}
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_enum():
+  data = {'status': _Status.PLACED}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {'status': 'placed'}
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_bytes():
+  data = {'blob': b'\x00\x01'}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {'blob': 'AAE='}
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_list_of_bytes():
+  # Regression test: a list of bytes used to be overwritten by the trailing
+  # else branch, leaving raw bytes in the output.
+  data = {'blobs': [b'\x00\x01', b'\x02\x03']}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {'blobs': ['AAE=', 'AgM=']}
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_mixed_list():
+  data = {'values': [datetime.date(2026, 1, 2), None]}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {'values': ['2026-01-02', None]}
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_nested_list():
+  data = {'values': [[datetime.date(2026, 1, 2)], [b'\x00\x01']]}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {'values': [['2026-01-02'], ['AAE=']]}
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_list_of_uuids():
+  data = {
+      'ids': [
+          uuid.UUID('12345678-1234-5678-1234-567812345678'),
+          uuid.UUID('87654321-4321-8765-4321-876543218765'),
+      ]
+  }
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {
+      'ids': [
+          '12345678-1234-5678-1234-567812345678',
+          '87654321-4321-8765-4321-876543218765',
+      ]
+  }
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_dict_nested_in_list():
+  value = uuid.UUID('12345678-1234-5678-1234-567812345678')
+  data = {'orders': [{'id': value, 'placed_on': datetime.date(2026, 1, 2)}]}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {
+      'orders': [
+          {'id': '12345678-1234-5678-1234-567812345678',
+           'placed_on': '2026-01-02'}
+      ]
+  }
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_function_response_shape():
+  # Shape from the issue: a pydantic model with UUID and date fields dumped
+  # in Python mode, nested under the function response "result" key.
+  value = uuid.UUID('12345678-1234-5678-1234-567812345678')
+  data = {'result': {'id': value, 'placed_on': datetime.date(2026, 1, 2)}}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == {
+      'result': {
+          'id': '12345678-1234-5678-1234-567812345678',
+          'placed_on': '2026-01-02',
+      }
+  }
+  json.dumps(result)
+
+
+def test_encode_unserializable_types_leaves_serializable_values_unchanged():
+  data = {'name': 'order', 'count': 3, 'price': 9.5, 'ok': True, 'x': None}
+
+  result = _common.encode_unserializable_types(data)
+
+  assert result == data
+  json.dumps(result)
