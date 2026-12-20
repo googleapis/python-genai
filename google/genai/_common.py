@@ -786,9 +786,7 @@ class CaseInSensitiveEnum(str, enum.Enum):
         except:
           return None
 
-
-
-
+        
 def timestamped_unique_name() -> str:
   """Composes a timestamped unique name.
 

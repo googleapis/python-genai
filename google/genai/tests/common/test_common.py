@@ -36,7 +36,6 @@ from ... import types
 from ... import errors
 
 
-
 def test_warn_once():
   @_common.experimental_warning('Warning!')
   def func():
@@ -1199,6 +1198,12 @@ def test_case_insensitive_enum_non_string():
 
   with pytest.raises(ValueError):
     SampleEnum(123)
+
+  with pytest.raises(ValueError):
+    SampleEnum(1.5)
+
+  with pytest.raises(ValueError):
+    SampleEnum(b'OPTION_A')
 
   with pytest.raises(ValueError):
     SampleEnum(None)
