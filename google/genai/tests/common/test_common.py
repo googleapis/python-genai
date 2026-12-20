@@ -36,6 +36,7 @@ from ... import types
 from ... import errors
 
 
+
 def test_warn_once():
   @_common.experimental_warning('Warning!')
   def func():
@@ -1190,3 +1191,14 @@ def test_model_rebuild_resolves_caller_namespace():
 
   assert Model.model_fields["x"].annotation is later_int
   assert Model(x=1).x == 1
+
+
+def test_case_insensitive_enum_non_string():
+  class SampleEnum(_common.CaseInSensitiveEnum):
+    OPTION_A = 'OPTION_A'
+
+  with pytest.raises(ValueError):
+    SampleEnum(123)
+
+  with pytest.raises(ValueError):
+    SampleEnum(None)
