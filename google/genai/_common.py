@@ -161,6 +161,9 @@ def set_value_by_path(
         data[keys[-1]] = value
 
 
+_MISSING_OBJECT = object()
+
+
 def get_value_by_path(
     data: Any, keys: list[str], *, default_value: Any = None
 ) -> Any:
@@ -194,10 +197,17 @@ def get_value_by_path(
       else:
         return default_value
     else:
-      if key in data:
+      if isinstance(data, dict):
+        if key in data:
+          data = data[key]
+        else:
+          return default_value
+      elif isinstance(data, BaseModel):
+        data = getattr(data, key, _MISSING_OBJECT)
+        if data is _MISSING_OBJECT:
+          return default_value
+      elif key in data:
         data = data[key]
-      elif isinstance(data, BaseModel) and hasattr(data, key):
-        data = getattr(data, key)
       else:
         return default_value
   return data
