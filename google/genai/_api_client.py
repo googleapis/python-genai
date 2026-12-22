@@ -577,7 +577,7 @@ class HttpResponse:
     """Closes the active segment iterator and underlying response stream."""
     segment_iterator = getattr(self, 'segment_iterator', None)
     if segment_iterator is not None:
-      self.segment_iterator = None
+      delattr(self, 'segment_iterator')
       await segment_iterator.aclose()
     elif self.response_stream is not None:
       if hasattr(self.response_stream, 'aclose'):
