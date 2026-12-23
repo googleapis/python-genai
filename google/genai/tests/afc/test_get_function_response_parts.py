@@ -774,3 +774,14 @@ def test_afc_repeated_unknown_function_stops_at_max_remote_calls():
     ].function_response.response == {
         'error': "Function 'unknown_func' is not found in the tools list."
     }
+
+
+def test_empty_candidates_returns_no_parts():
+  response = GenerateContentResponse(candidates=[])
+  assert get_function_response_parts(response, {}) == []
+
+
+@pytest.mark.asyncio
+async def test_empty_candidates_returns_no_parts_async():
+  response = GenerateContentResponse(candidates=[])
+  assert await get_function_response_parts_async(response, {}) == []
