@@ -1,0 +1,46 @@
+name: Context Limits Audit & Downloadable Report
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ci/context-limits-artifact
+    paths:
+      - '.github/workflows/context-limits-artifact.yml'
+      - 'scripts/export_context_limits.py'
+      - 'google/genai/tests/models/test_context_limits_export.py'
+
+jobs:
+  context-limits-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install package and pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pytest
+
+      - name: Run context limits unit tests
+        run: |
+          pytest google/genai/tests/models/test_context_limits_export.py -v
+
+      - name: Export context limits report
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          python scripts/export_context_limits.py --out-dir artifacts/context_limits
+          cat artifacts/context_limits/context_limits_report.md
+
+      - name: Upload downloadable limits artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: context-limits-report
+          path: artifacts/context_limits/
+          retention-days: 30
