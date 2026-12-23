@@ -54,4 +54,7 @@ class McpToGenAiToolAdapter:
   @property
   def tools(self) -> list[Tool]:
     """Returns a list of Google GenAI tools."""
-    return mcp_to_gemini_tools(self._list_tools_result.tools)
+    return mcp_to_gemini_tools(
+        self._list_tools_result.tools,
+        is_agent_platform=self._is_agent_platform,
+    )
