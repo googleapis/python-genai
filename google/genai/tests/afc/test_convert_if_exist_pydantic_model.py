@@ -19,7 +19,7 @@
 import datetime
 import inspect
 import sys
-from typing import Optional, Union
+from typing import Annotated, Literal, Optional, Union
 import uuid
 import pydantic
 import pytest
@@ -418,4 +418,122 @@ def test_invalid_string_encoded_value_raises():
   ):
     convert_if_exist_pydantic_model(
         'bad', Optional[uuid.UUID], 'param_name', 'func_name'
+    )
+
+
+class _FrozenModel(pydantic.BaseModel):
+  model_config = pydantic.ConfigDict(frozen=True)
+  key1_simple: int
+
+
+@pytest.mark.parametrize(
+    'value, annotation, expected',
+    [
+        (['a', 'b', 'a'], set[str], {'a', 'b'}),
+        ([1, 2, 2], frozenset[int], frozenset({1, 2})),
+        (['a', 'b'], tuple[str, ...], ('a', 'b')),
+        ([1, 'x'], tuple[int, str], (1, 'x')),
+        (['a'], Optional[set[str]], {'a'}),
+        (['a'], set[str] | None, {'a'}),
+        (['a'], Union[int, set[str]], {'a'}),
+        (None, Optional[set[str]], None),
+        ([['a']], list[set[str]], [{'a'}]),
+        ({'k': ['a']}, dict[str, frozenset[str]], {'k': frozenset({'a'})}),
+        (
+            [{'key1_simple': 1}],
+            set[_FrozenModel],
+            {_FrozenModel(key1_simple=1)},
+        ),
+        (
+            [{'key1_simple': 1}, {'key1_simple': 2}],
+            tuple[_FrozenModel, ...],
+            (_FrozenModel(key1_simple=1), _FrozenModel(key1_simple=2)),
+        ),
+    ],
+)
+def test_parameterized_non_list_containers(value, annotation, expected):
+  """Regression test for googleapis/python-genai#2013."""
+  result = convert_if_exist_pydantic_model(
+      value, annotation, 'param_name', 'func_name'
+  )
+  assert type(result) is type(expected)
+  assert result == expected
+
+
+@pytest.mark.parametrize(
+    'value, annotation',
+    [
+        ('abc', set[str]),
+        (5, frozenset[int]),
+        ('abc', tuple[int, str]),
+        (['a'], set[int]),
+        (['x', 1], tuple[int, str]),
+        ([1, 'x', 2], tuple[int, str]),
+        ([1], tuple[int, str]),
+        (5, Optional[set[str]]),
+        ([{'key1_simple': 'x'}], set[_FrozenModel]),
+    ],
+)
+def test_parameterized_non_list_containers_incompatible_value(
+    value, annotation
+):
+  with pytest.raises(errors.UnknownFunctionCallArgumentError):
+    convert_if_exist_pydantic_model(
+        value, annotation, 'param_name', 'func_name'
+    )
+
+
+@pytest.mark.parametrize(
+    'value, annotation, expected',
+    [
+        (3, Annotated[int, 'n'], 3),
+        (1.5, Annotated[float, 'f'], 1.5),
+        (['a', 'b', 'a'], Annotated[set[str], 'z'], {'a', 'b'}),
+        ('b', Annotated[Literal['a', 'b'], 'x'], 'b'),
+        (
+            {'key1_simple': 1},
+            Annotated[_FrozenModel, 'm'],
+            _FrozenModel(key1_simple=1),
+        ),
+        ([1, 2], list[Annotated[int, 'n']], [1, 2]),
+        ({'k': 1.5}, dict[str, Annotated[float, 'f']], {'k': 1.5}),
+        (['a'], Optional[Annotated[list[str], 'q']], ['a']),
+        (None, Optional[Annotated[list[str], 'q']], None),
+        (None, Annotated[int, 'n'] | None, None),
+        (4, Annotated[int, 'n'] | None, 4),
+        (
+            [{'key1_simple': 1}],
+            list[Annotated[_FrozenModel, 'm']],
+            [_FrozenModel(key1_simple=1)],
+        ),
+        ([[1]], Annotated[list[Annotated[list[int], 'i']], 'o'], [[1]]),
+    ],
+)
+def test_annotated_behaves_like_inner_type(value, annotation, expected):
+  result = convert_if_exist_pydantic_model(
+      value, annotation, 'param_name', 'func_name'
+  )
+  assert type(result) is type(expected)
+  assert result == expected
+  if isinstance(expected, list):
+    assert [type(r) for r in result] == [type(e) for e in expected]
+
+
+@pytest.mark.parametrize(
+    'value, annotation',
+    [
+        ('abc', Annotated[int, 'n']),
+        ('abc', Annotated[set[str], 'z']),
+        ('c', Annotated[Literal['a', 'b'], 'x']),
+        ({'key1_simple': 'x'}, Annotated[_FrozenModel, 'm']),
+        (['x'], list[Annotated[int, 'n']]),
+        ({'k': 'x'}, dict[str, Annotated[float, 'f']]),
+        (5, Optional[Annotated[list[str], 'q']]),
+        ('abc', Annotated[int, 'n'] | None),
+    ],
+)
+def test_annotated_rejects_like_inner_type(value, annotation):
+  with pytest.raises(errors.UnknownFunctionCallArgumentError):
+    convert_if_exist_pydantic_model(
+        value, annotation, 'param_name', 'func_name'
     )
