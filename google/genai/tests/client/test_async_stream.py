@@ -1201,3 +1201,59 @@ async def test_aiohttp_stream_invalid_utf8_is_replaced():
   assert results == ['{"t": "\ufffd"}']
   mock_resp.release.assert_called_once()
 # pylint: enable=protected-access
+
+
+
+@pytest.mark.asyncio
+async def test_generate_content_stream_aclosing_closes_http_response() -> None:
+  import contextlib
+  from typing import Any, AsyncIterator, cast
+  if api_client._get_http_client_backend() == 'httpx2':
+    import httpx2 as httpx
+  else:
+    import httpx  # type: ignore[no-redef]
+  from ... import Client
+
+  closed = 0
+
+  class SlowStream(httpx.AsyncByteStream):
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+      yield (
+          b'data: {"candidates":[{"content":{"parts":[{"text":"hi"}],'
+          b'"role":"model"}}]}\n\n'
+      )
+      yield (
+          b'data: {"candidates":[{"content":{"parts":[{"text":"there"}],'
+          b'"role":"model"}}]}\n\n'
+      )
+      await asyncio.Event().wait()
+
+    async def aclose(self) -> None:
+      nonlocal closed
+      closed += 1
+
+  class FakeTransport(httpx.AsyncBaseTransport):
+
+    async def handle_async_request(self, req: Any) -> Any:
+      return httpx.Response(
+          200,
+          headers={'content-type': 'text/event-stream'},
+          stream=SlowStream(),
+      )
+
+  client = Client(
+      api_key='not-a-real-key',
+      http_options={'async_client_args': {'transport': FakeTransport()}},
+  )
+  gen = await client.aio.models.generate_content_stream(
+      model='gemini-2.0-flash', contents='hi'
+  )
+  got = []
+  async with contextlib.aclosing(cast(Any, gen)) as g:
+    async for chunk in g:
+      got.append(chunk.text)
+      break
+
+  assert got == ['hi']
+  assert closed == 1
