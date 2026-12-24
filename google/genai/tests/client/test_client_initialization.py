@@ -18,6 +18,7 @@
 
 import asyncio
 import concurrent.futures
+import inspect
 import logging
 import os
 import ssl
@@ -2074,6 +2075,165 @@ async def test_async_mtls_uses_refreshable_credentials(monkeypatch):
     assert passed_creds.valid == True
     mock_creds.expired = True
     assert passed_creds.valid == False
+
+
+@requires_aiohttp
+@pytest.mark.asyncio
+async def test_refreshable_async_credentials_refresh_forces_refresh_when_unexpired(
+    monkeypatch,
+):
+  """Tests that refresh() calls refresh_auth even when credentials are unexpired."""
+  mock_session = mock.MagicMock()
+  mock_auth_aio = mock.MagicMock()
+  monkeypatch.setitem(sys.modules, "google.auth.aio", mock_auth_aio)
+  monkeypatch.setitem(
+      sys.modules, "google.auth.aio.credentials", mock_auth_aio.credentials
+  )
+  monkeypatch.setitem(
+      sys.modules, "google.auth.aio.transport", mock_auth_aio.transport
+  )
+  monkeypatch.setitem(
+      sys.modules,
+      "google.auth.aio.transport.sessions",
+      mock_auth_aio.transport.sessions,
+  )
+  mock_auth_aio.transport.sessions.AsyncAuthorizedSession = mock_session
+  mock_auth_aio.credentials.Credentials = object
+
+  mock_creds = mock.MagicMock()
+  mock_creds.expired = False
+  mock_creds.token = "initial-token"
+  mock_creds.quota_project_id = None
+
+  def _do_refresh(unused_request):
+    mock_creds.token = "refreshed-token"
+
+  mock_creds.refresh.side_effect = _do_refresh
+
+  client = Client(
+      vertexai=True, project="fake-project", credentials=mock_creds
+  )
+
+  with mock.patch.object(
+      client._api_client, "_use_google_auth_async", return_value=True
+  ):
+    await client._api_client._get_aiohttp_session()
+
+  passed_creds = mock_session.call_args[0][0]
+  await passed_creds.refresh(mock.MagicMock())
+
+  assert mock_creds.refresh.call_count == 1
+  assert mock_creds.token == "refreshed-token"
+
+
+@requires_aiohttp
+@pytest.mark.asyncio
+async def test_refreshable_async_credentials_refresh_loads_credentials_when_none(
+    monkeypatch,
+):
+  """Tests that refresh() loads credentials via load_auth when unset."""
+  mock_session = mock.MagicMock()
+  mock_auth_aio = mock.MagicMock()
+  monkeypatch.setitem(sys.modules, "google.auth.aio", mock_auth_aio)
+  monkeypatch.setitem(
+      sys.modules, "google.auth.aio.credentials", mock_auth_aio.credentials
+  )
+  monkeypatch.setitem(
+      sys.modules, "google.auth.aio.transport", mock_auth_aio.transport
+  )
+  monkeypatch.setitem(
+      sys.modules,
+      "google.auth.aio.transport.sessions",
+      mock_auth_aio.transport.sessions,
+  )
+  mock_auth_aio.transport.sessions.AsyncAuthorizedSession = mock_session
+  mock_auth_aio.credentials.Credentials = object
+
+  mock_creds = mock.MagicMock()
+  mock_creds.expired = False
+  mock_creds.token = "loaded-token"
+  mock_creds.quota_project_id = None
+  monkeypatch.setattr(
+      google.auth, "default", lambda scopes=None: (mock_creds, "loaded-project")
+  )
+
+  client = Client(vertexai=True, project="fake-project")
+  client._api_client._credentials = None
+  client._api_client.project = None
+
+  with mock.patch.object(
+      client._api_client, "_use_google_auth_async", return_value=True
+  ):
+    await client._api_client._get_aiohttp_session()
+
+  passed_creds = mock_session.call_args[0][0]
+  await passed_creds.refresh(mock.MagicMock())
+
+  assert client._api_client._credentials is mock_creds
+  assert client._api_client.project == "loaded-project"
+  assert mock_creds.refresh.call_count == 1
+
+
+@requires_aiohttp
+@pytest.mark.asyncio
+async def test_async_authorized_session_401_invokes_refresh_and_retries():
+  """Tests that AsyncAuthorizedSession 401 recovery refreshes and retries."""
+  sessions_mod = pytest.importorskip("google.auth.aio.transport.sessions")
+  async_authorized_session_cls = sessions_mod.AsyncAuthorizedSession
+
+  mock_creds = mock.MagicMock()
+  mock_creds.expired = False
+  mock_creds.token = "initial-token"
+  mock_creds.quota_project_id = None
+
+  def _do_refresh(unused_request):
+    mock_creds.token = "refreshed-token"
+
+  mock_creds.refresh.side_effect = _do_refresh
+
+  client = Client(
+      vertexai=True, project="fake-project", credentials=mock_creds
+  )
+
+  with mock.patch.object(
+      client._api_client, "_use_google_auth_async", return_value=True
+  ):
+    session = await client._api_client._get_aiohttp_session()
+
+  assert isinstance(session, async_authorized_session_cls)
+  orig_auth_request = session._auth_request
+  resp_401 = mock.MagicMock(
+      status_code=401, headers={}, close=mock.AsyncMock()
+  )
+  resp_200 = mock.MagicMock(
+      status_code=200, headers={}, close=mock.AsyncMock()
+  )
+  mock_auth_request = mock.AsyncMock(side_effect=[resp_401, resp_200])
+  session._auth_request = mock_auth_request
+
+  try:
+    if not hasattr(session, "_refresh_counter"):
+      pytest.skip("google-auth < 2.59 lacks AsyncAuthorizedSession 401 refresh")
+    response = await session.request(
+        "POST", "https://us-central1-aiplatform.googleapis.com/v1/models"
+    )
+    assert response.status_code == 200
+    assert mock_auth_request.call_count == 2
+    assert mock_creds.refresh.call_count == 1
+    assert (
+        mock_auth_request.call_args_list[0].args[3]["Authorization"]
+        == "Bearer initial-token"
+    )
+    assert (
+        mock_auth_request.call_args_list[1].args[3]["Authorization"]
+        == "Bearer refreshed-token"
+    )
+  finally:
+    if hasattr(orig_auth_request, "close"):
+      res = orig_auth_request.close()
+      if inspect.isawaitable(res):
+        await res
+    await session.close()
 
 
 def _run_on_fresh_loops(coro_fn, count):
