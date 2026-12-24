@@ -4288,3 +4288,122 @@ async def test_async_models_max_tokens_on_resumed_hop_stops_and_returns_token(
     last = chunks[-1].candidates[0]
     assert last.finish_reason == types.FinishReason.MAX_TOKENS
     assert last.continuation_token == b'tok_hop2_max_tokens'
+
+
+def test_merge_candidates_clears_terminal_state_on_preserved_leftover_candidate():
+  """A candidate preserved because the final hop returned fewer candidates clears terminal hop state."""
+  prev_candidates = [
+      types.Candidate(
+          index=0,
+          content=types.Content(
+              role='model', parts=[types.Part(text='prev-0')]
+          ),
+          finish_reason=types.FinishReason.STOP,
+          finish_message='Prev hop finished',
+          continuation_token=b'tok-A',
+      ),
+      types.Candidate(
+          index=1,
+          content=types.Content(
+              role='model', parts=[types.Part(text='prev-1')]
+          ),
+          finish_reason=types.FinishReason.STOP,
+          finish_message='Prev hop finished',
+          continuation_token=b'tok-B',
+          grounding_metadata=types.GroundingMetadata(
+              web_search_queries=['prev-1-query']
+          ),
+      ),
+  ]
+  curr_candidates = [
+      types.Candidate(
+          index=0,
+          content=types.Content(
+              role='model', parts=[types.Part(text='curr-0')]
+          ),
+          finish_reason=types.FinishReason.STOP,
+          continuation_token=None,
+      ),
+  ]
+
+  merged_cands = _extra_utils.merge_candidates(
+      prev_candidates, curr_candidates
+  )
+
+  assert len(merged_cands) == 2
+  assert merged_cands[0].index == 0
+  assert merged_cands[0].finish_reason == types.FinishReason.STOP
+  assert merged_cands[0].continuation_token is None
+  assert merged_cands[0].finish_message is None
+  assert merged_cands[0].content.parts == [
+      types.Part(text='prev-0'),
+      types.Part(text='curr-0'),
+  ]
+  assert merged_cands[1].index == 1
+  assert merged_cands[1].continuation_token is None
+  assert merged_cands[1].finish_reason is None
+  assert merged_cands[1].finish_message is None
+  assert merged_cands[1].content == types.Content(
+      role='model', parts=[types.Part(text='prev-1')]
+  )
+  assert merged_cands[1].grounding_metadata == types.GroundingMetadata(
+      web_search_queries=['prev-1-query']
+  )
+
+
+def test_merge_continuation_responses_clears_terminal_state_on_preserved_leftover_candidate():
+  """merge_continuation_responses clears terminal state on candidates preserved from an earlier hop."""
+  hop1 = types.GenerateContentResponse(
+      candidates=[
+          types.Candidate(
+              index=0,
+              content=types.Content(
+                  role='model', parts=[types.Part(text='prev-0')]
+              ),
+              finish_reason=types.FinishReason.STOP,
+              finish_message='Prev hop finished',
+              continuation_token=b'tok-A',
+          ),
+          types.Candidate(
+              index=1,
+              content=types.Content(
+                  role='model', parts=[types.Part(text='prev-1')]
+              ),
+              finish_reason=types.FinishReason.STOP,
+              finish_message='Prev hop finished',
+              continuation_token=b'tok-B',
+          ),
+      ],
+  )
+  hop2 = types.GenerateContentResponse(
+      candidates=[
+          types.Candidate(
+              index=0,
+              content=types.Content(
+                  role='model', parts=[types.Part(text='curr-0')]
+              ),
+              finish_reason=types.FinishReason.STOP,
+              continuation_token=None,
+          ),
+      ],
+  )
+
+  merged = _extra_utils.merge_continuation_responses([hop1, hop2])
+
+  assert merged.candidates is not None
+  assert len(merged.candidates) == 2
+  assert merged.candidates[0].index == 0
+  assert merged.candidates[0].finish_reason == types.FinishReason.STOP
+  assert merged.candidates[0].continuation_token is None
+  assert merged.candidates[0].finish_message is None
+  assert merged.candidates[0].content.parts == [
+      types.Part(text='prev-0'),
+      types.Part(text='curr-0'),
+  ]
+  assert merged.candidates[1].index == 1
+  assert merged.candidates[1].continuation_token is None
+  assert merged.candidates[1].finish_reason is None
+  assert merged.candidates[1].finish_message is None
+  assert merged.candidates[1].content == types.Content(
+      role='model', parts=[types.Part(text='prev-1')]
+  )
