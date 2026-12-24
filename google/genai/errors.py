@@ -264,10 +264,19 @@ class APIError(Exception):
             return
           try:
             response_json = await unwrapped_response.json()
-          except aiohttp.client_exceptions.ContentTypeError:
-            message = await unwrapped_response.text()
+          except (
+              aiohttp.client_exceptions.ContentTypeError,
+              json.decoder.JSONDecodeError,
+              UnicodeDecodeError,
+          ):
+            message = await unwrapped_response.text(errors='replace')
             response_json = {
                 'message': message,
+                'status': unwrapped_response.reason,
+            }
+          if response_json is None:
+            response_json = {
+                'message': '',
                 'status': unwrapped_response.reason,
             }
           status_code = unwrapped_response.status
