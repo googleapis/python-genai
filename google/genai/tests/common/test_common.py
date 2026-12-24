@@ -771,6 +771,326 @@ def test_move_value_by_path():
   assert data == expected
 
 
+class _ExtraFieldsModel(_common.BaseModel):
+  model_config = pydantic.ConfigDict(extra="allow")
+
+  name: Optional[str] = None
+
+
+class _CaseInsensitiveDict(dict):
+
+  def __contains__(self, key):
+    return super().__contains__(key.lower())
+
+  def __getitem__(self, key):
+    return super().__getitem__(key.lower())
+
+
+_ROWS = {"rows": [{"id": 1, "tag": {"k": "x"}}, {"id": 2}, {}]}
+
+
+@pytest.mark.parametrize(
+    "data, keys, default_value, expected",
+    [
+        pytest.param({"a": 1}, ["a"], None, 1, id="dict_key"),
+        pytest.param({"a": 0}, ["a"], "d", 0, id="dict_falsy_value"),
+        pytest.param({"a": None}, ["a"], "d", None, id="dict_none_value"),
+        pytest.param({"a": 1}, ["b"], None, None, id="dict_missing_key"),
+        pytest.param({"a": 1}, ["b"], "d", "d", id="dict_missing_key_default"),
+        pytest.param(
+            {"a": {"b": {"c": 3}}}, ["a", "b", "c"], None, 3, id="nested"
+        ),
+        pytest.param(
+            {"a": {"b": 2}}, ["a", "x", "c"], "d", "d", id="nested_missing"
+        ),
+        pytest.param({"a": {}}, ["a", "b"], "d", "d", id="nested_empty_parent"),
+        pytest.param({"a": 1}, [], "d", {"a": 1}, id="no_keys"),
+        pytest.param({"a": 1}, ["_self"], "d", {"a": 1}, id="self"),
+        pytest.param({}, ["_self"], "d", {}, id="self_empty_dict"),
+        pytest.param(None, ["_self"], "d", None, id="self_none"),
+        pytest.param(
+            {"_self": {"a": 1}}, ["_self", "a"], "d", 1, id="self_as_key"
+        ),
+        pytest.param(
+            {"a": {"_self": 1}}, ["a", "_self"], "d", 1, id="nested_self"
+        ),
+        pytest.param(None, ["a"], "d", "d", id="none_data"),
+        pytest.param({}, ["a"], "d", "d", id="empty_dict"),
+        pytest.param([], ["a"], "d", "d", id="empty_list"),
+        pytest.param(0, ["a"], "d", "d", id="zero"),
+        pytest.param(_ROWS, ["rows[]", "id"], "d", [1, 2, "d"], id="array"),
+        pytest.param(
+            _ROWS,
+            ["rows[]", "tag", "k"],
+            None,
+            ["x", None, None],
+            id="array_nested",
+        ),
+        pytest.param(_ROWS, ["rows[]"], "d", _ROWS["rows"], id="array_items"),
+        pytest.param(
+            _ROWS, ["rows[]", "_self"], "d", _ROWS["rows"], id="array_self"
+        ),
+        pytest.param({"rows": []}, ["rows[]", "id"], "d", [], id="array_empty"),
+        pytest.param({"a": 1}, ["rows[]", "id"], "d", "d", id="array_missing"),
+        pytest.param(
+            {"a": {"rows": [{"id": 1}]}},
+            ["a", "rows[]", "id"],
+            None,
+            [1],
+            id="array_under_key",
+        ),
+        pytest.param(
+            {"a": [{"b": [{"c": 1}, {"c": 2}]}, {"b": [{"c": 3}]}]},
+            ["a[]", "b[]", "c"],
+            None,
+            [[1, 2], [3]],
+            id="array_in_array",
+        ),
+        pytest.param(_ROWS, ["rows[0]", "id"], "d", 1, id="first"),
+        pytest.param(
+            _ROWS, ["rows[0]", "tag", "k"], "d", "x", id="first_nested"
+        ),
+        pytest.param(
+            _ROWS, ["rows[0]"], "d", _ROWS["rows"][0], id="first_item"
+        ),
+        pytest.param(_ROWS, ["rows[0]", "x"], "d", "d", id="first_missing_key"),
+        pytest.param(
+            {"rows": []}, ["rows[0]", "id"], "d", "d", id="first_empty"
+        ),
+        pytest.param({"a": 1}, ["rows[0]", "id"], "d", "d", id="first_missing"),
+        pytest.param({"a[1]": 5}, ["a[1]"], "d", 5, id="other_index_is_a_key"),
+        pytest.param(
+            collections.OrderedDict(a={"b": 1}),
+            ["a", "b"],
+            None,
+            1,
+            id="ordered_dict",
+        ),
+        pytest.param(
+            _CaseInsensitiveDict(a={"b": 1}),
+            ["A", "b"],
+            None,
+            1,
+            id="dict_subclass_lookup",
+        ),
+        pytest.param(
+            _CaseInsensitiveDict(a=[{"b": 1}]),
+            ["A[]", "b"],
+            None,
+            [1],
+            id="dict_subclass_array",
+        ),
+        pytest.param(
+            collections.UserDict(a={"b": 1}),
+            ["a", "b"],
+            None,
+            1,
+            id="mapping_key",
+        ),
+        pytest.param(
+            collections.UserDict(a=1),
+            ["b"],
+            "d",
+            "d",
+            id="mapping_missing_key",
+        ),
+        pytest.param(
+            SimpleModel(name="n", value=0), ["name"], "d", "n", id="model_field"
+        ),
+        pytest.param(
+            SimpleModel(name="n", value=0),
+            ["value"],
+            "d",
+            0,
+            id="model_falsy_field",
+        ),
+        pytest.param(
+            SimpleModel(name="n", value=0),
+            ["none_field"],
+            "d",
+            None,
+            id="model_none_field",
+        ),
+        pytest.param(
+            SimpleModel(name="n", value=0),
+            ["missing"],
+            "d",
+            "d",
+            id="model_missing_field",
+        ),
+        pytest.param(
+            Chain(id=1, child=Chain(id=2)),
+            ["child", "id"],
+            None,
+            2,
+            id="model_nested",
+        ),
+        pytest.param(
+            Chain(id=1), ["child", "id"], "d", "d", id="model_nested_none"
+        ),
+        pytest.param(
+            {"a": Chain(id=1, child=Chain(id=2))},
+            ["a", "child", "id"],
+            None,
+            2,
+            id="model_in_dict",
+        ),
+        pytest.param(
+            _ExtraFieldsModel(name="n", other={"k": 1}),
+            ["other", "k"],
+            None,
+            1,
+            id="model_extra_field",
+        ),
+        pytest.param(
+            _ExtraFieldsModel(name="n"),
+            ["other"],
+            "d",
+            "d",
+            id="model_extra_field_missing",
+        ),
+        pytest.param(
+            Tree(id=1, children=[Tree(id=2)]),
+            ["children[]", "id"],
+            "d",
+            "d",
+            id="model_array_is_default",
+        ),
+        pytest.param(
+            Tree(id=1, children=[Tree(id=2)]),
+            ["children[0]", "id"],
+            "d",
+            "d",
+            id="model_first_is_default",
+        ),
+        pytest.param(
+            {"a": [Tree(id=1), Tree(id=2)]},
+            ["a[]", "id"],
+            None,
+            [1, 2],
+            id="models_in_array",
+        ),
+    ],
+)
+def test_get_value_by_path(data, keys, default_value, expected):
+  """Reads keys, arrays and defaults from dicts, mappings and models."""
+  actual = _common.get_value_by_path(data, keys, default_value=default_value)
+
+  assert actual == expected
+  assert type(actual) is type(expected)
+
+
+def test_get_value_by_path_default_value_defaults_to_none():
+  assert _common.get_value_by_path({"a": 1}, ["b"]) is None
+
+
+def test_get_value_by_path_returns_the_stored_object():
+  inner = {"b": 1}
+  model = Chain(id=1, child=Chain(id=2))
+
+  assert _common.get_value_by_path({"a": inner}, ["a"]) is inner
+  assert _common.get_value_by_path(model, ["child"]) is model.child
+  assert _common.get_value_by_path(model, ["_self"]) is model
+
+
+def test_get_value_by_path_does_not_add_keys_to_defaultdict():
+  data = collections.defaultdict(dict, a=1)
+
+  assert _common.get_value_by_path(data, ["b", "c"], default_value="d") == "d"
+  assert list(data) == ["a"]
+
+
+def test_get_value_by_path_reads_model_without_iterating_it():
+  """A model field is read by attribute, never by iterating the model."""
+
+  class NotIterable(_common.BaseModel):
+    name: Optional[str] = None
+
+    def __iter__(self):
+      raise AssertionError("model was iterated")
+
+  model = NotIterable(name="n")
+
+  assert _common.get_value_by_path(model, ["name"]) == "n"
+  assert _common.get_value_by_path({"a": model}, ["a", "name"]) == "n"
+  assert _common.get_value_by_path(model, ["missing"], default_value="d") == "d"
+
+
+def test_get_value_by_path_reads_model_by_attribute_not_by_item():
+
+  class ItemModel(_common.BaseModel):
+    name: Optional[str] = "attr"
+
+    def __contains__(self, key):
+      return key == "name"
+
+    def __getitem__(self, key):
+      return "item"
+
+  assert _common.get_value_by_path(ItemModel(), ["name"]) == "attr"
+
+
+def test_get_value_by_path_reads_model_attribute_once():
+  reads = []
+
+  class CountsReads(_common.BaseModel):
+
+    @property
+    def computed(self):
+      reads.append(1)
+      return "value"
+
+  assert _common.get_value_by_path(CountsReads(), ["computed"]) == "value"
+  assert reads == [1]
+
+
+def test_get_value_by_path_does_not_read_non_sdk_pydantic_model():
+
+  class Plain(pydantic.BaseModel):
+    name: Optional[str] = "n"
+
+  assert _common.get_value_by_path(Plain(), ["name"], default_value="d") == "d"
+
+
+def test_get_value_by_path_property_attribute_error_is_default():
+
+  class Raises(_common.BaseModel):
+
+    @property
+    def computed(self):
+      raise AttributeError("missing")
+
+  actual = _common.get_value_by_path(Raises(), ["computed"], default_value="d")
+
+  assert actual == "d"
+
+
+def test_get_value_by_path_property_error_propagates():
+
+  class Raises(_common.BaseModel):
+
+    @property
+    def computed(self):
+      raise ValueError("boom")
+
+  with pytest.raises(ValueError):
+    _common.get_value_by_path(Raises(), ["computed"])
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        pytest.param("abc", id="str"),
+        pytest.param(["a"], id="list"),
+        pytest.param(5, id="int"),
+        pytest.param(object(), id="object"),
+    ],
+)
+def test_get_value_by_path_non_mapping_raises_type_error(data):
+  with pytest.raises(TypeError):
+    _common.get_value_by_path(data, ["a"])
+
+
 def test_check_field_type_mismatches_no_warning_for_correct_types(caplog):
   """Test that no warning is logged when types match."""
 
