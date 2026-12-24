@@ -989,6 +989,27 @@ def test_merge_continuation_responses_replaces_stale_hop_parsed():
   assert merged.parsed == {'title': 'Long Odyssey'}
 
 
+def test_merge_candidates_avg_logprobs_weighted_by_token_count():
+  """Merged avg_logprobs is the token_count-weighted mean of the hops."""
+  hop1 = types.Candidate(avg_logprobs=-0.1, token_count=300)
+  hop2 = types.Candidate(avg_logprobs=-2.0, token_count=100)
+
+  merged = _extra_utils.merge_pydantic_models(hop1, hop2)
+
+  assert merged.token_count == 400
+  assert merged.avg_logprobs == pytest.approx(-0.575)
+
+
+def test_merge_candidates_avg_logprobs_none_without_token_count():
+  """A hop without token_count leaves the merged avg_logprobs unknown."""
+  hop1 = types.Candidate(avg_logprobs=-0.1, token_count=300)
+  hop2 = types.Candidate(avg_logprobs=-0.5, token_count=None)
+
+  merged = _extra_utils.merge_pydantic_models(hop1, hop2)
+
+  assert merged.avg_logprobs is None
+
+
 def test_models_generate_content_continuation_with_parsed_hop(
     mock_api_client,
 ):
