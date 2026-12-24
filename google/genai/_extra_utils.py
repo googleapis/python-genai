@@ -25,7 +25,7 @@ import mimetypes
 import os
 import sys
 import typing
-from typing import Any, Callable, Dict, Optional, Type, TypeVar, Union, get_args, get_origin
+from typing import Annotated, Any, Callable, Dict, Literal, Optional, Type, TypeVar, Union, get_args, get_origin
 import uuid
 
 import pydantic
@@ -236,7 +236,15 @@ def convert_number_values_for_function_call_args(
   return args
 
 
+def _unwrap_annotated(annotation: Any) -> Any:
+  """Returns T for typing.Annotated[T, ...]; its metadata does not change the type."""
+  while get_origin(annotation) is Annotated:
+    annotation = get_args(annotation)[0]
+  return annotation
+
+
 def is_annotation_pydantic_model(annotation: Any) -> bool:
+  annotation = _unwrap_annotated(annotation)
   try:
     return inspect.isclass(annotation) and issubclass(
         annotation, pydantic.BaseModel
@@ -273,9 +281,33 @@ def _convert_string_encoded_value(
     ) from e
 
 
+# JSON has no set or tuple, so the model sends these containers as arrays.
+_ARRAY_ENCODED_ORIGINS = (set, frozenset, tuple)
+
+
+def _value_matches_annotation(value: Any, annotation: Any) -> bool:
+  """isinstance() that also accepts Any, Literal and parameterized generics.
+
+  isinstance() raises TypeError for typing.Any, Literal[...] and parameterized
+  generics such as set[str], so every annotation check goes through here.
+  """
+  annotation = _unwrap_annotated(annotation)
+  if annotation is Any:
+    return True
+  origin = get_origin(annotation)
+  if origin is Literal:
+    return value in get_args(annotation)
+  if origin is not None:
+    return isinstance(value, origin) or (
+        origin in _ARRAY_ENCODED_ORIGINS and isinstance(value, list)
+    )
+  return isinstance(value, annotation)
+
+
 def convert_if_exist_pydantic_model(
     value: Any, annotation: Any, param_name: str, func_name: str
 ) -> Any:
+  annotation = _unwrap_annotated(annotation)
   if isinstance(value, dict) and is_annotation_pydantic_model(annotation):
     try:
       return annotation(**value)
@@ -298,6 +330,35 @@ def convert_if_exist_pydantic_model(
         k: convert_if_exist_pydantic_model(v, value_type, param_name, func_name)
         for k, v in value.items()
     }
+  origin = get_origin(annotation)
+  if origin in _ARRAY_ENCODED_ORIGINS and isinstance(
+      value, (list, tuple, set, frozenset)
+  ):
+    item_types = get_args(annotation)
+    if origin is tuple and item_types and item_types[-1] is not Ellipsis:
+      # Fixed-length tuple such as tuple[int, str].
+      if len(value) != len(item_types):
+        raise errors.UnknownFunctionCallArgumentError(
+            f'Failed to parse parameter {param_name} for function'
+            f' {func_name} from function call part because function call'
+            f' argument value {value} has {len(value)} items but parameter'
+            f' annotation {annotation} expects {len(item_types)}.'
+        )
+    else:
+      item_types = (item_types[0] if item_types else Any,) * len(value)
+    items = [
+        convert_if_exist_pydantic_model(item, item_type, param_name, func_name)
+        for item, item_type in zip(value, item_types)
+    ]
+    try:
+      return origin(items)
+    except TypeError as e:  # e.g. unhashable items for a set
+      raise errors.UnknownFunctionCallArgumentError(
+          f'Failed to parse parameter {param_name} for function'
+          f' {func_name} from function call part because function call'
+          f' argument value {value} cannot be converted to parameter'
+          f' annotation {annotation}, due to error {e}'
+      ) from e
   # example 1: typing.Union[int, float]
   # example 2: int | float equivalent to UnionType[int, float]
   if get_origin(annotation) in (Union, UnionType):
@@ -312,7 +373,7 @@ def convert_if_exist_pydantic_model(
           continue
       if (
           (get_args(arg) and get_origin(arg) is list)
-          or isinstance(value, arg)
+          or _value_matches_annotation(value, arg)
           or (isinstance(value, dict) and is_annotation_pydantic_model(arg))
       ):
         try:
@@ -338,7 +399,7 @@ def convert_if_exist_pydantic_model(
   # float. see convert_number_values_for_function_call_args function for context
   if isinstance(value, int) and annotation is float:
     return value
-  if not isinstance(value, annotation):
+  if not _value_matches_annotation(value, annotation):
     raise errors.UnknownFunctionCallArgumentError(
         f'Failed to parse parameter {param_name} for function {func_name} from'
         f' function call part because function call argument value {value} is'
