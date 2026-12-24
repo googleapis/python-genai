@@ -466,3 +466,19 @@ def test_json_schema_logs_only_once(caplog):
   assert json_schema3.type == types_module.JSONSchemaType('object')
 
   types_module._json_schema_warning_logged = False
+
+
+def test_nullable_false_does_not_allow_null():
+  schema = types.Schema(type=types.Type.STRING, nullable=False)
+  json_schema = schema.json_schema
+  assert json_schema.type == types.JSONSchemaType.STRING
+
+  schema_no_type = types.Schema(nullable=False)
+  assert schema_no_type.json_schema.type is None
+
+  schema_nullable_true = types.Schema(type=types.Type.STRING, nullable=True)
+  assert isinstance(schema_nullable_true.json_schema.type, list)
+  assert set(schema_nullable_true.json_schema.type) == {
+      types.JSONSchemaType.STRING,
+      types.JSONSchemaType.NULL,
+  }
