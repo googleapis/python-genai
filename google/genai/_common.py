@@ -777,6 +777,8 @@ class CaseInSensitiveEnum(str, enum.Enum):
 
   @classmethod
   def _missing_(cls, value: Any) -> Any:
+    if not isinstance(value, str):
+      return None
     try:
       return cls[value.upper()]  # Try to access directly with uppercase
     except KeyError:
@@ -794,7 +796,7 @@ class CaseInSensitiveEnum(str, enum.Enum):
         except:
           return None
 
-
+        
 def timestamped_unique_name() -> str:
   """Composes a timestamped unique name.
 
