@@ -77,7 +77,8 @@ def test_one_client_per_loop(client_cls, httpx_module):
 
   assert first is second
   assert third is not first
-  assert type(first) is httpx_module.AsyncClient
+  assert type(first) is client_cls._inner_client_cls
+  assert isinstance(first, httpx_module.AsyncClient)
 
 
 def test_aclose_closes_client_for_current_loop(client_cls):
