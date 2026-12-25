@@ -316,6 +316,20 @@ def test_content_text_part_list():
   ]
 
 
+def test_content_dict_in_mixed_list():
+  assert t.t_contents(
+      [
+          'first',
+          {'role': 'model', 'parts': [{'text': 'mid'}]},
+          'second',
+      ],
+  ) == [
+      types.UserContent(parts=[types.Part(text='first')]),
+      types.Content(role='model', parts=[types.Part(text='mid')]),
+      types.UserContent(parts=[types.Part(text='second')]),
+  ]
+
+
 def test_list_of_text_part_list():
   contents = [
       'question1',
