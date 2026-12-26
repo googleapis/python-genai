@@ -238,3 +238,61 @@ async def test_async_upload_fd_error_aiohttp(client: api_client.BaseApiClient):
     )
   assert mock_aiohttp_session.request.call_count == 2
 
+
+def test_upload_fd_503_then_400_preserves_503(client: api_client.BaseApiClient):
+  err_503 = json.dumps({
+      "error": {"code": 503, "message": "Service unavailable", "status": "UNAVAILABLE"}
+  }).encode('utf-8')
+  err_400 = json.dumps({
+      "error": {"code": 400, "message": "Upload has already been terminated", "status": "INVALID_ARGUMENT"}
+  }).encode('utf-8')
+
+  mock_httpx_client = mock.MagicMock(spec=httpx.Client)
+  mock_httpx_client.request.side_effect = [
+      _httpx_response(503, content=err_503),
+      _httpx_response(400, content=err_400),
+  ]
+  client._httpx_client = mock_httpx_client
+
+  with mock.patch('time.sleep'), \
+       pytest.raises(errors.ServerError, match='Service unavailable'), \
+       io.BytesIO(b"test") as f:
+    client._upload_fd(
+        f,
+        "http://fake/upload",
+        4,
+        http_options=types.HttpOptions(),
+    )
+  assert mock_httpx_client.request.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_async_upload_fd_503_then_400_preserves_503_httpx(
+    client: api_client.BaseApiClient,
+):
+  err_503 = json.dumps({
+      "error": {"code": 503, "message": "Service unavailable", "status": "UNAVAILABLE"}
+  }).encode('utf-8')
+  err_400 = json.dumps({
+      "error": {"code": 400, "message": "Upload has already been terminated", "status": "INVALID_ARGUMENT"}
+  }).encode('utf-8')
+
+  mock_async_httpx_client = mock.MagicMock(spec=httpx.AsyncClient)
+  mock_async_httpx_client.request = mock.AsyncMock(side_effect=[
+      _httpx_response(503, content=err_503),
+      _httpx_response(400, content=err_400),
+  ])
+  client._async_httpx_client = mock_async_httpx_client
+
+  with mock.patch.object(client, '_use_aiohttp', return_value=False), \
+       mock.patch('asyncio.sleep', new=mock.AsyncMock()), \
+       pytest.raises(errors.ServerError, match='Service unavailable'), \
+       io.BytesIO(b"test") as f:
+    await client._async_upload_fd(
+        f,
+        "http://fake/upload",
+        4,
+        http_options=types.HttpOptions(),
+    )
+  assert mock_async_httpx_client.request.call_count == 2
+
