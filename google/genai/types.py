@@ -19993,7 +19993,7 @@ class EmbeddingsBatchJobSourceDict(TypedDict, total=False):
 
 
 EmbeddingsBatchJobSourceOrDict = Union[
-    EmbeddingsBatchJobSource, EmbeddingsBatchJobSourceDict
+    str, EmbeddingsBatchJobSource, EmbeddingsBatchJobSourceDict
 ]
 
 

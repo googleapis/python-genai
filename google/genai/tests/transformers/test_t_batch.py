@@ -84,6 +84,22 @@ class TestBatchJobSource:
     with pytest.raises(ValueError, match='Unsupported source'):
       t.t_batch_job_source(mldev_client, 'invalid-path')
 
+  # Test cases for src as str (embeddings)
+  def test_embedding_batch_job_source_str(self, mldev_client):
+    result = t.t_embedding_batch_job_source(
+        mldev_client, 'files/my_embedding_input'
+    )
+    expected = types.EmbeddingsBatchJobSource(
+        file_name='files/my_embedding_input'
+    )
+    assert result == expected
+
+  def test_embedding_batch_job_source_str_unsupported(self, mldev_client):
+    with pytest.raises(ValueError, match='Unsupported source'):
+      t.t_embedding_batch_job_source(mldev_client, 'http://example.com/data')
+    with pytest.raises(ValueError, match='Unsupported source'):
+      t.t_embedding_batch_job_source(mldev_client, 'invalid-path')
+
   # Test cases for src as list
   def test_batch_job_source_list_empty(self, mldev_client):
     result = t.t_batch_job_source(mldev_client, [])
