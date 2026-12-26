@@ -556,6 +556,21 @@ def test_t_file_name_invalid_rejected(client, invalid_name: str) -> None:
     t.t_file_name(invalid_name)
 
 
+def test_t_file_name_https_without_files_segment(client) -> None:
+  # Regression test for #3612: an https URI with no files/ segment must
+  # raise the branch's ValueError, not IndexError from split('[1]').
+  del client
+  with pytest.raises(ValueError, match='Could not extract file name'):
+    t.t_file_name('https://storage.googleapis.com/bucket/object.mp4')
+  # Control: a files-API URI still extracts its name.
+  assert (
+      t.t_file_name(
+          'https://generativelanguage.googleapis.com/v1beta/files/abc123'
+      )
+      == 'abc123'
+  )
+
+
 def _make_adc_api_client(
     *, token: str = 'adc-token', quota_project_id: str | None = 'quota-proj'
 ) -> BaseApiClient:
