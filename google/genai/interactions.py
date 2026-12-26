@@ -34,6 +34,22 @@ from ._gaos.types.interactions import (
     CreateModelInteractionParam,
 )
 from ._gaos.types.interactions.model import Model as ModelParam
+from ._interactions_errors import (
+    APIConnectionError,
+    APIError,
+    APIResponseValidationError,
+    APIStatusError,
+    APITimeoutError,
+    AuthenticationError,
+    BadRequestError,
+    ConflictError,
+    GeminiNextGenAPIClientError,
+    InternalServerError,
+    NotFoundError,
+    PermissionDeniedError,
+    RateLimitError,
+    UnprocessableEntityError,
+)
 from ._interactions_websocket import (
     APIWebSocketError,
     InteractionWebSocketConnection,
@@ -216,11 +232,20 @@ def __dir__() -> list[str]:
 
 
 __all__ = [
+    "APIConnectionError",
+    "APIError",
+    "APIResponseValidationError",
+    "APIStatusError",
+    "APITimeoutError",
     "APIWebSocketError",
+    "AuthenticationError",
+    "BadRequestError",
+    "ConflictError",
     "CreateAgentInteractionParamsNonStreaming",
     "CreateAgentInteractionParamsStreaming",
     "CreateModelInteractionParamsNonStreaming",
     "CreateModelInteractionParamsStreaming",
+    "GeminiNextGenAPIClientError",
     "InteractionCreateParams",
     "InteractionGetParams",
     "InteractionGetParamsBase",
@@ -228,7 +253,12 @@ __all__ = [
     "InteractionGetParamsStreaming",
     "InteractionWebSocketConnection",
     "InteractionWebSocketConnectionContext",
+    "InternalServerError",
     "ModelParam",
+    "NotFoundError",
+    "PermissionDeniedError",
+    "RateLimitError",
+    "UnprocessableEntityError",
 ]
 # Deprecated names stay in `__all__` so that wildcard imports keep working.
 __all__ = sorted(
