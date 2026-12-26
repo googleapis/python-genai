@@ -415,3 +415,51 @@ def test_from_json_schema_logs_only_once(caplog):
   assert schema3.type == types.Type('OBJECT')
 
   types_module._from_json_schema_warning_logged = False
+
+
+def test_from_json_schema_ref_sibling_description_wins():
+  # Keywords next to a $ref annotate this use of the shared definition and
+  # take precedence over the definition's own fields (issue #3618).
+  schema = types.Schema.from_json_schema(
+      json_schema=types.JSONSchema(
+          type='object',
+          properties={
+              'home': types.JSONSchema(
+                  ref='#/$defs/Addr', description='the home address'
+              ),
+              'work': types.JSONSchema(
+                  ref='#/$defs/Addr', description='the work address'
+              ),
+          },
+          defs={
+              'Addr': types.JSONSchema(
+                  type='object',
+                  description='an address',
+                  properties={'city': types.JSONSchema(type='string')},
+              )
+          },
+      )
+  )
+  assert schema.properties['home'].description == 'the home address'
+  assert schema.properties['work'].description == 'the work address'
+  # The referenced definition's own structure still comes through.
+  assert schema.properties['home'].type == types.Type.OBJECT
+  assert set(schema.properties['home'].properties) == {'city'}
+
+
+def test_from_json_schema_ref_sibling_default_and_title_kept():
+  schema = types.Schema.from_json_schema(
+      json_schema=types.JSONSchema(
+          type='object',
+          properties={
+              'name': types.JSONSchema(
+                  ref='#/$defs/Name', default='zzz', title='My Title'
+              ),
+          },
+          defs={'Name': types.JSONSchema(type='string')},
+      )
+  )
+  name = schema.properties['name']
+  assert name.type == types.Type.STRING
+  assert name.default == 'zzz'
+  assert name.title == 'My Title'
