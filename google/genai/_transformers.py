@@ -1241,6 +1241,8 @@ def t_file_name(
     )
 
   if name.startswith('https://'):
+    if 'files/' not in name:
+      raise ValueError(f'Could not extract file name from URI: {name}')
     suffix = name.split('files/')[1]
     match = re.match('[a-z0-9]+', suffix)
     if match is None:
