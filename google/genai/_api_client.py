@@ -1580,6 +1580,24 @@ class BaseApiClient:
                     self._client._credentials.quota_project_id
                 )
 
+            async def refresh(self, request: Any) -> None:
+              # Always force-refresh the underlying sync credentials (ignoring
+              # `credentials.expired`), e.g. when a 401 occurs after an mTLS
+              # client cert rotation while the cached token is still unexpired.
+              del request
+              async_auth_lock = await self._client._get_async_auth_lock()
+              async with async_auth_lock:
+                if not self._client._credentials:
+                  self._client._credentials, project = await asyncio.to_thread(
+                      load_auth, project=self._client.project
+                  )
+                  if not self._client.project:
+                    self._client.project = project
+                if self._client._credentials:
+                  await asyncio.to_thread(
+                      refresh_auth, self._client._credentials
+                  )
+
             @property
             def valid(self) -> bool:
               if not self._client._credentials:
@@ -1704,7 +1722,7 @@ class BaseApiClient:
             ctx = httpx2.create_ssl_context()
         else:
           ctx = ssl.create_default_context(
-              cafile=os.environ.get('SSL_CERT_FILE', certifi.where()),
+              cafile=os.environ.get('SSL_CERT_FILE') or certifi.where(),
               capath=os.environ.get('SSL_CERT_DIR'),
           )
 
@@ -1780,7 +1798,7 @@ class BaseApiClient:
 
       if ctx is None:
         ctx = ssl.create_default_context(
-            cafile=os.environ.get('SSL_CERT_FILE', certifi.where()),
+            cafile=os.environ.get('SSL_CERT_FILE') or certifi.where(),
             capath=os.environ.get('SSL_CERT_DIR'),
         )
 
@@ -1846,7 +1864,7 @@ class BaseApiClient:
 
       if ctx is None:
         ctx = ssl.create_default_context(
-            cafile=os.environ.get('SSL_CERT_FILE', certifi.where()),
+            cafile=os.environ.get('SSL_CERT_FILE') or certifi.where(),
             capath=os.environ.get('SSL_CERT_DIR'),
         )
 
@@ -2655,6 +2673,14 @@ class BaseApiClient:
         'get', path=path, request_dict={}, http_options=http_options
     )
 
+    # If using proj/location, fetch ADC
+    if self.vertexai and (self.project or self.location) and not self.api_key:
+      http_request.headers['Authorization'] = f'Bearer {self._access_token()}'
+      if self._credentials and self._credentials.quota_project_id:
+        http_request.headers['x-goog-user-project'] = (
+            self._credentials.quota_project_id
+        )
+
     data: Optional[Union[str, bytes]] = None
     if http_request.data:
       if not isinstance(http_request.data, bytes):
@@ -3030,6 +3056,16 @@ class BaseApiClient:
     http_request = self._build_request(
         'get', path=path, request_dict={}, http_options=http_options
     )
+
+    # If using proj/location, fetch ADC
+    if self.vertexai and (self.project or self.location) and not self.api_key:
+      http_request.headers['Authorization'] = (
+          f'Bearer {await self._async_access_token()}'
+      )
+      if self._credentials and self._credentials.quota_project_id:
+        http_request.headers['x-goog-user-project'] = (
+            self._credentials.quota_project_id
+        )
 
     data: Optional[bytes] = None
     if http_request.data:

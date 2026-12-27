@@ -26,6 +26,7 @@ from ..basemodel import (
     current_serialization_methods_dump,
 )
 from .content import Content, ContentParam
+from .inputdeliverymode import InputDeliveryMode
 import pydantic
 from pydantic import model_serializer
 from pydantic.functional_validators import AfterValidator
@@ -43,6 +44,7 @@ class InputEventTypedDict(TypedDict):
     Reuses the existing Content message from content.proto.
     """
     event_type: Literal["input"]
+    mode: NotRequired[InputDeliveryMode]
 
 
 class InputEvent(BaseModel):
@@ -60,6 +62,8 @@ class InputEvent(BaseModel):
         pydantic.Field(alias="event_type"),
     ] = "input"
 
+    mode: Optional[InputDeliveryMode] = None
+
     def model_post_init(self, context: Any, /) -> None:
         self.__pydantic_fields_set__.update(["event_type"])
 
@@ -68,7 +72,7 @@ class InputEvent(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["content"])
+        optional_fields = set(["content", "mode"])
         exclude_none = current_exclude_none()
         by_alias = current_by_alias()
         use_field_names = by_alias is False

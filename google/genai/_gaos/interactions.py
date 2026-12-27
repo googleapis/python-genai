@@ -91,9 +91,11 @@ class Interactions(BaseSDK):
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
+        prompt_cache_key: str = ...,
         response_format: interactions.CreateModelInteractionResponseFormatParam = ...,
         response_mime_type: str = ...,
         response_modalities: List[interactions.ResponseModality] = ...,
@@ -127,6 +129,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -135,6 +138,13 @@ class Interactions(BaseSDK):
             Label values are optional. Label keys must start with a letter.
         :param model: The model that will complete your prompt.\n\nSee [models](https://aistudio.google.com/docs/models) for additional details.
         :param previous_interaction_id: The ID of the previous interaction, if any.
+        :param prompt_cache_key: Input only. Optional routing key to improve prefix cache hit rates across related
+            requests. Requests sharing the same key are steered toward the same
+            serving replica; billing remains governed by the cache TTL guarantee.
+            Maximum length is 64 Unicode code points (exceeding returns
+            `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+            inherited across `previous_interaction_id` turns. Applies to unary, SSE
+            streaming, and `background = true` model interactions.
         :param response_format: Enforces that the generated response is a JSON object that complies with
             the JSON schema specified in this field.
         :param response_mime_type: The mime type of the response. This is required if response_format is set.
@@ -164,9 +174,11 @@ class Interactions(BaseSDK):
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
+        prompt_cache_key: str = ...,
         response_format: interactions.CreateModelInteractionResponseFormatParam = ...,
         response_mime_type: str = ...,
         response_modalities: List[interactions.ResponseModality] = ...,
@@ -200,6 +212,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -208,6 +221,13 @@ class Interactions(BaseSDK):
             Label values are optional. Label keys must start with a letter.
         :param model: The model that will complete your prompt.\n\nSee [models](https://aistudio.google.com/docs/models) for additional details.
         :param previous_interaction_id: The ID of the previous interaction, if any.
+        :param prompt_cache_key: Input only. Optional routing key to improve prefix cache hit rates across related
+            requests. Requests sharing the same key are steered toward the same
+            serving replica; billing remains governed by the cache TTL guarantee.
+            Maximum length is 64 Unicode code points (exceeding returns
+            `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+            inherited across `previous_interaction_id` turns. Applies to unary, SSE
+            streaming, and `background = true` model interactions.
         :param response_format: Enforces that the generated response is a JSON object that complies with
             the JSON schema specified in this field.
         :param response_mime_type: The mime type of the response. This is required if response_format is set.
@@ -391,6 +411,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -399,6 +420,13 @@ class Interactions(BaseSDK):
             Label values are optional. Label keys must start with a letter.
         :param model: The model that will complete your prompt.\n\nSee [models](https://aistudio.google.com/docs/models) for additional details.
         :param previous_interaction_id: The ID of the previous interaction, if any.
+        :param prompt_cache_key: Input only. Optional routing key to improve prefix cache hit rates across related
+            requests. Requests sharing the same key are steered toward the same
+            serving replica; billing remains governed by the cache TTL guarantee.
+            Maximum length is 64 Unicode code points (exceeding returns
+            `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+            inherited across `previous_interaction_id` turns. Applies to unary, SSE
+            streaming, and `background = true` model interactions.
         :param response_format: Enforces that the generated response is a JSON object that complies with
             the JSON schema specified in this field.
         :param response_mime_type: The mime type of the response. This is required if response_format is set.
@@ -448,6 +476,7 @@ class Interactions(BaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -456,6 +485,13 @@ class Interactions(BaseSDK):
             Label values are optional. Label keys must start with a letter.
         :param model: The model that will complete your prompt.\n\nSee [models](https://aistudio.google.com/docs/models) for additional details.
         :param previous_interaction_id: The ID of the previous interaction, if any.
+        :param prompt_cache_key: Input only. Optional routing key to improve prefix cache hit rates across related
+            requests. Requests sharing the same key are steered toward the same
+            serving replica; billing remains governed by the cache TTL guarantee.
+            Maximum length is 64 Unicode code points (exceeding returns
+            `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+            inherited across `previous_interaction_id` turns. Applies to unary, SSE
+            streaming, and `background = true` model interactions.
         :param response_format: Enforces that the generated response is a JSON object that complies with
             the JSON schema specified in this field.
         :param response_mime_type: The mime type of the response. This is required if response_format is set.
@@ -488,10 +524,20 @@ class Interactions(BaseSDK):
             raise ValueError(
                 "Cannot supply both 'generation_config' and 'agent_config'."
             )
+        if "input_mode" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent'.")
+        if "input_mode" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent_config'.")
         if "model" in body_kwargs and "agent" in body_kwargs:
             raise ValueError("Cannot supply both 'model' and 'agent'.")
         if "model" in body_kwargs and "agent_config" in body_kwargs:
             raise ValueError("Cannot supply both 'model' and 'agent_config'.")
+        if "prompt_cache_key" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'prompt_cache_key' and 'agent'.")
+        if "prompt_cache_key" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError(
+                "Cannot supply both 'prompt_cache_key' and 'agent_config'."
+            )
         base_url = None
         url_variables = None
         retries: OptionalNullable[utils.RetryConfig] = UNSET
@@ -1412,9 +1458,11 @@ class AsyncInteractions(AsyncBaseSDK):
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
+        prompt_cache_key: str = ...,
         response_format: interactions.CreateModelInteractionResponseFormatParam = ...,
         response_mime_type: str = ...,
         response_modalities: List[interactions.ResponseModality] = ...,
@@ -1448,6 +1496,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1456,6 +1505,13 @@ class AsyncInteractions(AsyncBaseSDK):
             Label values are optional. Label keys must start with a letter.
         :param model: The model that will complete your prompt.\n\nSee [models](https://aistudio.google.com/docs/models) for additional details.
         :param previous_interaction_id: The ID of the previous interaction, if any.
+        :param prompt_cache_key: Input only. Optional routing key to improve prefix cache hit rates across related
+            requests. Requests sharing the same key are steered toward the same
+            serving replica; billing remains governed by the cache TTL guarantee.
+            Maximum length is 64 Unicode code points (exceeding returns
+            `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+            inherited across `previous_interaction_id` turns. Applies to unary, SSE
+            streaming, and `background = true` model interactions.
         :param response_format: Enforces that the generated response is a JSON object that complies with
             the JSON schema specified in this field.
         :param response_mime_type: The mime type of the response. This is required if response_format is set.
@@ -1485,9 +1541,11 @@ class AsyncInteractions(AsyncBaseSDK):
         environment: interactions.CreateModelInteractionEnvironmentParam = ...,
         generation_config: interactions.GenerationConfigParam = ...,
         input: interactions.InteractionsInputParam = ...,
+        input_mode: interactions.InputMode = ...,
         labels: Dict[str, str] = ...,
         model: interactions.Model,
         previous_interaction_id: str = ...,
+        prompt_cache_key: str = ...,
         response_format: interactions.CreateModelInteractionResponseFormatParam = ...,
         response_mime_type: str = ...,
         response_modalities: List[interactions.ResponseModality] = ...,
@@ -1521,6 +1579,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1529,6 +1588,13 @@ class AsyncInteractions(AsyncBaseSDK):
             Label values are optional. Label keys must start with a letter.
         :param model: The model that will complete your prompt.\n\nSee [models](https://aistudio.google.com/docs/models) for additional details.
         :param previous_interaction_id: The ID of the previous interaction, if any.
+        :param prompt_cache_key: Input only. Optional routing key to improve prefix cache hit rates across related
+            requests. Requests sharing the same key are steered toward the same
+            serving replica; billing remains governed by the cache TTL guarantee.
+            Maximum length is 64 Unicode code points (exceeding returns
+            `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+            inherited across `previous_interaction_id` turns. Applies to unary, SSE
+            streaming, and `background = true` model interactions.
         :param response_format: Enforces that the generated response is a JSON object that complies with
             the JSON schema specified in this field.
         :param response_mime_type: The mime type of the response. This is required if response_format is set.
@@ -1712,6 +1778,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1720,6 +1787,13 @@ class AsyncInteractions(AsyncBaseSDK):
             Label values are optional. Label keys must start with a letter.
         :param model: The model that will complete your prompt.\n\nSee [models](https://aistudio.google.com/docs/models) for additional details.
         :param previous_interaction_id: The ID of the previous interaction, if any.
+        :param prompt_cache_key: Input only. Optional routing key to improve prefix cache hit rates across related
+            requests. Requests sharing the same key are steered toward the same
+            serving replica; billing remains governed by the cache TTL guarantee.
+            Maximum length is 64 Unicode code points (exceeding returns
+            `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+            inherited across `previous_interaction_id` turns. Applies to unary, SSE
+            streaming, and `background = true` model interactions.
         :param response_format: Enforces that the generated response is a JSON object that complies with
             the JSON schema specified in this field.
         :param response_mime_type: The mime type of the response. This is required if response_format is set.
@@ -1769,6 +1843,7 @@ class AsyncInteractions(AsyncBaseSDK):
             environment ID.
         :param generation_config: Configuration parameters for model interactions.
         :param input: The input for the interaction.
+        :param input_mode:
         :param labels: The labels with user-defined metadata for the request.
 
             Label keys and values can be no longer than 63 characters
@@ -1777,6 +1852,13 @@ class AsyncInteractions(AsyncBaseSDK):
             Label values are optional. Label keys must start with a letter.
         :param model: The model that will complete your prompt.\n\nSee [models](https://aistudio.google.com/docs/models) for additional details.
         :param previous_interaction_id: The ID of the previous interaction, if any.
+        :param prompt_cache_key: Input only. Optional routing key to improve prefix cache hit rates across related
+            requests. Requests sharing the same key are steered toward the same
+            serving replica; billing remains governed by the cache TTL guarantee.
+            Maximum length is 64 Unicode code points (exceeding returns
+            `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+            inherited across `previous_interaction_id` turns. Applies to unary, SSE
+            streaming, and `background = true` model interactions.
         :param response_format: Enforces that the generated response is a JSON object that complies with
             the JSON schema specified in this field.
         :param response_mime_type: The mime type of the response. This is required if response_format is set.
@@ -1809,10 +1891,20 @@ class AsyncInteractions(AsyncBaseSDK):
             raise ValueError(
                 "Cannot supply both 'generation_config' and 'agent_config'."
             )
+        if "input_mode" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent'.")
+        if "input_mode" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError("Cannot supply both 'input_mode' and 'agent_config'.")
         if "model" in body_kwargs and "agent" in body_kwargs:
             raise ValueError("Cannot supply both 'model' and 'agent'.")
         if "model" in body_kwargs and "agent_config" in body_kwargs:
             raise ValueError("Cannot supply both 'model' and 'agent_config'.")
+        if "prompt_cache_key" in body_kwargs and "agent" in body_kwargs:
+            raise ValueError("Cannot supply both 'prompt_cache_key' and 'agent'.")
+        if "prompt_cache_key" in body_kwargs and "agent_config" in body_kwargs:
+            raise ValueError(
+                "Cannot supply both 'prompt_cache_key' and 'agent_config'."
+            )
         base_url = None
         url_variables = None
         retries: OptionalNullable[utils.RetryConfig] = UNSET

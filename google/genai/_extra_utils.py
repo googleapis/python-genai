@@ -136,11 +136,12 @@ def find_afc_incompatible_tool_indexes(
   for index, tool in enumerate(config_model.tools):
     if not isinstance(tool, types.Tool):
       continue
-    if getattr(tool, 'function_declarations', None):
-      incompatible_tools_indexes.append(index)
-
-    # Only mark it incompatible if it's MLDev, not Agent Platform.
-    if getattr(tool, 'mcp_servers', None) and not is_agent_platform:
+    if (
+        getattr(tool, 'function_declarations', None)
+        or getattr(tool, 'computer_use', None)
+        # Only mark mcp_servers incompatible if it's MLDev, not Agent Platform.
+        or (getattr(tool, 'mcp_servers', None) and not is_agent_platform)
+    ):
       incompatible_tools_indexes.append(index)
   return incompatible_tools_indexes
 
@@ -399,6 +400,14 @@ async def invoke_function_from_dict_args_async(
     )
 
 
+def _build_unknown_function_error_response(
+    func_name: str,
+) -> _common.StringDict:
+  """Logs a warning and returns an error response for an unknown function."""
+  logger.warning("Function '%s' is not found in the tools list.", func_name)
+  return {'error': f"Function '{func_name}' is not found in the tools list."}
+
+
 def get_function_response_parts(
     response: types.GenerateContentResponse,
     function_map: dict[str, Union[Callable[..., Any], McpToGenAiToolAdapter]],
@@ -414,19 +423,26 @@ def get_function_response_parts(
       if not part.function_call:
         continue
       func_name = part.function_call.name
-      if func_name is not None and part.function_call.args is not None:
-        func = function_map[func_name]
-        args = convert_number_values_for_dict_function_call_args(
-            part.function_call.args
-        )
+      if func_name is not None:
+        func = function_map.get(func_name)
         func_response: _common.StringDict
-        try:
-          if not isinstance(func, McpToGenAiToolAdapter):
-            func_response = {
-                'result': invoke_function_from_dict_args(args, func)
-            }
-        except Exception as e:  # pylint: disable=broad-except
-          func_response = {'error': str(e)}
+        if func is None:
+          func_response = _build_unknown_function_error_response(func_name)
+        elif part.function_call.args is None:
+          # Sync still skips known calls with args=None (unlike async, which
+          # treats None as {}).
+          continue
+        else:
+          args = convert_number_values_for_dict_function_call_args(
+              part.function_call.args
+          )
+          try:
+            if not isinstance(func, McpToGenAiToolAdapter):
+              func_response = {
+                  'result': invoke_function_from_dict_args(args, func)
+              }
+          except Exception as e:  # pylint: disable=broad-except
+            func_response = {'error': str(e)}
         func_response_part = types.Part.from_function_response(
             name=func_name,
             response=func_response,
@@ -452,40 +468,46 @@ async def get_function_response_parts_async(
         continue
       func_name = part.function_call.name
       if func_name is not None:
-        func = function_map[func_name]
-        # Treat None as an empty dictionary for execution
-        raw_args = (
-            part.function_call.args
-            if part.function_call.args is not None
-            else {}
-        )
-        args = convert_number_values_for_dict_function_call_args(raw_args)
-        try:
-          if isinstance(func, McpToGenAiToolAdapter):
-            mcp_tool_response = await func.call_tool(
-                types.FunctionCall(name=func_name, args=args)
-            )
-            is_error = getattr(
-                mcp_tool_response,
-                'is_error',
-                getattr(mcp_tool_response, 'isError', False),
-            )
-            if is_error:
-              func_response = {'error': mcp_tool_response}
+        func = function_map.get(func_name)
+        func_response: _common.StringDict
+        if func is None:
+          func_response = _build_unknown_function_error_response(func_name)
+        else:
+          # Treat None as an empty dictionary for execution
+          raw_args = (
+              part.function_call.args
+              if part.function_call.args is not None
+              else {}
+          )
+          args = convert_number_values_for_dict_function_call_args(raw_args)
+          try:
+            if isinstance(func, McpToGenAiToolAdapter):
+              mcp_tool_response = await func.call_tool(
+                  types.FunctionCall(name=func_name, args=args)
+              )
+              is_error = getattr(
+                  mcp_tool_response,
+                  'is_error',
+                  getattr(mcp_tool_response, 'isError', False),
+              )
+              if is_error:
+                func_response = {'error': mcp_tool_response}
+              else:
+                func_response = {'result': mcp_tool_response}
+            elif inspect.iscoroutinefunction(func):
+              func_response = {
+                  'result': await invoke_function_from_dict_args_async(
+                      args, func
+                  )
+              }
             else:
-              func_response = {'result': mcp_tool_response}
-          elif inspect.iscoroutinefunction(func):
-            func_response = {
-                'result': await invoke_function_from_dict_args_async(args, func)
-            }
-          else:
-            func_response = {
-                'result': await asyncio.to_thread(
-                    invoke_function_from_dict_args, args, func
-                )
-            }
-        except Exception as e:  # pylint: disable=broad-except
-          func_response = {'error': str(e)}  # type: ignore[dict-item]
+              func_response = {
+                  'result': await asyncio.to_thread(
+                      invoke_function_from_dict_args, args, func
+                  )
+              }
+          except Exception as e:  # pylint: disable=broad-except
+            func_response = {'error': str(e)}
         func_response_part = types.Part.from_function_response(
             name=func_name,
             response=func_response,

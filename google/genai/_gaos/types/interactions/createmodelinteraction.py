@@ -26,6 +26,7 @@ from ..basemodel import (
 )
 from .environment import Environment, EnvironmentParam
 from .generationconfig import GenerationConfig, GenerationConfigParam
+from .inputmode import InputMode
 from .interactionsinput import InteractionsInput, InteractionsInputParam
 from .model import Model
 from .requestcachecontrol import RequestCacheControl, RequestCacheControlParam
@@ -128,6 +129,7 @@ class CreateModelInteractionParam(TypedDict):
     r"""Configuration parameters for model interactions."""
     input: NotRequired[InteractionsInputParam]
     r"""The input for the interaction."""
+    input_mode: NotRequired[InputMode]
     labels: NotRequired[Dict[str, str]]
     r"""The labels with user-defined metadata for the request.
 
@@ -138,6 +140,15 @@ class CreateModelInteractionParam(TypedDict):
     """
     previous_interaction_id: NotRequired[str]
     r"""The ID of the previous interaction, if any."""
+    prompt_cache_key: NotRequired[str]
+    r"""Input only. Optional routing key to improve prefix cache hit rates across related
+    requests. Requests sharing the same key are steered toward the same
+    serving replica; billing remains governed by the cache TTL guarantee.
+    Maximum length is 64 Unicode code points (exceeding returns
+    `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+    inherited across `previous_interaction_id` turns. Applies to unary, SSE
+    streaming, and `background = true` model interactions.
+    """
     response_format: NotRequired[CreateModelInteractionResponseFormatParam]
     r"""Enforces that the generated response is a JSON object that complies with
     the JSON schema specified in this field.
@@ -203,6 +214,8 @@ class CreateModelInteraction(BaseModel):
     input: Optional[InteractionsInput] = None
     r"""The input for the interaction."""
 
+    input_mode: Optional[InputMode] = None
+
     labels: Optional[Dict[str, str]] = None
     r"""The labels with user-defined metadata for the request.
 
@@ -214,6 +227,16 @@ class CreateModelInteraction(BaseModel):
 
     previous_interaction_id: Optional[str] = None
     r"""The ID of the previous interaction, if any."""
+
+    prompt_cache_key: Optional[str] = None
+    r"""Input only. Optional routing key to improve prefix cache hit rates across related
+    requests. Requests sharing the same key are steered toward the same
+    serving replica; billing remains governed by the cache TTL guarantee.
+    Maximum length is 64 Unicode code points (exceeding returns
+    `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+    inherited across `previous_interaction_id` turns. Applies to unary, SSE
+    streaming, and `background = true` model interactions.
+    """
 
     response_format: Optional[CreateModelInteractionResponseFormat] = None
     r"""Enforces that the generated response is a JSON object that complies with
@@ -270,8 +293,10 @@ class CreateModelInteraction(BaseModel):
                 "environment",
                 "generation_config",
                 "input",
+                "input_mode",
                 "labels",
                 "previous_interaction_id",
+                "prompt_cache_key",
                 "response_format",
                 "response_mime_type",
                 "response_modalities",

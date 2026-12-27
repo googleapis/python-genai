@@ -1002,7 +1002,77 @@ async def test_bidi_setup_to_api_speech_config_text_normalization(vertexai):
 
 @pytest.mark.parametrize('vertexai', [True, False])
 @pytest.mark.asyncio
-async def test_bidi_setup_error_if_multispeaker_voice_config(vertexai):
+async def test_bidi_setup_to_api_multispeaker_voice_config(vertexai):
+  """Tests that multi_speaker_voice_config is preserved in Live API setup."""
+  expected_result = {
+      'setup': {
+          'model': 'models/test_model',
+          'generationConfig': {
+              'speechConfig': {
+                  'multi_speaker_voice_config': {
+                      'speaker_voice_configs': [
+                          {
+                              'speaker': 'Alice',
+                              'voice_config': {
+                                  'prebuilt_voice_config': {
+                                      'voice_name': 'leda'
+                                  }
+                              },
+                          },
+                          {
+                              'speaker': 'Bob',
+                              'voice_config': {
+                                  'prebuilt_voice_config': {
+                                      'voice_name': 'kore'
+                                  }
+                              },
+                          },
+                      ],
+                  },
+              },
+              'temperature': 0.7,
+              'topP': 0.8,
+              'topK': 9.0,
+              'maxOutputTokens': 10,
+              'mediaResolution': 'MEDIA_RESOLUTION_MEDIUM',
+              'seed': 13,
+          },
+          'systemInstruction': {
+              'parts': [
+                  {
+                      'text': 'test instruction',
+                  },
+              ],
+              'role': 'user',
+          },
+      }
+  }
+  if vertexai:
+    expected_result['setup']['model'] = (
+        'projects/test_project/locations/us-central1/'
+        'publishers/google/models/test_model'
+    )
+    expected_result['setup']['generationConfig']['responseModalities'] = [
+        'AUDIO'
+    ]
+    expected_result['setup']['generationConfig']['speechConfig'] = {
+        'multiSpeakerVoiceConfig': {
+            'speakerVoiceConfigs': [
+                {
+                    'speaker': 'Alice',
+                    'voiceConfig': {
+                        'prebuiltVoiceConfig': {'voiceName': 'leda'}
+                    },
+                },
+                {
+                    'speaker': 'Bob',
+                    'voiceConfig': {
+                        'prebuiltVoiceConfig': {'voiceName': 'kore'}
+                    },
+                },
+            ],
+        },
+    }
 
   # Config is a dict
   config_dict = {
@@ -1032,12 +1102,55 @@ async def test_bidi_setup_error_if_multispeaker_voice_config(vertexai):
       'system_instruction': 'test instruction',
       'media_resolution': 'MEDIA_RESOLUTION_MEDIUM',
   }
-  with pytest.raises(ValueError, match='.*multi_speaker_voice_config.*'):
-    result = await get_connect_message(
-        mock_api_client(vertexai=vertexai),
-        model='test_model',
-        config=config_dict,
-    )
+  result = await get_connect_message(
+      mock_api_client(vertexai=vertexai),
+      model='test_model',
+      config=config_dict,
+  )
+  assert types.LiveClientMessage.model_validate(
+      result
+  ) == types.LiveClientMessage.model_validate(expected_result)
+
+  # Config is a LiveConnectConfig
+  config = types.LiveConnectConfig(
+      speech_config=types.SpeechConfig(
+          multi_speaker_voice_config=types.MultiSpeakerVoiceConfig(
+              speaker_voice_configs=[
+                  types.SpeakerVoiceConfig(
+                      speaker='Alice',
+                      voice_config=types.VoiceConfig(
+                          prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                              voice_name='leda'
+                          )
+                      ),
+                  ),
+                  types.SpeakerVoiceConfig(
+                      speaker='Bob',
+                      voice_config=types.VoiceConfig(
+                          prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                              voice_name='kore'
+                          )
+                      ),
+                  ),
+              ],
+          ),
+      ),
+      temperature=0.7,
+      top_p=0.8,
+      top_k=9,
+      max_output_tokens=10,
+      media_resolution=types.MediaResolution.MEDIA_RESOLUTION_MEDIUM,
+      seed=13,
+      system_instruction='test instruction',
+  )
+  result = await get_connect_message(
+      mock_api_client(vertexai=vertexai),
+      model='test_model',
+      config=config,
+  )
+  assert types.LiveClientMessage.model_validate(
+      result
+  ) == types.LiveClientMessage.model_validate(expected_result)
 
 
 @pytest.mark.parametrize('vertexai', [True, False])

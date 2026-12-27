@@ -63,6 +63,7 @@ ProcessingEnum = Union[
     Literal[
         "static",
         "agentic",
+        "auto",
     ],
     UnrecognizedStr,
 ]

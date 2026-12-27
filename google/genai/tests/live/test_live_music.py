@@ -15,27 +15,19 @@
 
 
 """Tests for live_music.py."""
-import contextlib
 import json
-from typing import AsyncIterator
 from unittest import mock
 from unittest.mock import AsyncMock
-from unittest.mock import Mock
-from unittest.mock import patch
-import warnings
 
-from google.oauth2.credentials import Credentials
 import pytest
 from websockets import client
 
 from ... import _api_client as api_client
-from ... import _common
 from ... import Client
 from ... import client as gl_client
 from ... import live
 from ... import live_music
 from ... import types
-from .. import pytest_helper
 try:
     import aiohttp
     AIOHTTP_NOT_INSTALLED = False
@@ -105,59 +97,29 @@ def mock_websocket():
   return websocket
 
 
-async def get_connect_message(api_client, model):
-  mock_ws = AsyncMock()
-  mock_ws.send = AsyncMock()
-  mock_ws.recv = AsyncMock(return_value=b'some response')
-
-  mock_google_auth_default = Mock(return_value=(None, None))
-  mock_creds = Mock(token='test_token')
-  mock_google_auth_default.return_value = (mock_creds, None)
-
-  @contextlib.asynccontextmanager
-  async def mock_connect(uri, additional_headers=None):
-    yield mock_ws
-
-  @patch('google.auth.default', new=mock_google_auth_default)
-  @patch.object(live_music, 'connect', new=mock_connect)
-  async def _test_connect():
-    live_module = live.AsyncLive(api_client)
-    async with live_module.music.connect(
-        model=model,
-    ):
+@pytest.mark.parametrize('vertexai', [True, False])
+@pytest.mark.asyncio
+async def test_connect_raises_not_implemented(vertexai):
+  live_module = live.AsyncLive(mock_api_client(vertexai=vertexai))
+  with pytest.raises(
+      NotImplementedError,
+      match='Live music generation is no longer supported',
+  ):
+    async with live_module.music.connect(model='models/lyria-realtime-exp'):
       pass
-
-    mock_ws.send.assert_called_once()
-    return json.loads(mock_ws.send.call_args[0][0])
-
-  return await _test_connect()
 
 
 @pytest.mark.asyncio
-async def test_connect_uses_header_auth_without_query_key(mock_websocket):
-  api_client = mock_api_client(vertexai=False)
-  api_client._websocket_base_url = lambda: 'wss://generativelanguage.googleapis.com'
-  api_client._http_options.api_version = 'v1beta'
-  api_client._http_options.headers['x-goog-api-key'] = 'TEST_API_KEY'
-  captured = {}
-
-  @contextlib.asynccontextmanager
-  async def mock_connect(uri, additional_headers=None):
-    captured['uri'] = uri
-    captured['headers'] = additional_headers
-    yield mock_websocket
-
-  @patch.object(live_music, 'connect', new=mock_connect)
-  async def _test_connect():
-    live_module = live.AsyncLive(api_client)
-    async with live_module.music.connect(model='test_model'):
+async def test_client_aio_live_music_connect_raises_not_implemented():
+  sdk_client = Client(api_key='TEST_API_KEY')
+  with pytest.raises(
+      NotImplementedError,
+      match='Live music generation is no longer supported',
+  ):
+    async with sdk_client.aio.live.music.connect(
+        model='models/lyria-realtime-exp'
+    ):
       pass
-
-  await _test_connect()
-
-  assert 'TEST_API_KEY' not in captured['uri']
-  assert '?key=' not in captured['uri']
-  assert captured['headers']['x-goog-api-key'] == 'TEST_API_KEY'
 
 
 def test_mldev_from_env(monkeypatch):
@@ -364,26 +326,3 @@ async def test_async_session_close( mock_websocket, vertexai):
   )
   await session.close()
   mock_websocket.close.assert_called_once()
-
-
-@pytest.mark.parametrize('vertexai', [True, False])
-@pytest.mark.asyncio
-async def test_setup_to_api(vertexai):
-  if vertexai:
-    with pytest.raises(NotImplementedError):
-      await get_connect_message(
-          mock_api_client(vertexai=vertexai),
-          model='test_model'
-      )
-    return
-  result = await get_connect_message(
-      mock_api_client(vertexai=vertexai),
-      model='test_model'
-  )
-  expected_result = {'setup': {}}
-  if vertexai:
-    # Vertex is not supported yet
-    assert False
-  else:
-    expected_result['setup']['model'] = 'models/test_model'
-  assert result == expected_result

@@ -191,6 +191,17 @@ class DocumentMetadataContentLayer(_common.CaseInSensitiveEnum):
   """Extracted page text."""
 
 
+class ImageReferenceType(_common.CaseInSensitiveEnum):
+  """How the model uses this image."""
+
+  REFERENCE_TYPE_UNSPECIFIED = 'REFERENCE_TYPE_UNSPECIFIED'
+  """Default value. No masked-editing role is assigned to the image."""
+  BASE_IMAGE = 'BASE_IMAGE'
+  """The image to edit; the mask is applied to it. At most one per turn. If no image is marked, the model selects the image to edit."""
+  MASK = 'MASK'
+  """A mask over the base image. White pixels mark the area to edit. Exactly one per masked edit; must match the base image's size."""
+
+
 class MediaProcessing(_common.CaseInSensitiveEnum):
   """The strategy used by the model to process this part's media.
 
@@ -204,6 +215,8 @@ class MediaProcessing(_common.CaseInSensitiveEnum):
   """Fixed-rate frame extraction. The model extracts frames at a fixed rate and places all of them into the context."""
   AGENTIC = 'AGENTIC'
   """Model-driven dynamic navigation. The model dynamically navigates the media. This is recommended for most use cases."""
+  AUTO = 'AUTO'
+  """The server picks STATIC or AGENTIC for each video based on its duration. Short videos are processed statically and long videos agentically."""
 
 
 class Outcome(_common.CaseInSensitiveEnum):
@@ -430,6 +443,24 @@ class Behavior(_common.CaseInSensitiveEnum):
   """If set, the system will not wait to receive the function response. Instead, it will attempt to handle function responses as they become available while maintaining the conversation between the user and the model."""
 
 
+class InterimResponse(_common.CaseInSensitiveEnum):
+  """Specifies whether the model gives an interim response before calling this function.
+
+  This is a hint to the model, so the behavior is best effort. This field is
+  currently only supported by the BidiGenerateContent method. This enum is not
+  supported in Gemini API.
+  """
+
+  INTERIM_RESPONSE_UNSPECIFIED = 'INTERIM_RESPONSE_UNSPECIFIED'
+  """Defaults to `AUTO`."""
+  AUTO = 'AUTO'
+  """Uses the model's default behavior."""
+  ENABLED = 'ENABLED'
+  """The model gives an interim response before calling the function."""
+  DISABLED = 'DISABLED'
+  """The model calls the function without an interim response."""
+
+
 class DynamicRetrievalConfigMode(_common.CaseInSensitiveEnum):
   """The mode of the predictor to be used in dynamic retrieval."""
 
@@ -469,6 +500,19 @@ class ThinkingLevel(_common.CaseInSensitiveEnum):
   """XHIGH thinking level."""
 
 
+class Background(_common.CaseInSensitiveEnum):
+  """Background transparency mode for generated images."""
+
+  BACKGROUND_UNSPECIFIED = 'BACKGROUND_UNSPECIFIED'
+  """Default value. Treated as `AUTO`."""
+  AUTO = 'AUTO'
+  """The model automatically decides whether the background is transparent or opaque based on the prompt. Supported when the output MIME type is `image/png`, `image/jpeg`, or unset (when unset, transparent images are returned as `image/png` and opaque images as `image/jpeg`)."""
+  TRANSPARENT = 'TRANSPARENT'
+  """Generates an image with a transparent background. Supported when the output MIME type is `image/png` or unset (unset returns `image/png`); fails with `INVALID_ARGUMENT` when the output MIME type is `image/jpeg`."""
+  OPAQUE = 'OPAQUE'
+  """Generates an image with an opaque background."""
+
+
 class PersonGeneration(_common.CaseInSensitiveEnum):
   """Enum that controls the generation of people."""
 
@@ -495,6 +539,20 @@ class ProminentPeople(_common.CaseInSensitiveEnum):
   """Allows the model to generate images of prominent people."""
   BLOCK_PROMINENT_PEOPLE = 'BLOCK_PROMINENT_PEOPLE'
   """Prevents the model from generating images of prominent people."""
+
+
+class ImageTask(_common.CaseInSensitiveEnum):
+  """Optional image task.
+
+  If not set, the model decides what to do from the prompt and input images.
+  """
+
+  TASK_UNSPECIFIED = 'TASK_UNSPECIFIED'
+  """The model decides what to do from the prompt and input images."""
+  UPSCALE = 'UPSCALE'
+  """Upscales the input images to `image_size` without changing their content. Returns one image per input image, in input order."""
+  SVG_LAYERING = 'SVG_LAYERING'
+  """Generates an image as separate SVG layers."""
 
 
 class HarmCategory(_common.CaseInSensitiveEnum):
@@ -587,6 +645,19 @@ class AudioTranscriptionConfigMode(_common.CaseInSensitiveEnum):
   """Verbatim transcription mode."""
   SMART = 'SMART'
   """Smart transcription mode."""
+
+
+class RequestCacheControlMode(_common.CaseInSensitiveEnum):
+  """Request-level prefix caching mode.
+
+  Omitting `cache_control` applies the project or platform default. This enum is
+  not supported in Gemini platform.
+  """
+
+  MODE_UNSPECIFIED = 'MODE_UNSPECIFIED'
+  """Unspecified caching mode. Set `mode` explicitly when `cache_control` is provided on the request."""
+  OFF = 'OFF'
+  """Disables all cache writes for this request while still allowing cached-read lookups."""
 
 
 class FinishReason(_common.CaseInSensitiveEnum):
@@ -1171,17 +1242,6 @@ class PartMediaResolutionLevel(_common.CaseInSensitiveEnum):
   """Media resolution set to ultra high."""
 
 
-class ImageReferenceType(_common.CaseInSensitiveEnum):
-  """How the model uses this image."""
-
-  REFERENCE_TYPE_UNSPECIFIED = 'REFERENCE_TYPE_UNSPECIFIED'
-  """Default value. No masked-editing role is assigned to the image."""
-  BASE_IMAGE = 'BASE_IMAGE'
-  """The image to edit; the mask is applied to it. At most one per turn. If no image is marked, the model selects the image to edit."""
-  MASK = 'MASK'
-  """A mask over the base image. White pixels mark the area to edit. Exactly one per masked edit; must match the base image's size."""
-
-
 class ResourceScope(_common.CaseInSensitiveEnum):
   """Resource scope."""
 
@@ -1218,46 +1278,6 @@ class FeatureSelectionPreference(_common.CaseInSensitiveEnum):
   PRIORITIZE_QUALITY = 'PRIORITIZE_QUALITY'
   BALANCED = 'BALANCED'
   PRIORITIZE_COST = 'PRIORITIZE_COST'
-
-
-class Background(_common.CaseInSensitiveEnum):
-  """Background transparency mode for generated images."""
-
-  BACKGROUND_UNSPECIFIED = 'BACKGROUND_UNSPECIFIED'
-  """Default value. Treated as `AUTO`."""
-  AUTO = 'AUTO'
-  """The model automatically decides whether the background is transparent or opaque based on the prompt. Supported when the output MIME type is `image/png`, `image/jpeg`, or unset (when unset, transparent images are returned as `image/png` and opaque images as `image/jpeg`)."""
-  TRANSPARENT = 'TRANSPARENT'
-  """Generates an image with a transparent background. Supported when the output MIME type is `image/png` or unset (unset returns `image/png`); fails with `INVALID_ARGUMENT` when the output MIME type is `image/jpeg`."""
-  OPAQUE = 'OPAQUE'
-  """Generates an image with an opaque background."""
-
-
-class ImageTask(_common.CaseInSensitiveEnum):
-  """Optional image task.
-
-  If not set, the model decides what to do from the prompt and input images.
-  """
-
-  TASK_UNSPECIFIED = 'TASK_UNSPECIFIED'
-  """The model decides what to do from the prompt and input images."""
-  UPSCALE = 'UPSCALE'
-  """Upscales the input images to `image_size` without changing their content. Returns one image per input image, in input order."""
-  SVG_LAYERING = 'SVG_LAYERING'
-  """Generates an image as separate SVG layers."""
-
-
-class RequestCacheControlMode(_common.CaseInSensitiveEnum):
-  """Request-level prefix caching mode.
-
-  Omitting `cache_control` applies the project or platform default. This enum is
-  not supported in Gemini platform.
-  """
-
-  MODE_UNSPECIFIED = 'MODE_UNSPECIFIED'
-  """Unspecified caching mode. Set `mode` explicitly when `cache_control` is provided on the request."""
-  OFF = 'OFF'
-  """Disables all cache writes for this request while still allowing cached-read lookups."""
 
 
 class EmbeddingApiType(_common.CaseInSensitiveEnum):
@@ -2733,7 +2753,7 @@ class Part(_common.BaseModel):
   )
   tool_response: Optional[ToolResponse] = Field(
       default=None,
-      description="""Optional. The output from a server-side `ToolCall` execution. This field is populated by the client with the results of executing the corresponding `ToolCall`.""",
+      description="""Optional. The output from a server-side `ToolCall` execution. The server populates this field with the results of executing the corresponding `ToolCall`. The client should pass this message back to the API in a subsequent turn along with the corresponding `ToolCall`.""",
   )
   part_metadata: Optional[dict[str, Any]] = Field(
       default=None,
@@ -2994,7 +3014,7 @@ class PartDict(TypedDict, total=False):
   """Optional. Server-side tool call. This field is populated when the model predicts a tool invocation that should be executed on the server. The client is expected to echo this message back to the API."""
 
   tool_response: Optional[ToolResponseDict]
-  """Optional. The output from a server-side `ToolCall` execution. This field is populated by the client with the results of executing the corresponding `ToolCall`."""
+  """Optional. The output from a server-side `ToolCall` execution. The server populates this field with the results of executing the corresponding `ToolCall`. The client should pass this message back to the API in a subsequent turn along with the corresponding `ToolCall`."""
 
   part_metadata: Optional[dict[str, Any]]
   """Custom metadata associated with the Part. Agents using genai.Part as content representation may need to keep track of the additional information. For example it can be name of a file/source from which the Part originates or a way to multiplex multiple Part streams. This field is not supported in Gemini platform."""
@@ -6404,31 +6424,6 @@ GenerationOutputConfigOrDict = Union[
 ]
 
 
-class RequestCacheControl(_common.BaseModel):
-  """Request-level prefix caching controls.
-
-  This data type is not supported in Gemini platform.
-  """
-
-  mode: Optional[RequestCacheControlMode] = Field(
-      default=None,
-      description="""Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default.""",
-  )
-
-
-class RequestCacheControlDict(TypedDict, total=False):
-  """Request-level prefix caching controls.
-
-  This data type is not supported in Gemini platform.
-  """
-
-  mode: Optional[RequestCacheControlMode]
-  """Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default."""
-
-
-RequestCacheControlOrDict = Union[RequestCacheControl, RequestCacheControlDict]
-
-
 class FileStatus(_common.BaseModel):
   """Status of a File that uses a common error model."""
 
@@ -7008,6 +7003,31 @@ class AudioTranscriptionConfigDict(TypedDict, total=False):
 AudioTranscriptionConfigOrDict = Union[
     AudioTranscriptionConfig, AudioTranscriptionConfigDict
 ]
+
+
+class RequestCacheControl(_common.BaseModel):
+  """Request-level prefix caching controls.
+
+  This data type is not supported in Gemini platform.
+  """
+
+  mode: Optional[RequestCacheControlMode] = Field(
+      default=None,
+      description="""Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default.""",
+  )
+
+
+class RequestCacheControlDict(TypedDict, total=False):
+  """Request-level prefix caching controls.
+
+  This data type is not supported in Gemini platform.
+  """
+
+  mode: Optional[RequestCacheControlMode]
+  """Required. Request-level prefix caching mode. Omitting `cache_control` applies the project or platform default."""
+
+
+RequestCacheControlOrDict = Union[RequestCacheControl, RequestCacheControlDict]
 
 
 class GenerateContentConfig(_common.BaseModel):
@@ -24109,7 +24129,7 @@ class EvaluationParserConfigCustomCodeParserConfig(_common.BaseModel):
   )
   code_execution_region: Optional[str] = Field(
       default=None,
-      description="""Optional. The region to use for code execution. If set, the Code Execution Sandbox will be invoked in the specified region regardless of the request's originating region. Must be a region where the Code Execution Sandbox is available. For the current list of [supported regions](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/locations). If unset, the request's originating region is used.""",
+      description="""Optional. The region to use for code execution. If set, the Code Execution Sandbox will be invoked in the specified region regardless of the request's originating region. Must be a region where the Code Execution Sandbox is available. For the current list of [supported regions](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/locations). An unsupported region fails with INVALID_ARGUMENT. If unset, the request's originating region is used. Requests to the global location run in us-central1, and requests from other regions where the sandbox is unavailable fail with FAILED_PRECONDITION.""",
   )
 
 
@@ -24123,7 +24143,7 @@ class EvaluationParserConfigCustomCodeParserConfigDict(TypedDict, total=False):
   """Required. Python function for parsing results. The function should be defined within this string. The function takes a list of strings (LLM responses) and should return either a list of dictionaries (for rubrics) or a single dictionary (for a metric result). Example function signature: def parse(responses: list[str]) -> list[dict[str, Any]] | dict[str, Any]: When parsing rubrics, return a list of dictionaries, where each dictionary represents a Rubric. Example for rubrics: [ { "content": {"property": {"description": "The response is factual."}}, "type": "FACTUALITY", "importance": "HIGH" }, { "content": {"property": {"description": "The response is fluent."}}, "type": "FLUENCY", "importance": "MEDIUM" } ] When parsing critique results, return a dictionary representing a MetricResult. Example for a metric result: { "score": 0.8, "explanation": "The model followed most instructions.", "rubric_verdicts": [...] } ... code for result extraction and aggregation"""
 
   code_execution_region: Optional[str]
-  """Optional. The region to use for code execution. If set, the Code Execution Sandbox will be invoked in the specified region regardless of the request's originating region. Must be a region where the Code Execution Sandbox is available. For the current list of [supported regions](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/locations). If unset, the request's originating region is used."""
+  """Optional. The region to use for code execution. If set, the Code Execution Sandbox will be invoked in the specified region regardless of the request's originating region. Must be a region where the Code Execution Sandbox is available. For the current list of [supported regions](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/locations). An unsupported region fails with INVALID_ARGUMENT. If unset, the request's originating region is used. Requests to the global location run in us-central1, and requests from other regions where the sandbox is unavailable fail with FAILED_PRECONDITION."""
 
 
 EvaluationParserConfigCustomCodeParserConfigOrDict = Union[
@@ -24249,7 +24269,7 @@ class CustomCodeExecutionSpec(_common.BaseModel):
   )
   code_execution_region: Optional[str] = Field(
       default=None,
-      description="""Optional. The region to use for code execution. If set, the Code Execution Sandbox will be invoked in the specified region regardless of the request's originating region. Must be a region where the Code Execution Sandbox is available. For the current list of [supported regions](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/locations). If unset, the request's originating region is used; requests from regions where the sandbox is unavailable will fail with UNIMPLEMENTED.""",
+      description="""Optional. The region to use for code execution. If set, the Code Execution Sandbox will be invoked in the specified region regardless of the request's originating region. Must be a region where the Code Execution Sandbox is available. For the current list of [supported regions](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/locations). An unsupported region fails with INVALID_ARGUMENT. If unset, the request's originating region is used. Requests to the global location run in us-central1, and requests from other regions where the sandbox is unavailable fail with FAILED_PRECONDITION.""",
   )
 
 
@@ -24265,7 +24285,7 @@ class CustomCodeExecutionSpecDict(TypedDict, total=False):
   are available to the function as instance[field_name]."""
 
   code_execution_region: Optional[str]
-  """Optional. The region to use for code execution. If set, the Code Execution Sandbox will be invoked in the specified region regardless of the request's originating region. Must be a region where the Code Execution Sandbox is available. For the current list of [supported regions](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/locations). If unset, the request's originating region is used; requests from regions where the sandbox is unavailable will fail with UNIMPLEMENTED."""
+  """Optional. The region to use for code execution. If set, the Code Execution Sandbox will be invoked in the specified region regardless of the request's originating region. Must be a region where the Code Execution Sandbox is available. For the current list of [supported regions](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/locations). An unsupported region fails with INVALID_ARGUMENT. If unset, the request's originating region is used. Requests to the global location run in us-central1, and requests from other regions where the sandbox is unavailable fail with FAILED_PRECONDITION."""
 
 
 CustomCodeExecutionSpecOrDict = Union[

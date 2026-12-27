@@ -952,17 +952,14 @@ def t_speech_config(
 def t_live_speech_config(
     origin: types.SpeechConfigOrDict,
 ) -> Optional[types.SpeechConfig]:
+  if origin is None:
+    return None
   if is_duck_type_of(origin, types.SpeechConfig):
-    speech_config = origin
+    return origin  # type: ignore[return-value]
   if isinstance(origin, dict):
-    speech_config = types.SpeechConfig.model_validate(origin)
+    return types.SpeechConfig.model_validate(origin)
 
-  if speech_config.multi_speaker_voice_config is not None:  # type: ignore[union-attr]
-    raise ValueError(
-        'multi_speaker_voice_config is not supported in the live API.'
-    )
-
-  return speech_config  # type: ignore[return-value]
+  raise ValueError(f'Unsupported speechConfig type: {type(origin)}')
 
 
 def t_tool(
