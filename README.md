@@ -2578,3 +2578,7 @@ response = client.models.generate_content(
     ),
 )
 ```
+
+## Community Resources
+
+- [Gemini by Example](https://geminibyexample.com) — Annotated, runnable Python examples for the `google-genai` SDK and the Interactions API.
