@@ -1082,7 +1082,7 @@ def t_batch_job_source(
 
 def t_embedding_batch_job_source(
     client: _api_client.BaseApiClient,
-    src: Union[str, types.EmbeddingsBatchJobSourceOrDict],
+    src: types.EmbeddingsBatchJobSourceOrDict,
 ) -> types.EmbeddingsBatchJobSource:
   if isinstance(src, str):
     if src.startswith('files/'):

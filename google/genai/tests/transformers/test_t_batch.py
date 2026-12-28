@@ -146,6 +146,17 @@ class TestBatchJobSource:
     result = t.t_embedding_batch_job_source(mldev_client, src)
     assert result.file_name == 'files/my_embedding_input'
 
+  def test_embedding_batch_job_source_alias_includes_str(self, mldev_client):
+    import typing
+
+    assert str in typing.get_args(types.EmbeddingsBatchJobSourceOrDict)
+
+  def test_embedding_batch_job_source_list_unsupported(self, mldev_client):
+    with pytest.raises(ValueError, match='Unsupported source'):
+      t.t_embedding_batch_job_source(
+          mldev_client, [types.EmbedContentBatch(contents='hello')]
+      )
+
   # Test cases for src as list
   def test_batch_job_source_list_empty(self, mldev_client):
     result = t.t_batch_job_source(mldev_client, [])
