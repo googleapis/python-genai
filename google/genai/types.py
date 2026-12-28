@@ -19992,9 +19992,7 @@ class EmbeddingsBatchJobSourceDict(TypedDict, total=False):
       """
 
 
-EmbeddingsBatchJobSourceOrDict = Union[
-    str, EmbeddingsBatchJobSource, EmbeddingsBatchJobSourceDict
-]
+EmbeddingsBatchJobSourceOrDict = Union[EmbeddingsBatchJobSource, EmbeddingsBatchJobSourceDict]
 
 
 class CreateEmbeddingsBatchJobConfig(_common.BaseModel):

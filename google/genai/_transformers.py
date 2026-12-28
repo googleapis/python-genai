@@ -1082,8 +1082,13 @@ def t_batch_job_source(
 
 def t_embedding_batch_job_source(
     client: _api_client.BaseApiClient,
-    src: types.EmbeddingsBatchJobSourceOrDict,
+    src: Union[str, types.EmbeddingsBatchJobSourceOrDict],
 ) -> types.EmbeddingsBatchJobSource:
+  if isinstance(src, str):
+    if src.startswith('files/'):
+      return types.EmbeddingsBatchJobSource(file_name=src)
+    raise ValueError(f'Unsupported source: {src}')
+
   if isinstance(src, dict):
     src = types.EmbeddingsBatchJobSource(**src)
 
@@ -1099,8 +1104,6 @@ def t_embedding_batch_job_source(
           'must be set, other sources are not supported in Gemini API.'
       )
     return src
-  elif isinstance(src, str) and src.startswith('files/'):
-    return types.EmbeddingsBatchJobSource(file_name=src)
   else:
     raise ValueError(f'Unsupported source type: {type(src)}')
 

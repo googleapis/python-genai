@@ -100,6 +100,52 @@ class TestBatchJobSource:
     with pytest.raises(ValueError, match='Unsupported source'):
       t.t_embedding_batch_job_source(mldev_client, 'invalid-path')
 
+  def test_embedding_batch_job_source_dict(self, mldev_client):
+    result = t.t_embedding_batch_job_source(
+        mldev_client, {'file_name': 'files/my_embedding_input'}
+    )
+    expected = types.EmbeddingsBatchJobSource(
+        file_name='files/my_embedding_input'
+    )
+    assert result == expected
+
+  def test_embedding_batch_job_source_model_passthrough(self, mldev_client):
+    src_obj = types.EmbeddingsBatchJobSource(file_name='files/my_data.csv')
+    result = t.t_embedding_batch_job_source(mldev_client, src_obj)
+    assert result is src_obj
+
+  def test_embedding_batch_job_source_both_set(self, mldev_client):
+    src_obj = types.EmbeddingsBatchJobSource(
+        file_name='files/my_data.csv',
+        inlined_requests=types.EmbedContentBatch(),
+    )
+    with pytest.raises(
+        ValueError,
+        match='`inlined_requests`, `file_name`,',
+    ):
+      t.t_embedding_batch_job_source(mldev_client, src_obj)
+
+  def test_embedding_batch_job_source_neither_set(self, mldev_client):
+    src_obj = types.EmbeddingsBatchJobSource()
+    with pytest.raises(
+        ValueError,
+        match='`inlined_requests`, `file_name`,',
+    ):
+      t.t_embedding_batch_job_source(mldev_client, src_obj)
+
+  def test_embedding_batch_job_source_str_subclass_takes_str_branch(
+      self, mldev_client
+  ):
+    # Precedence pin: a str subclass instance is treated as a string
+    # source (declared union includes str), not duck-typed as a model.
+    class _SourceStr(str):
+      pass
+
+    src = _SourceStr('files/my_embedding_input')
+    src.file_name = 'files/other'  # type: ignore[attr-defined]
+    result = t.t_embedding_batch_job_source(mldev_client, src)
+    assert result.file_name == 'files/my_embedding_input'
+
   # Test cases for src as list
   def test_batch_job_source_list_empty(self, mldev_client):
     result = t.t_batch_job_source(mldev_client, [])
