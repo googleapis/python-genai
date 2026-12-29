@@ -820,28 +820,23 @@ def encode_unserializable_types(data: dict[str, object]) -> dict[str, object]:
     A dictionary with json.dumps() incompatible type (e.g. bytes datetime)
     to compatible type (e.g. base64 encoded string, isoformat date string).
   """
-  processed_data: dict[str, object] = {}
   if not isinstance(data, dict):
     return data
-  for key, value in data.items():
-    if isinstance(value, bytes):
-      processed_data[key] = base64.urlsafe_b64encode(value).decode('ascii')
-    elif isinstance(value, datetime.datetime):
-      processed_data[key] = value.isoformat()
-    elif isinstance(value, dict):
-      processed_data[key] = encode_unserializable_types(value)
-    elif isinstance(value, list):
-      if all(isinstance(v, bytes) for v in value):
-        processed_data[key] = [
-            base64.urlsafe_b64encode(v).decode('ascii') for v in value
-        ]
-      if all(isinstance(v, datetime.datetime) for v in value):
-        processed_data[key] = [v.isoformat() for v in value]
-      else:
-        processed_data[key] = [encode_unserializable_types(v) for v in value]
-    else:
-      processed_data[key] = value
-  return processed_data
+  return {
+      key: _encode_unserializable_value(value) for key, value in data.items()
+  }
+
+
+def _encode_unserializable_value(value: object) -> object:
+  if isinstance(value, bytes):
+    return base64.urlsafe_b64encode(value).decode('ascii')
+  if isinstance(value, datetime.datetime):
+    return value.isoformat()
+  if isinstance(value, dict):
+    return encode_unserializable_types(value)
+  if isinstance(value, list):
+    return [_encode_unserializable_value(item) for item in value]
+  return value
 
 
 def experimental_warning(
