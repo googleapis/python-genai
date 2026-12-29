@@ -296,3 +296,37 @@ async def test_async_upload_fd_503_then_400_preserves_503_httpx(
     )
   assert mock_async_httpx_client.request.call_count == 2
 
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(
+    AIOHTTP_NOT_INSTALLED, reason="aiohttp is not installed, skipping test."
+)
+async def test_async_upload_fd_503_then_400_preserves_503_aiohttp(
+    client: api_client.BaseApiClient,
+):
+  err_503 = json.dumps({
+      "error": {"code": 503, "message": "Service unavailable", "status": "UNAVAILABLE"}
+  }).encode('utf-8')
+  err_400 = json.dumps({
+      "error": {"code": 400, "message": "Upload has already been terminated", "status": "INVALID_ARGUMENT"}
+  }).encode('utf-8')
+
+  mock_aiohttp_session = mock.MagicMock()
+  mock_aiohttp_session.request = mock.AsyncMock(side_effect=[
+      _httpx_response(503, content=err_503),
+      _httpx_response(400, content=err_400),
+  ])
+
+  with mock.patch.object(client, '_use_aiohttp', return_value=True), \
+       mock.patch.object(client, '_get_aiohttp_session', return_value=mock_aiohttp_session), \
+       mock.patch('asyncio.sleep', new=mock.AsyncMock()), \
+       pytest.raises(errors.ServerError, match='Service unavailable'), \
+       io.BytesIO(b"test") as f:
+    await client._async_upload_fd(
+        f,
+        "http://fake/upload",
+        4,
+        http_options=types.HttpOptions(),
+    )
+  assert mock_aiohttp_session.request.call_count == 2
+
