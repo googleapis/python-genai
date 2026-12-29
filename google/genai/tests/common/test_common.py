@@ -1510,3 +1510,25 @@ def test_model_rebuild_resolves_caller_namespace():
 
   assert Model.model_fields["x"].annotation is later_int
   assert Model(x=1).x == 1
+
+
+def test_encode_unserializable_types_list_of_bytes():
+  import datetime
+  import json
+
+  result = _common.encode_unserializable_types({
+      'data': [b'\x00\xff', b'abc'],
+      'nested': [[b'x']],
+      'when': [datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)],
+      'mixed': [b'y', 1, 'z'],
+      'empty': [],
+  })
+
+  assert result == {
+      'data': ['AP8=', 'YWJj'],
+      'nested': [['eA==']],
+      'when': ['2026-01-01T00:00:00+00:00'],
+      'mixed': ['eQ==', 1, 'z'],
+      'empty': [],
+  }
+  json.dumps(result)
