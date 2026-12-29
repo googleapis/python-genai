@@ -321,6 +321,73 @@ class TestLocalTokenizer(unittest.TestCase):
         ['Hello']
     )
 
+  def test_compute_tokens_aligns_roles_for_zero_and_multi_text_parts(self):
+    protos = []
+    for tid, piece in [
+        (1, 'get_weather'),
+        (2, 'city'),
+        (3, 'Paris'),
+        (4, 'get_weather'),
+        (5, 'temp'),
+        (6, '21C'),
+        (7, 'ok'),
+    ]:
+      p = MagicMock()
+      p.pieces = [MagicMock(id=tid, piece=piece)]
+      protos.append(p)
+    self.mock_tokenizer.EncodeAsImmutableProto.return_value = protos
+    self.tokenizer._model_proto = sentencepiece_model_pb2.ModelProto(
+        pieces=[sentencepiece_model_pb2.ModelProto.SentencePiece() for _ in range(8)]
+    )
+    contents = [
+        types.Content(role='user', parts=[]),
+        types.Content(
+            role='user',
+            parts=[types.Part(video_metadata=types.VideoMetadata())],
+        ),
+        types.Content(
+            role='model',
+            parts=[
+                types.Part(
+                    function_call=types.FunctionCall(
+                        name='get_weather', args={'city': 'Paris'}
+                    )
+                )
+            ],
+        ),
+        types.Content(
+            role='user',
+            parts=[
+                types.Part(
+                    function_response=types.FunctionResponse(
+                        name='get_weather', response={'temp': '21C'}
+                    )
+                )
+            ],
+        ),
+        types.Content(role='user', parts=[types.Part(text='ok')]),
+    ]
+
+    result = self.tokenizer.compute_tokens(contents)
+
+    self.assertEqual(len(result.tokens_info), 7)
+    self.assertEqual(
+        [info.role for info in result.tokens_info],
+        ['model', 'model', 'model', 'user', 'user', 'user', 'user'],
+    )
+    self.assertEqual(
+        [info.tokens for info in result.tokens_info],
+        [
+            [b'get_weather'],
+            [b'city'],
+            [b'Paris'],
+            [b'get_weather'],
+            [b'temp'],
+            [b'21C'],
+            [b'ok'],
+        ],
+    )
+
 
 class TestParseHexByte(unittest.TestCase):
 
