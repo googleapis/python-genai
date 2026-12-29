@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.13.0](https://github.com/googleapis/python-genai/compare/v3.12.0...v3.13.0) (2026-12-29)
+
+
+### Features
+
+* Add prompt_cache_key support to v1beta Interactions API ([f0e4a53](https://github.com/googleapis/python-genai/commit/f0e4a53fa7329e3b6f9509761e29644a473091e8))
+* Update discovery doc ([a758a47](https://github.com/googleapis/python-genai/commit/a758a472b2173203ebfb2983f292a1f1dbac8d11))
+
+
+### Bug Fixes
+
+* _RefreshableAsyncCredentials.refresh() for async 401 recovery ([4879295](https://github.com/googleapis/python-genai/commit/4879295fdb25cacc114be716e18b3e54a21e7849))
+* **errors:** Handle non-JSON, undecodable, and empty aiohttp error bodies ([7ff8e2c](https://github.com/googleapis/python-genai/commit/7ff8e2ccc0704e06560d608e47c26c01465c4f9a))
+* Exclude google.genai.tests from google-genai wheel in setup.cfg (Fixes [#3602](https://github.com/googleapis/python-genai/issues/3602)) ([5a43de5](https://github.com/googleapis/python-genai/commit/5a43de52539bab3b6538cc8fcfe3eb1ffe691923))
+* Lazily import mcp for Agent Platform MCP servers ([bbd1aae](https://github.com/googleapis/python-genai/commit/bbd1aae3a03a89c1aa1e3aaf3db0f2d30a68cf1e))
+* Return error response for unknown function names in AFC ([3abdaa2](https://github.com/googleapis/python-genai/commit/3abdaa2426c6d5f1a07d1cd14729baa588672e33))
+
+
+### Performance Improvements
+
+* Cut CPU per long-history generate_content call by 29% ([0e6e467](https://github.com/googleapis/python-genai/commit/0e6e46712f53d3de837f6bbf6f061cc6778ab0ef))
+* Lazy-load Client, types, and submodules in google.genai.__init__ ([ff3167c](https://github.com/googleapis/python-genai/commit/ff3167c194b2fba4aca5b440699a67b268b736c0))
+
 ## [3.12.0](https://github.com/googleapis/python-genai/compare/v3.11.1...v3.12.0) (2026-12-18)
 
 
