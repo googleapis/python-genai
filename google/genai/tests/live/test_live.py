@@ -3055,3 +3055,19 @@ def test_live_client_message_fields_have_send_methods():
         f' {inner_type.__name__} fields: {sorted(missing_params)}'
     )
 
+
+
+def test_context_window_compression_serialized_camelcase():
+  from ..._live_converters import _ContextWindowCompressionConfig_to_api
+
+  cfg = types.ContextWindowCompressionConfig(
+      trigger_tokens=16000,
+      sliding_window=types.SlidingWindow(target_tokens=8000),
+  )
+  result = _ContextWindowCompressionConfig_to_api(cfg)
+  assert result == {
+      'triggerTokens': 16000,
+      'slidingWindow': {'targetTokens': 8000},
+  }
+  assert 'trigger_tokens' not in result
+  assert 'sliding_window' not in result
