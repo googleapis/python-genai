@@ -39,6 +39,7 @@ from websockets import client
 from .. import pytest_helper
 from ... import _api_client as api_client
 from ... import _common
+from ... import _live_converters as live_converters
 from ... import Client
 from ... import client as gl_client
 from ... import live
@@ -1355,8 +1356,8 @@ async def test_bidi_setup_to_api_with_context_window_compression(
               'role': 'user',
           },
            'contextWindowCompression': {
-              'trigger_tokens': 1000,
-              'sliding_window': {'target_tokens': 10},
+              'triggerTokens': 1000,
+              'slidingWindow': {'targetTokens': 10},
           }
       }
   }
@@ -1370,6 +1371,61 @@ async def test_bidi_setup_to_api_with_context_window_compression(
       model='test_model', config=config
   )
   assert result == expected_result
+
+
+@pytest.mark.parametrize('vertexai', [True, False])
+@pytest.mark.parametrize(
+    'context_window_compression, expected',
+    [
+        ({'trigger_tokens': 1000}, {'triggerTokens': 1000}),
+        (
+            {'sliding_window': {'target_tokens': 10}},
+            {'slidingWindow': {'targetTokens': 10}},
+        ),
+        ({}, {}),
+    ],
+)
+@pytest.mark.asyncio
+async def test_bidi_setup_to_api_with_partial_context_window_compression(
+    vertexai, context_window_compression, expected
+):
+  config = types.LiveConnectConfig(
+      context_window_compression=context_window_compression,
+  )
+
+  result = await get_connect_message(
+      mock_api_client(vertexai=vertexai), model='test_model', config=config
+  )
+
+  assert result['setup']['contextWindowCompression'] == expected
+
+
+@pytest.mark.parametrize('vertexai', [True, False])
+def test_live_client_setup_to_api_with_context_window_compression(vertexai):
+  message = types.LiveClientMessage(
+      setup=types.LiveClientSetup(
+          model='test_model',
+          context_window_compression=types.ContextWindowCompressionConfig(
+              trigger_tokens=1000,
+              sliding_window=types.SlidingWindow(target_tokens=10),
+          ),
+      )
+  )
+  to_api = (
+      live_converters._LiveClientMessage_to_vertex
+      if vertexai
+      else live_converters._LiveClientMessage_to_mldev
+  )
+
+  result = to_api(
+      mock_api_client(vertexai=vertexai),
+      message.model_dump(exclude_none=True),
+  )
+
+  assert result['setup']['contextWindowCompression'] == {
+      'triggerTokens': 1000,
+      'slidingWindow': {'targetTokens': 10},
+  }
 
 
 @pytest.mark.parametrize('vertexai', [True, False])

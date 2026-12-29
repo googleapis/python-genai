@@ -120,6 +120,46 @@ def _Content_to_vertex(
   return to_object
 
 
+def _ContextWindowCompressionConfig_to_mldev(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['trigger_tokens']) is not None:
+    setv(to_object, ['triggerTokens'], getv(from_object, ['trigger_tokens']))
+
+  if getv(from_object, ['sliding_window']) is not None:
+    setv(
+        to_object,
+        ['slidingWindow'],
+        _SlidingWindow_to_mldev(
+            getv(from_object, ['sliding_window']), to_object
+        ),
+    )
+
+  return to_object
+
+
+def _ContextWindowCompressionConfig_to_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['trigger_tokens']) is not None:
+    setv(to_object, ['triggerTokens'], getv(from_object, ['trigger_tokens']))
+
+  if getv(from_object, ['sliding_window']) is not None:
+    setv(
+        to_object,
+        ['slidingWindow'],
+        _SlidingWindow_to_vertex(
+            getv(from_object, ['sliding_window']), to_object
+        ),
+    )
+
+  return to_object
+
+
 def _FunctionCall_to_mldev(
     from_object: Union[dict[str, Any], object],
     parent_object: Optional[dict[str, Any]] = None,
@@ -652,7 +692,9 @@ def _LiveClientSetup_to_mldev(
     setv(
         to_object,
         ['contextWindowCompression'],
-        getv(from_object, ['context_window_compression']),
+        _ContextWindowCompressionConfig_to_mldev(
+            getv(from_object, ['context_window_compression']), to_object
+        ),
     )
 
   if getv(from_object, ['input_audio_transcription']) is not None:
@@ -748,7 +790,9 @@ def _LiveClientSetup_to_vertex(
     setv(
         to_object,
         ['contextWindowCompression'],
-        getv(from_object, ['context_window_compression']),
+        _ContextWindowCompressionConfig_to_vertex(
+            getv(from_object, ['context_window_compression']), to_object
+        ),
     )
 
   if getv(from_object, ['input_audio_transcription']) is not None:
@@ -934,7 +978,9 @@ def _LiveConnectConfig_to_mldev(
     setv(
         parent_object,
         ['setup', 'contextWindowCompression'],
-        getv(from_object, ['context_window_compression']),
+        _ContextWindowCompressionConfig_to_mldev(
+            getv(from_object, ['context_window_compression']), to_object
+        ),
     )
 
   if getv(from_object, ['proactivity']) is not None:
@@ -1129,7 +1175,9 @@ def _LiveConnectConfig_to_vertex(
     setv(
         parent_object,
         ['setup', 'contextWindowCompression'],
-        getv(from_object, ['context_window_compression']),
+        _ContextWindowCompressionConfig_to_vertex(
+            getv(from_object, ['context_window_compression']), to_object
+        ),
     )
 
   if getv(from_object, ['proactivity']) is not None:
@@ -1841,6 +1889,28 @@ def _SessionResumptionConfig_to_mldev(
         'transparent parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
+
+  return to_object
+
+
+def _SlidingWindow_to_mldev(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['target_tokens']) is not None:
+    setv(to_object, ['targetTokens'], getv(from_object, ['target_tokens']))
+
+  return to_object
+
+
+def _SlidingWindow_to_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['target_tokens']) is not None:
+    setv(to_object, ['targetTokens'], getv(from_object, ['target_tokens']))
 
   return to_object
 
