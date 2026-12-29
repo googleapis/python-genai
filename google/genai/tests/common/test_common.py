@@ -1278,6 +1278,362 @@ def test_check_field_type_mismatches_generic_type_no_error(caplog):
   assert len(caplog.records) == 0
 
 
+# pylint: disable=protected-access
+
+
+def test_check_field_type_mismatches_inspects_annotations_once(monkeypatch):
+  """Test that a class's annotations are not inspected on every validation."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    model_field: Optional[ModelA] = None
+    str_field: Optional[str] = None
+
+  inspected = []
+  get_origin = _common.get_origin
+
+  def counting_get_origin(annotation):
+    inspected.append(annotation)
+    return get_origin(annotation)
+
+  monkeypatch.setattr(_common, "get_origin", counting_get_origin)
+  TestModel(model_field=ModelA(value=1), str_field="a")
+  assert inspected
+  inspected.clear()
+
+  TestModel(model_field=ModelA(value=2), str_field="b")
+
+  assert not inspected
+
+
+def test_check_field_type_mismatches_without_model_fields_skips_the_input():
+  """Test that a class with no model fields does not read its input."""
+
+  class TestModel(_common.BaseModel):
+    str_field: Optional[str] = None
+
+  class UnreadDict(dict):
+
+    def __iter__(self):
+      raise AssertionError("input was read")
+
+    def get(self, key, default=None):
+      raise AssertionError("input was read")
+
+  data = UnreadDict(str_field="a")
+
+  assert TestModel._check_field_type_mismatches(data) is data
+
+
+def test_check_field_type_mismatches_uses_get_for_dict_subclasses(caplog):
+  """Test that dict subclasses use get() without iterating or indexing."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    field_a: Optional[ModelA] = None
+    field_b: Optional[ModelA] = None
+
+  class UnreadDict(dict):
+
+    def __iter__(self):
+      raise AssertionError("input was iterated")
+
+    def __getitem__(self, key):
+      raise AssertionError("input was indexed")
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    config = types.GenerateContentConfig.model_validate(
+        UnreadDict(max_output_tokens=1)
+    )
+    assert config.max_output_tokens == 1
+    assert not caplog.records
+
+    wrong = ModelB(value=1)
+    data = UnreadDict(field_b=wrong, field_a=wrong)
+    assert TestModel._check_field_type_mismatches(data) is data
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.field_a: expected ModelA, got ModelB",
+      "Type mismatch in TestModel.field_b: expected ModelA, got ModelB",
+  ]
+
+
+def test_check_field_type_mismatches_uses_declared_name_for_enum_key(caplog):
+  """Test that non-plain string keys log the declared field name."""
+
+  class FieldName(str, Enum):
+    MODEL_FIELD = "model_field"
+
+  class RenamedKey(str):
+
+    def __str__(self):
+      return "custom_str"
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    model_field: Optional[ModelA] = None
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    for key in (FieldName.MODEL_FIELD, RenamedKey("model_field")):
+      data = {key: ModelB(value=1)}
+      assert TestModel._check_field_type_mismatches(data) is data
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.model_field: expected ModelA, got ModelB",
+      "Type mismatch in TestModel.model_field: expected ModelA, got ModelB",
+  ]
+
+
+def test_check_field_type_mismatches_warns_on_every_validation(caplog):
+  """Test that building a model warns each time, not only the first."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    model_field: Optional[ModelA] = None
+    str_field: Optional[str] = None
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    first = TestModel(model_field=ModelB(value=1), str_field="a")
+    second = TestModel.model_validate({"model_field": ModelB(value=2)})
+
+  assert isinstance(first.model_field, ModelA)
+  assert isinstance(second.model_field, ModelA)
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.model_field: expected ModelA, got ModelB",
+      "Type mismatch in TestModel.model_field: expected ModelA, got ModelB",
+  ]
+
+
+def test_check_field_type_mismatches_warns_for_model_input(caplog):
+  """Test that a Pydantic model input is checked through its attributes."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    model_field: Optional[ModelA] = None
+    str_field: Optional[str] = None
+
+  class LookalikeModel(_common.BaseModel):
+    model_field: Optional[ModelB] = None
+
+  class UnrelatedModel(_common.BaseModel):
+    value: Optional[int] = None
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    TestModel._check_field_type_mismatches(UnrelatedModel(value=1))
+    TestModel._check_field_type_mismatches(LookalikeModel())
+    assert len(caplog.records) == 0
+
+    result = TestModel.model_validate(
+        LookalikeModel(model_field=ModelB(value=1))
+    )
+
+  assert isinstance(result.model_field, ModelA)
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.model_field: expected ModelA, got ModelB"
+  ]
+
+
+def test_check_field_type_mismatches_checks_plain_pydantic_models(caplog):
+  """Test that non-SDK Pydantic inputs, fields and values are checked."""
+
+  class PlainA(pydantic.BaseModel):
+    value: int
+
+  class PlainB(pydantic.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    model_field: Optional[PlainA] = None
+
+  class PlainInput(pydantic.BaseModel):
+    model_field: Optional[PlainB] = None
+
+  class NotAModel:
+    model_field = PlainB(value=1)
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    TestModel._check_field_type_mismatches(NotAModel())
+    assert not caplog.records
+
+    TestModel._check_field_type_mismatches(
+        PlainInput(model_field=PlainB(value=1))
+    )
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.model_field: expected PlainA, got PlainB"
+  ]
+
+
+def test_check_field_type_mismatches_warns_in_field_order(caplog):
+  """Test that several mismatches are reported in the order of the fields."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: str
+
+  class TestModel(_common.BaseModel):
+    field_a: Optional[ModelA] = None
+    field_b: ModelA
+    field_c: Optional[ModelA] = None
+
+  wrong = ModelB(value="wrong")
+  data = {"field_c": wrong, "field_b": wrong, "field_a": wrong}
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    result = TestModel._check_field_type_mismatches(data)
+
+  assert result is data
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.field_a: expected ModelA, got ModelB",
+      "Type mismatch in TestModel.field_b: expected ModelA, got ModelB",
+      "Type mismatch in TestModel.field_c: expected ModelA, got ModelB",
+  ]
+
+
+def test_check_field_type_mismatches_checks_each_class_own_fields(caplog):
+  """Test that a subclass is checked against its own and inherited fields."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: str
+
+  class ParentModel(_common.BaseModel):
+    parent_field: Optional[ModelA] = None
+
+  class ChildModel(ParentModel):
+    child_field: Optional[ModelA] = None
+
+  wrong = ModelB(value="wrong")
+  data = {"parent_field": wrong, "child_field": wrong}
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    ParentModel._check_field_type_mismatches(data)
+    ChildModel._check_field_type_mismatches(data)
+    ParentModel._check_field_type_mismatches(data)
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in ParentModel.parent_field: expected ModelA, got ModelB",
+      "Type mismatch in ChildModel.parent_field: expected ModelA, got ModelB",
+      "Type mismatch in ChildModel.child_field: expected ModelA, got ModelB",
+      "Type mismatch in ParentModel.parent_field: expected ModelA, got ModelB",
+  ]
+
+
+def test_check_field_type_mismatches_compares_by_isinstance(caplog):
+  """Test that a subclass instance matches and a parent instance does not."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class SubModelA(ModelA):
+    pass
+
+  class TestModel(_common.BaseModel):
+    base_field: Optional[ModelA] = None
+    sub_field: Optional[SubModelA] = None
+
+  data = {"base_field": SubModelA(value=1), "sub_field": ModelA(value=2)}
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    TestModel._check_field_type_mismatches(data)
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in TestModel.sub_field: expected SubModelA, got ModelA"
+  ]
+
+
+def test_check_field_type_mismatches_no_warning_for_unchecked_fields(caplog):
+  """Test that only fields annotated with one model class are checked."""
+
+  class ModelA(_common.BaseModel):
+    value: int
+
+  class ModelB(_common.BaseModel):
+    value: str
+
+  class ModelC(_common.BaseModel):
+    value: int
+
+  class TestModel(_common.BaseModel):
+    two_models: Optional[typing.Union[ModelA, ModelC]] = None
+    model_list: Optional[List[ModelA]] = None
+    any_field: Optional[typing.Any] = None
+    str_field: Optional[str] = None
+    model_field: Optional[ModelA] = None
+
+  wrong = ModelB(value="wrong")
+  data = {
+      "two_models": wrong,
+      "model_list": [wrong],
+      "any_field": wrong,
+      "str_field": wrong,
+      "unknown_field": wrong,
+      "model_field": {"value": 1},
+  }
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    assert TestModel._check_field_type_mismatches(data) is data
+    for other_input in ([wrong], "text", 5, None):
+      assert TestModel._check_field_type_mismatches(other_input) is other_input
+
+  assert len(caplog.records) == 0
+
+
+def test_check_field_type_mismatches_after_forward_reference_resolves(caplog):
+  """Test that a field is checked once a rebuild resolves its annotation."""
+
+  class FieldModel(_common.BaseModel):
+    later: Optional["LaterModel"] = None
+
+  class OtherModel(_common.BaseModel):
+    value: Optional[str] = None
+
+  data = {"later": OtherModel(value="a")}
+
+  with caplog.at_level(logging.WARNING, logger="google_genai._common"):
+    FieldModel._check_field_type_mismatches(data)
+    assert not caplog.records
+
+    class LaterModel(_common.BaseModel):
+      value: Optional[str] = None
+
+    FieldModel.model_rebuild()
+    FieldModel._check_field_type_mismatches(data)
+
+  assert [record.message for record in caplog.records] == [
+      "Type mismatch in FieldModel.later: expected LaterModel, got OtherModel"
+  ]
+
+
+# pylint: enable=protected-access
+
+
 class _ForwardRefOuterModel(_common.BaseModel):
   # Declared before the model it points at, the way the generated types
   # sometimes are, so the annotation is a forward reference.

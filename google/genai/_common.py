@@ -30,6 +30,7 @@ import uuid
 import warnings
 import pydantic
 from pydantic import alias_generators
+import pydantic.fields
 import pydantic.main
 from typing_extensions import TypeAlias
 
@@ -652,7 +653,36 @@ _MODEL_BUILD_LOCK = (
 )
 
 
+def _model_class_fields(
+    model_fields: dict[str, pydantic.fields.FieldInfo],
+) -> dict[str, type[pydantic.BaseModel]]:
+  """Returns the fields annotated with one model class, optional or not."""
+  model_class_fields = {}
+  for field_name, field_info in model_fields.items():
+    expected_type = field_info.annotation
+    origin = get_origin(expected_type)
+
+    if origin is Union:
+      args = get_args(expected_type)
+      # pylint: disable-next=unidiomatic-typecheck
+      non_none_types = [arg for arg in args if arg is not type(None)]
+      if len(non_none_types) == 1:
+        expected_type = non_none_types[0]
+
+    if (
+        isinstance(expected_type, type)
+        and get_origin(expected_type) is None
+        and issubclass(expected_type, pydantic.BaseModel)
+    ):
+      model_class_fields[field_name] = expected_type
+  return model_class_fields
+
+
 class BaseModel(pydantic.BaseModel):
+
+  _model_class_fields_cache: typing.ClassVar[
+      Optional[tuple[object, dict[str, type[pydantic.BaseModel]]]]
+  ] = None
 
   model_config = pydantic.ConfigDict(
       alias_generator=alias_generators.to_camel,
@@ -700,12 +730,40 @@ class BaseModel(pydantic.BaseModel):
   @classmethod
   def _check_field_type_mismatches(cls, data: Any) -> Any:
     """Check for type mismatches and warn before Pydantic processes the data."""
-    # Handle both dict and Pydantic model inputs
-    if not isinstance(data, (dict, pydantic.BaseModel)):
+    # A subclass, and a model that was rebuilt, has another validator. Read it
+    # before the fields: a rebuild in another thread replaces both.
+    validator = cls.__pydantic_validator__
+    cached = cls._model_class_fields_cache
+    if cached is None or cached[0] is not validator:
+      cached = (validator, _model_class_fields(cls.__pydantic_fields__))
+      cls._model_class_fields_cache = cached
+    model_class_fields = cached[1]
+    if not model_class_fields:
       return data
 
-    for field_name, field_info in cls.model_fields.items():
-      if isinstance(data, dict):
+    # Handle both dict and Pydantic model inputs
+    # pylint: disable-next=unidiomatic-typecheck
+    is_plain_dict = type(data) is dict
+    is_dict_subclass = False
+    field_names: collections.abc.Collection[str] = model_class_fields
+    if is_plain_dict:
+      matched_names = [name for name in data if name in model_class_fields]
+      if not matched_names:
+        return data
+      # pylint: disable-next=unidiomatic-typecheck
+      if len(matched_names) > 1 or type(matched_names[0]) is not str:
+        # Warn in field order, using declared field names.
+        matched_names = [name for name in model_class_fields if name in data]
+      field_names = matched_names
+    elif isinstance(data, dict):
+      is_dict_subclass = True
+    elif not isinstance(data, pydantic.BaseModel):
+      return data
+
+    for field_name in field_names:
+      if is_plain_dict:
+        value = data[field_name]
+      elif is_dict_subclass:
         value = data.get(field_name)
       else:
         value = getattr(data, field_name, None)
@@ -713,20 +771,10 @@ class BaseModel(pydantic.BaseModel):
       if value is None:
         continue
 
-      expected_type = field_info.annotation
-      origin = get_origin(expected_type)
-
-      if origin is Union:
-        args = get_args(expected_type)
-        non_none_types = [arg for arg in args if arg is not type(None)]
-        if len(non_none_types) == 1:
-          expected_type = non_none_types[0]
-
-      if (isinstance(expected_type, type) and
-          get_origin(expected_type) is None and
-          issubclass(expected_type, pydantic.BaseModel) and
-          isinstance(value, pydantic.BaseModel) and
-          not isinstance(value, expected_type)):
+      expected_type = model_class_fields[field_name]
+      if isinstance(value, pydantic.BaseModel) and not isinstance(
+          value, expected_type
+      ):
         logger.warning(
             f"Type mismatch in {cls.__name__}.{field_name}: "
             f"expected {expected_type.__name__}, got {type(value).__name__}"
