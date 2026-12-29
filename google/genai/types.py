@@ -3553,6 +3553,8 @@ are recommended to pass/receive Json Schema directly to/from the API. For exampl
         if field_value is None:
           continue
         elif field_name == 'nullable':
+          if not field_value:
+            continue
           if json_schema.type is None:
             json_schema.type = JSONSchemaType.NULL
           elif isinstance(json_schema.type, JSONSchemaType):
