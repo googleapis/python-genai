@@ -316,7 +316,6 @@ class Chat(_BaseChat):
       )
       return response
     # AFC handling
-    _extra_utils.raise_error_for_afc_incompatible_config(parsed_config)
     remaining_remote_calls_afc = _extra_utils.get_max_remote_calls_afc(
         parsed_config
     )
