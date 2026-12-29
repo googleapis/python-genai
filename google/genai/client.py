@@ -689,9 +689,3 @@ class Client:
   def __exit__(self, *args: Any, **kwargs: Any) -> None:
     del args, kwargs
     self.close()
-
-  def __del__(self) -> None:
-    try:
-      self.close()
-    except Exception:
-      pass
