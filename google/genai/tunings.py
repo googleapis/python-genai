@@ -861,7 +861,13 @@ def _CreateTuningJobParametersPrivate_to_vertex(
     setv(to_object, ['baseModel'], getv(from_object, ['base_model']))
 
   if getv(from_object, ['pre_tuned_model']) is not None:
-    setv(to_object, ['preTunedModel'], getv(from_object, ['pre_tuned_model']))
+    setv(
+        to_object,
+        ['preTunedModel'],
+        _PreTunedModel_to_vertex(
+            getv(from_object, ['pre_tuned_model']), to_object, root_object
+        ),
+    )
 
   if getv(from_object, ['training_dataset']) is not None:
     _TuningDataset_to_vertex(
@@ -1612,6 +1618,26 @@ def _Part_to_vertex(
 
   if getv(from_object, ['image_metadata']) is not None:
     setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
+
+  return to_object
+
+
+def _PreTunedModel_to_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+    root_object: Optional[Union[dict[str, Any], object]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['base_model']) is not None:
+    setv(to_object, ['baseModel'], getv(from_object, ['base_model']))
+
+  if getv(from_object, ['checkpoint_id']) is not None:
+    setv(to_object, ['checkpointId'], getv(from_object, ['checkpoint_id']))
+
+  if getv(from_object, ['tuned_model_name']) is not None:
+    setv(
+        to_object, ['tunedModelName'], getv(from_object, ['tuned_model_name'])
+    )
 
   return to_object
 
