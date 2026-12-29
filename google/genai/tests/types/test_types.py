@@ -3136,3 +3136,170 @@ def test_from_response_malformed_json_parsed_is_none():
   )
   assert response.text == '{not json'
   assert response.parsed is None
+
+
+# pylint: disable=protected-access
+
+
+def _content():
+  return types.Content(role='user', parts=[types.Part(text='hi')])
+
+
+def _content_dict():
+  return {'role': 'model', 'parts': [{'text': 'ok'}]}
+
+
+class _ListSubclass(list):
+  """List subclass used to verify strict type handling."""
+
+
+class _ListSubclassCustomIter(list):
+  """List subclass whose __iter__ disagrees with C list storage."""
+
+  def __iter__(self):
+    return iter([types.ModelContent('from_iter')])
+
+
+_CONTENTS_CASES = {
+    'content_objects': lambda: [_content(), _content()],
+    'content_subclasses': lambda: [
+        types.UserContent('hi'),
+        types.ModelContent('ok'),
+    ],
+    'empty_content_object': lambda: [types.Content()],
+    'empty_list': lambda: [],
+    'none': lambda: None,
+    'content_dicts': lambda: [_content_dict(), {'role': 'user'}],
+    'content_objects_and_dicts': lambda: [_content(), _content_dict()],
+    'content_object_and_part_dict': lambda: [_content(), {'text': 'hi'}],
+    'content_object_and_string': lambda: [_content(), 'hi'],
+    'part_dicts': lambda: [{'text': 'hi'}],
+    'part_objects': lambda: [types.Part(text='hi')],
+    'single_part': lambda: types.Part(text='hi'),
+    'file_object': lambda: types.File(uri='gs://bucket/obj'),
+    'file_list': lambda: [types.File(uri='gs://bucket/obj')],
+    'pil_image': lambda: PIL.Image.new('RGB', (2, 2)),
+    'pil_image_list': lambda: [PIL.Image.new('RGB', (2, 2))],
+    'other_sdk_model_list': lambda: [types.HttpOptions()],
+    'list_subclass': lambda: _ListSubclass([_content()]),
+    'list_subclass_custom_iter': lambda: _ListSubclassCustomIter([_content()]),
+    'tuple_of_content_objects': lambda: (_content(), _content()),
+    'single_content_object': _content,
+    'string': lambda: 'hi',
+    'content_object_and_int': lambda: [_content(), 1],
+    'int': lambda: 1,
+}
+
+
+@pytest.mark.parametrize('case', _CONTENTS_CASES)
+def test_contents_validate_like_the_plain_union(case):
+  """Contents validate to what the public ContentListUnion returns."""
+  assert typing.get_origin(types.ContentListUnion) is typing.Union
+  plain_union = pydantic.TypeAdapter(
+      Optional[types.ContentListUnion],
+      config=pydantic.ConfigDict(arbitrary_types_allowed=True),
+  )
+  contents = _CONTENTS_CASES[case]()
+
+  try:
+    expected = plain_union.validate_python(contents)
+  except pydantic.ValidationError as e:
+    expected_errors = [(error['type'], error['loc']) for error in e.errors()]
+    with pytest.raises(pydantic.ValidationError) as actual:
+      types._GenerateContentParameters(contents=contents)
+    assert [
+        (error['type'], error['loc'][1:]) for error in actual.value.errors()
+    ] == expected_errors
+  else:
+    actual = types._GenerateContentParameters(contents=contents).contents
+    assert actual == expected
+    if isinstance(contents, list):
+      assert actual is not contents
+      assert [
+          validated is item
+          for item, validated in zip(contents, actual)
+          if isinstance(item, pydantic.BaseModel)
+      ] == [
+          validated is item
+          for item, validated in zip(contents, expected)
+          if isinstance(item, pydantic.BaseModel)
+      ]
+
+
+def test_content_object_list_is_returned_without_the_union():
+  contents = [_content(), types.UserContent('hi')]
+
+  def handler(value):
+    raise AssertionError(f'the union validated {value!r}')
+
+  validated = types._validate_content_list(contents, handler)
+
+  assert validated is not contents
+  assert len(validated) == 2
+  assert validated[0] is contents[0]
+  assert validated[1] is contents[1]
+
+
+@pytest.mark.parametrize(
+    'case',
+    [
+        'none',
+        'content_dicts',
+        'content_objects_and_dicts',
+        'content_object_and_string',
+        'part_dicts',
+        'other_sdk_model_list',
+        'list_subclass',
+        'list_subclass_custom_iter',
+        'tuple_of_content_objects',
+        'single_content_object',
+        'string',
+    ],
+)
+def test_other_contents_are_validated_by_the_union(case):
+  """Dicts, mixed lists, list subclasses and non-lists go to the union."""
+  contents = _CONTENTS_CASES[case]()
+  seen = []
+
+  def handler(value):
+    seen.append(value)
+    return 'validated'
+
+  assert types._validate_content_list(contents, handler) == 'validated'
+  assert len(seen) == 1
+  assert seen[0] is contents
+
+
+def test_content_objects_are_not_tried_as_other_union_members():
+  """Parameter models do not look up File and Part fields on Content lists."""
+  missing = []
+
+  class SpyContent(types.Content):
+
+    def __getattr__(self, name):
+      missing.append(name)
+      return super().__getattr__(name)
+
+  contents = [SpyContent(role='user', parts=[types.Part(text='hi')])]
+  missing.clear()
+
+  types._GenerateContentParameters(contents=contents)
+  types._CountTokensParameters(contents=contents)
+  types._ComputeTokensParameters(contents=contents)
+  types._EmbedContentParametersPrivate(
+      contents=contents, batch_contents=contents
+  )
+
+  assert not missing
+
+
+def test_content_dict_list_keeps_call_level_strict():
+  contents = [{'role': 'user', 'parts': ({'text': 'hi'},)}]
+
+  with pytest.raises(pydantic.ValidationError):
+    types._GenerateContentParameters.model_validate(
+        {'contents': contents}, strict=True
+    )
+
+
+# pylint: enable=protected-access

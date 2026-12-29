@@ -3072,6 +3072,17 @@ class ContentDict(TypedDict, total=False):
 ContentOrDict = Union[Content, ContentDict]
 
 
+def _validate_content_list(
+    v: object, handler: pydantic.ValidatorFunctionWrapHandler
+) -> object:
+  """Returns a new list of the same `Content` objects; else uses the union."""
+  if type(v) is list and all(  # pylint: disable=unidiomatic-typecheck
+      isinstance(item, Content) for item in v
+  ):
+    return list(v)
+  return handler(v)
+
+
 class HttpRetryOptions(_common.BaseModel):
   """HTTP retry options to be used in each of the requests."""
 
@@ -7579,6 +7590,13 @@ class _GenerateContentParameters(_common.BaseModel):
       """,
   )
 
+  @pydantic.field_validator('contents', mode='wrap')
+  @classmethod
+  def _validate_contents(
+      cls, v: object, handler: pydantic.ValidatorFunctionWrapHandler
+  ) -> object:
+    return _validate_content_list(v, handler)
+
 
 class _GenerateContentParametersDict(TypedDict, total=False):
   """Config for models.generate_content parameters."""
@@ -9737,6 +9755,13 @@ class _EmbedContentParametersPrivate(_common.BaseModel):
       description="""Configuration that contains optional parameters.
       """,
   )
+
+  @pydantic.field_validator('contents', 'batch_contents', mode='wrap')
+  @classmethod
+  def _validate_contents(
+      cls, v: object, handler: pydantic.ValidatorFunctionWrapHandler
+  ) -> object:
+    return _validate_content_list(v, handler)
 
 
 class _EmbedContentParametersPrivateDict(TypedDict, total=False):
@@ -12467,6 +12492,13 @@ class _CountTokensParameters(_common.BaseModel):
       default=None, description="""Configuration for counting tokens."""
   )
 
+  @pydantic.field_validator('contents', mode='wrap')
+  @classmethod
+  def _validate_contents(
+      cls, v: object, handler: pydantic.ValidatorFunctionWrapHandler
+  ) -> object:
+    return _validate_content_list(v, handler)
+
 
 class _CountTokensParametersDict(TypedDict, total=False):
   """Parameters for counting tokens."""
@@ -12552,6 +12584,13 @@ class _ComputeTokensParameters(_common.BaseModel):
       description="""Optional parameters for the request.
       """,
   )
+
+  @pydantic.field_validator('contents', mode='wrap')
+  @classmethod
+  def _validate_contents(
+      cls, v: object, handler: pydantic.ValidatorFunctionWrapHandler
+  ) -> object:
+    return _validate_content_list(v, handler)
 
 
 class _ComputeTokensParametersDict(TypedDict, total=False):
