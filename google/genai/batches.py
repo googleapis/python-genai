@@ -2356,7 +2356,7 @@ class Batches(_api_module.BaseModule):
 
     Args:
       model (str): The model to use for the batch job.
-      src: Gemini Developer API supports List of inlined_request, or file name.
+      src: Gemini Developer API supports inlined_requests, or file name.
         Example: "files/file_name".
       config (CreateBatchJobConfig): Optional configuration for the batch job.
 

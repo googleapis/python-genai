@@ -1084,6 +1084,11 @@ def t_embedding_batch_job_source(
     client: _api_client.BaseApiClient,
     src: types.EmbeddingsBatchJobSourceOrDict,
 ) -> types.EmbeddingsBatchJobSource:
+  if isinstance(src, str):
+    if src.startswith('files/'):
+      return types.EmbeddingsBatchJobSource(file_name=src)
+    raise ValueError(f'Unsupported source: {src}')
+
   if isinstance(src, dict):
     src = types.EmbeddingsBatchJobSource(**src)
 
