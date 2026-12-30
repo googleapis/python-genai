@@ -569,6 +569,7 @@ def t_contents(
       _handle_current_part(result, accumulated_parts, content)
     elif isinstance(content, dict):
       # PactDict is already handled in _is_part
+      _append_accumulated_parts_as_content(result, accumulated_parts)
       result.append(types.Content.model_validate(content))
     else:
       raise ValueError(f'Unsupported content type: {type(content)}')
