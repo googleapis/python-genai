@@ -3470,6 +3470,41 @@ def _RecontextImageSource_to_vertex(
   return to_object
 
 
+def _StyleReferenceConfig_to_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+    root_object: Optional[Union[dict[str, Any], object]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['style_description']) is not None:
+    setv(
+        to_object,
+        ['styleDescription'],
+        getv(from_object, ['style_description']),
+    )
+
+  return to_object
+
+
+def _SubjectReferenceConfig_to_vertex(
+    from_object: Union[dict[str, Any], object],
+    parent_object: Optional[dict[str, Any]] = None,
+    root_object: Optional[Union[dict[str, Any], object]] = None,
+) -> dict[str, Any]:
+  to_object: dict[str, Any] = {}
+  if getv(from_object, ['subject_type']) is not None:
+    setv(to_object, ['subjectType'], getv(from_object, ['subject_type']))
+
+  if getv(from_object, ['subject_description']) is not None:
+    setv(
+        to_object,
+        ['subjectDescription'],
+        getv(from_object, ['subject_description']),
+    )
+
+  return to_object
+
+
 def _ReferenceImageAPI_to_vertex(
     from_object: Union[dict[str, Any], object],
     parent_object: Optional[dict[str, Any]] = None,
@@ -3513,14 +3548,18 @@ def _ReferenceImageAPI_to_vertex(
     setv(
         to_object,
         ['styleImageConfig'],
-        getv(from_object, ['style_image_config']),
+        _StyleReferenceConfig_to_vertex(
+            getv(from_object, ['style_image_config']), to_object, root_object
+        ),
     )
 
   if getv(from_object, ['subject_image_config']) is not None:
     setv(
         to_object,
         ['subjectImageConfig'],
-        getv(from_object, ['subject_image_config']),
+        _SubjectReferenceConfig_to_vertex(
+            getv(from_object, ['subject_image_config']), to_object, root_object
+        ),
     )
 
   return to_object
