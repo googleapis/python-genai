@@ -15,6 +15,7 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 from typing import Any, Optional, TYPE_CHECKING, Union
 import warnings
@@ -25,17 +26,6 @@ import pydantic
 from . import _common
 from ._api_client import BaseApiClient
 from ._base_url import get_base_url
-from ._replay_api_client import ReplayApiClient
-from .batches import AsyncBatches, Batches
-from .caches import AsyncCaches, Caches
-from .chats import AsyncChats, Chats
-from .file_search_stores import AsyncFileSearchStores, FileSearchStores
-from .files import AsyncFiles, Files
-from .live import AsyncLive
-from .models import AsyncModels, Models
-from .operations import AsyncOperations, Operations
-from .tokens import AsyncTokens, Tokens
-from .tunings import AsyncTunings, Tunings
 from .types import HttpOptions, HttpOptionsDict, HttpRetryOptions
 
 if TYPE_CHECKING:
@@ -59,6 +49,19 @@ if TYPE_CHECKING:
   )
   from ._gaos.sdk import AsyncGenAI as AsyncGeminiNextGenAPI
   from ._gaos.sdk import GenAI as GeminiNextGenAPI
+  from ._replay_api_client import ReplayApiClient
+  from .batches import AsyncBatches, Batches
+  from .caches import AsyncCaches, Caches
+  from .chats import AsyncChats, Chats
+  from .file_search_stores import AsyncFileSearchStores, FileSearchStores
+  from .files import AsyncFiles, Files
+  from .live import AsyncLive
+  from .models import AsyncModels, Models
+  from .operations import AsyncOperations, Operations
+  from .tokens import AsyncTokens, Tokens
+  from .tunings import AsyncTunings, Tunings
+
+_import_module = importlib.import_module
 
 _agent_experimental_warned = False
 _trigger_experimental_warned = False
@@ -72,15 +75,15 @@ class AsyncClient:
   def __init__(self, api_client: BaseApiClient):
 
     self._api_client = api_client
-    self._models = AsyncModels(self._api_client)
-    self._tunings = AsyncTunings(self._api_client)
-    self._caches = AsyncCaches(self._api_client)
-    self._batches = AsyncBatches(self._api_client)
-    self._files = AsyncFiles(self._api_client)
-    self._file_search_stores = AsyncFileSearchStores(self._api_client)
-    self._live = AsyncLive(self._api_client)
-    self._tokens = AsyncTokens(self._api_client)
-    self._operations = AsyncOperations(self._api_client)
+    self._models: Optional[AsyncModels] = None
+    self._tunings: Optional[AsyncTunings] = None
+    self._caches: Optional[AsyncCaches] = None
+    self._batches: Optional[AsyncBatches] = None
+    self._files: Optional[AsyncFiles] = None
+    self._file_search_stores: Optional[AsyncFileSearchStores] = None
+    self._live_client: Optional[AsyncLive] = None
+    self._tokens: Optional[AsyncTokens] = None
+    self._operations: Optional[AsyncOperations] = None
     self._nextgen_client_instance: Optional[AsyncGeminiNextGenAPI] = None
     self._agents: Optional[AsyncGeminiNextGenAgents] = None
     self._interactions: Optional[AsyncGeminiNextGenInteractions] = None
@@ -203,42 +206,64 @@ class AsyncClient:
 
   @property
   def models(self) -> AsyncModels:
+    if self._models is None:
+      self._models = _resolve_lazy_export('AsyncModels')(self._api_client)
     return self._models
 
   @property
   def tunings(self) -> AsyncTunings:
+    if self._tunings is None:
+      self._tunings = _resolve_lazy_export('AsyncTunings')(self._api_client)
     return self._tunings
 
   @property
   def caches(self) -> AsyncCaches:
+    if self._caches is None:
+      self._caches = _resolve_lazy_export('AsyncCaches')(self._api_client)
     return self._caches
 
   @property
   def file_search_stores(self) -> AsyncFileSearchStores:
+    if self._file_search_stores is None:
+      self._file_search_stores = _resolve_lazy_export('AsyncFileSearchStores')(
+          self._api_client
+      )
     return self._file_search_stores
 
   @property
   def batches(self) -> AsyncBatches:
+    if self._batches is None:
+      self._batches = _resolve_lazy_export('AsyncBatches')(self._api_client)
     return self._batches
 
   @property
   def chats(self) -> AsyncChats:
-    return AsyncChats(modules=self.models)
+    return _resolve_lazy_export('AsyncChats')(modules=self.models)
 
   @property
   def files(self) -> AsyncFiles:
+    if self._files is None:
+      self._files = _resolve_lazy_export('AsyncFiles')(self._api_client)
     return self._files
 
   @property
   def live(self) -> AsyncLive:
-    return self._live
+    if self._live_client is None:
+      self._live_client = _resolve_lazy_export('AsyncLive')(self._api_client)
+    return self._live_client
 
   @property
   def auth_tokens(self) -> AsyncTokens:
+    if self._tokens is None:
+      self._tokens = _resolve_lazy_export('AsyncTokens')(self._api_client)
     return self._tokens
 
   @property
   def operations(self) -> AsyncOperations:
+    if self._operations is None:
+      self._operations = _resolve_lazy_export('AsyncOperations')(
+          self._api_client
+      )
     return self._operations
 
   @property
@@ -440,14 +465,14 @@ class Client:
     )
 
     self._aio = AsyncClient(self._api_client)
-    self._models = Models(self._api_client)
-    self._tunings = Tunings(self._api_client)
-    self._caches = Caches(self._api_client)
-    self._file_search_stores = FileSearchStores(self._api_client)
-    self._batches = Batches(self._api_client)
-    self._files = Files(self._api_client)
-    self._tokens = Tokens(self._api_client)
-    self._operations = Operations(self._api_client)
+    self._models: Optional[Models] = None
+    self._tunings: Optional[Tunings] = None
+    self._caches: Optional[Caches] = None
+    self._file_search_stores: Optional[FileSearchStores] = None
+    self._batches: Optional[Batches] = None
+    self._files: Optional[Files] = None
+    self._tokens: Optional[Tokens] = None
+    self._operations: Optional[Operations] = None
     self._nextgen_client_instance: Optional[GeminiNextGenAPI] = None
     self._agents: Optional[GeminiNextGenAgents] = None
     self._interactions: Optional[GeminiNextGenInteractions] = None
@@ -473,7 +498,11 @@ class Client:
         'replay',
         'auto',
     ]:
-      return ReplayApiClient(
+      replay_api_client_cls: type[ReplayApiClient] = _resolve_lazy_export(
+          'ReplayApiClient'
+      )
+
+      return replay_api_client_cls(
           mode=debug_config.client_mode,  # type: ignore[arg-type]
           replay_id=debug_config.replay_id,  # type: ignore[arg-type]
           replays_directory=debug_config.replays_directory,
@@ -603,7 +632,7 @@ class Client:
 
   @property
   def chats(self) -> Chats:
-    return Chats(modules=self.models)
+    return _resolve_lazy_export('Chats')(modules=self.models)
 
   @property
   def aio(self) -> AsyncClient:
@@ -611,34 +640,52 @@ class Client:
 
   @property
   def models(self) -> Models:
+    if self._models is None:
+      self._models = _resolve_lazy_export('Models')(self._api_client)
     return self._models
 
   @property
   def tunings(self) -> Tunings:
+    if self._tunings is None:
+      self._tunings = _resolve_lazy_export('Tunings')(self._api_client)
     return self._tunings
 
   @property
   def caches(self) -> Caches:
+    if self._caches is None:
+      self._caches = _resolve_lazy_export('Caches')(self._api_client)
     return self._caches
 
   @property
   def file_search_stores(self) -> FileSearchStores:
+    if self._file_search_stores is None:
+      self._file_search_stores = _resolve_lazy_export('FileSearchStores')(
+          self._api_client
+      )
     return self._file_search_stores
 
   @property
   def batches(self) -> Batches:
+    if self._batches is None:
+      self._batches = _resolve_lazy_export('Batches')(self._api_client)
     return self._batches
 
   @property
   def files(self) -> Files:
+    if self._files is None:
+      self._files = _resolve_lazy_export('Files')(self._api_client)
     return self._files
 
   @property
   def auth_tokens(self) -> Tokens:
+    if self._tokens is None:
+      self._tokens = _resolve_lazy_export('Tokens')(self._api_client)
     return self._tokens
 
   @property
   def operations(self) -> Operations:
+    if self._operations is None:
+      self._operations = _resolve_lazy_export('Operations')(self._api_client)
     return self._operations
 
   @property
@@ -695,3 +742,48 @@ class Client:
       self.close()
     except Exception:
       pass
+
+
+_LAZY_EXPORTS: dict[str, tuple[str, str]] = {
+    'AsyncBatches': ('.batches', 'AsyncBatches'),
+    'AsyncCaches': ('.caches', 'AsyncCaches'),
+    'AsyncChats': ('.chats', 'AsyncChats'),
+    'AsyncFileSearchStores': ('.file_search_stores', 'AsyncFileSearchStores'),
+    'AsyncFiles': ('.files', 'AsyncFiles'),
+    'AsyncLive': ('.live', 'AsyncLive'),
+    'AsyncModels': ('.models', 'AsyncModels'),
+    'AsyncOperations': ('.operations', 'AsyncOperations'),
+    'AsyncTokens': ('.tokens', 'AsyncTokens'),
+    'AsyncTunings': ('.tunings', 'AsyncTunings'),
+    'Batches': ('.batches', 'Batches'),
+    'Caches': ('.caches', 'Caches'),
+    'Chats': ('.chats', 'Chats'),
+    'FileSearchStores': ('.file_search_stores', 'FileSearchStores'),
+    'Files': ('.files', 'Files'),
+    'Models': ('.models', 'Models'),
+    'Operations': ('.operations', 'Operations'),
+    'ReplayApiClient': ('._replay_api_client', 'ReplayApiClient'),
+    'Tokens': ('.tokens', 'Tokens'),
+    'Tunings': ('.tunings', 'Tunings'),
+}
+
+
+def _resolve_lazy_export(name: str) -> Any:
+  if name in globals():
+    return globals()[name]
+  return __getattr__(name)
+
+
+def __getattr__(name: str) -> Any:  # pylint: disable=invalid-name
+  target = _LAZY_EXPORTS.get(name)
+  if target is None:
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
+  module_name, attr_name = target
+  value = getattr(_import_module(module_name, __package__), attr_name)
+  if isinstance(value, type):
+    globals()[name] = value
+  return value
+
+
+def __dir__() -> list[str]:  # pylint: disable=invalid-name
+  return sorted(set(globals()) | set(_LAZY_EXPORTS))
