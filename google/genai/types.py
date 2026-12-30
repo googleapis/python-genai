@@ -3822,7 +3822,17 @@ are recommended to pass/receive Json Schema directly to/from the API. For exampl
         if ref in visited_refs:
           return Schema()
         visited_refs.add(ref)
-        json_schema_dict = _resolve_ref(ref, root_json_schema_dict)
+        resolved = _resolve_ref(ref, root_json_schema_dict)
+        # Keywords written next to a $ref annotate this use of the shared
+        # definition (JSON Schema 2020-12) and take precedence over it.
+        # model_dump() carries None for unset fields, so only non-None
+        # siblings merge back.
+        siblings = {
+            k: v
+            for k, v in json_schema_dict.items()
+            if k != 'ref' and v is not None
+        }
+        json_schema_dict = {**resolved, **siblings}
 
       raise_error_if_cannot_convert(
           json_schema_dict=json_schema_dict,
