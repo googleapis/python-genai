@@ -26,6 +26,7 @@ from . import _extra_utils
 from . import _transformers as t
 from . import types
 from ._api_client import BaseApiClient
+from ._common import field_getter as _field_getter
 from ._common import get_value_by_path as getv
 from ._common import move_value_by_path as movev
 from ._common import set_value_by_path as setv
@@ -39,40 +40,42 @@ def _AuthConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['api_key']) is not None:
-    setv(to_object, ['apiKey'], getv(from_object, ['api_key']))
+  from_get = _field_getter(from_object)
+  value = from_get('api_key', None)
+  if value is not None:
+    setv(to_object, ['apiKey'], value)
 
-  if getv(from_object, ['api_key_config']) is not None:
+  if from_get('api_key_config', None) is not None:
     raise ValueError(
         'api_key_config parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['auth_type']) is not None:
+  if from_get('auth_type', None) is not None:
     raise ValueError(
         'auth_type parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['google_service_account_config']) is not None:
+  if from_get('google_service_account_config', None) is not None:
     raise ValueError(
         'google_service_account_config parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['http_basic_auth_config']) is not None:
+  if from_get('http_basic_auth_config', None) is not None:
     raise ValueError(
         'http_basic_auth_config parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['oauth_config']) is not None:
+  if from_get('oauth_config', None) is not None:
     raise ValueError(
         'oauth_config parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['oidc_config']) is not None:
+  if from_get('oidc_config', None) is not None:
     raise ValueError(
         'oidc_config parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
@@ -86,9 +89,11 @@ def _BatchJobDestination_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['responsesFile']) is not None:
-    setv(to_object, ['file_name'], getv(from_object, ['responsesFile']))
+  value = from_get('responsesFile', None)
+  if value is not None:
+    setv(to_object, ['file_name'], value)
 
   if getv(from_object, ['inlinedResponses', 'inlinedResponses']) is not None:
     setv(
@@ -126,8 +131,10 @@ def _BatchJobDestination_from_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['predictionsFormat']) is not None:
-    setv(to_object, ['format'], getv(from_object, ['predictionsFormat']))
+  from_get = _field_getter(from_object)
+  value = from_get('predictionsFormat', None)
+  if value is not None:
+    setv(to_object, ['format'], value)
 
   if getv(from_object, ['gcsDestination', 'outputUriPrefix']) is not None:
     setv(
@@ -143,13 +150,12 @@ def _BatchJobDestination_from_vertex(
         getv(from_object, ['bigqueryDestination', 'outputUri']),
     )
 
-  if getv(from_object, ['vertexMultimodalDatasetDestination']) is not None:
+  value = from_get('vertexMultimodalDatasetDestination', None)
+  if value is not None:
     setv(
         to_object,
         ['vertex_dataset'],
-        _VertexMultimodalDatasetDestination_from_vertex(
-            getv(from_object, ['vertexMultimodalDatasetDestination']), to_object
-        ),
+        _VertexMultimodalDatasetDestination_from_vertex(value, to_object),
     )
 
   return to_object
@@ -160,48 +166,43 @@ def _BatchJobDestination_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['format']) is not None:
-    setv(to_object, ['predictionsFormat'], getv(from_object, ['format']))
+  from_get = _field_getter(from_object)
+  value = from_get('format', None)
+  if value is not None:
+    setv(to_object, ['predictionsFormat'], value)
 
-  if getv(from_object, ['gcs_uri']) is not None:
-    setv(
-        to_object,
-        ['gcsDestination', 'outputUriPrefix'],
-        getv(from_object, ['gcs_uri']),
-    )
+  value = from_get('gcs_uri', None)
+  if value is not None:
+    setv(to_object, ['gcsDestination', 'outputUriPrefix'], value)
 
-  if getv(from_object, ['bigquery_uri']) is not None:
-    setv(
-        to_object,
-        ['bigqueryDestination', 'outputUri'],
-        getv(from_object, ['bigquery_uri']),
-    )
+  value = from_get('bigquery_uri', None)
+  if value is not None:
+    setv(to_object, ['bigqueryDestination', 'outputUri'], value)
 
-  if getv(from_object, ['file_name']) is not None:
+  if from_get('file_name', None) is not None:
     raise ValueError(
         'file_name parameter is only supported in Gemini Developer API mode,'
         ' not in Gemini Enterprise Agent Platform mode.'
     )
 
-  if getv(from_object, ['inlined_responses']) is not None:
+  if from_get('inlined_responses', None) is not None:
     raise ValueError(
         'inlined_responses parameter is only supported in Gemini Developer API'
         ' mode, not in Gemini Enterprise Agent Platform mode.'
     )
 
-  if getv(from_object, ['inlined_embed_content_responses']) is not None:
+  if from_get('inlined_embed_content_responses', None) is not None:
     raise ValueError(
         'inlined_embed_content_responses parameter is only supported in Gemini'
         ' Developer API mode, not in Gemini Enterprise Agent Platform mode.'
     )
 
-  if getv(from_object, ['vertex_dataset']) is not None:
+  value = from_get('vertex_dataset', None)
+  if value is not None:
     setv(
         to_object,
         ['vertexMultimodalDatasetDestination'],
-        _VertexMultimodalDatasetDestination_to_vertex(
-            getv(from_object, ['vertex_dataset']), to_object
-        ),
+        _VertexMultimodalDatasetDestination_to_vertex(value, to_object),
     )
 
   return to_object
@@ -212,8 +213,10 @@ def _BatchJobSource_from_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['instancesFormat']) is not None:
-    setv(to_object, ['format'], getv(from_object, ['instancesFormat']))
+  from_get = _field_getter(from_object)
+  value = from_get('instancesFormat', None)
+  if value is not None:
+    setv(to_object, ['format'], value)
 
   if getv(from_object, ['gcsSource', 'uris']) is not None:
     setv(to_object, ['gcs_uri'], getv(from_object, ['gcsSource', 'uris']))
@@ -244,38 +247,41 @@ def _BatchJobSource_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['format']) is not None:
+  from_get = _field_getter(from_object)
+  if from_get('format', None) is not None:
     raise ValueError(
         'format parameter is only supported in Gemini Enterprise Agent Platform'
         ' mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['gcs_uri']) is not None:
+  if from_get('gcs_uri', None) is not None:
     raise ValueError(
         'gcs_uri parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['bigquery_uri']) is not None:
+  if from_get('bigquery_uri', None) is not None:
     raise ValueError(
         'bigquery_uri parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['file_name']) is not None:
-    setv(to_object, ['fileName'], getv(from_object, ['file_name']))
+  value = from_get('file_name', None)
+  if value is not None:
+    setv(to_object, ['fileName'], value)
 
-  if getv(from_object, ['inlined_requests']) is not None:
+  value = from_get('inlined_requests', None)
+  if value is not None:
     setv(
         to_object,
         ['requests', 'requests'],
         [
             _InlinedRequest_to_mldev(api_client, item, to_object)
-            for item in getv(from_object, ['inlined_requests'])
+            for item in value
         ],
     )
 
-  if getv(from_object, ['vertex_dataset_name']) is not None:
+  if from_get('vertex_dataset_name', None) is not None:
     raise ValueError(
         'vertex_dataset_name parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
@@ -289,37 +295,34 @@ def _BatchJobSource_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['format']) is not None:
-    setv(to_object, ['instancesFormat'], getv(from_object, ['format']))
+  from_get = _field_getter(from_object)
+  value = from_get('format', None)
+  if value is not None:
+    setv(to_object, ['instancesFormat'], value)
 
-  if getv(from_object, ['gcs_uri']) is not None:
-    setv(to_object, ['gcsSource', 'uris'], getv(from_object, ['gcs_uri']))
+  value = from_get('gcs_uri', None)
+  if value is not None:
+    setv(to_object, ['gcsSource', 'uris'], value)
 
-  if getv(from_object, ['bigquery_uri']) is not None:
-    setv(
-        to_object,
-        ['bigquerySource', 'inputUri'],
-        getv(from_object, ['bigquery_uri']),
-    )
+  value = from_get('bigquery_uri', None)
+  if value is not None:
+    setv(to_object, ['bigquerySource', 'inputUri'], value)
 
-  if getv(from_object, ['file_name']) is not None:
+  if from_get('file_name', None) is not None:
     raise ValueError(
         'file_name parameter is only supported in Gemini Developer API mode,'
         ' not in Gemini Enterprise Agent Platform mode.'
     )
 
-  if getv(from_object, ['inlined_requests']) is not None:
+  if from_get('inlined_requests', None) is not None:
     raise ValueError(
         'inlined_requests parameter is only supported in Gemini Developer API'
         ' mode, not in Gemini Enterprise Agent Platform mode.'
     )
 
-  if getv(from_object, ['vertex_dataset_name']) is not None:
-    setv(
-        to_object,
-        ['vertexMultimodalDatasetSource', 'datasetName'],
-        getv(from_object, ['vertex_dataset_name']),
-    )
+  value = from_get('vertex_dataset_name', None)
+  if value is not None:
+    setv(to_object, ['vertexMultimodalDatasetSource', 'datasetName'], value)
 
   return to_object
 
@@ -329,8 +332,10 @@ def _BatchJob_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
   if getv(from_object, ['metadata', 'displayName']) is not None:
     setv(
@@ -386,59 +391,64 @@ def _BatchJob_from_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['displayName']) is not None:
-    setv(to_object, ['display_name'], getv(from_object, ['displayName']))
+  value = from_get('displayName', None)
+  if value is not None:
+    setv(to_object, ['display_name'], value)
 
-  if getv(from_object, ['state']) is not None:
-    setv(to_object, ['state'], t.t_job_state(getv(from_object, ['state'])))
+  value = from_get('state', None)
+  if value is not None:
+    setv(to_object, ['state'], t.t_job_state(value))
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
-  if getv(from_object, ['createTime']) is not None:
-    setv(to_object, ['create_time'], getv(from_object, ['createTime']))
+  value = from_get('createTime', None)
+  if value is not None:
+    setv(to_object, ['create_time'], value)
 
-  if getv(from_object, ['startTime']) is not None:
-    setv(to_object, ['start_time'], getv(from_object, ['startTime']))
+  value = from_get('startTime', None)
+  if value is not None:
+    setv(to_object, ['start_time'], value)
 
-  if getv(from_object, ['endTime']) is not None:
-    setv(to_object, ['end_time'], getv(from_object, ['endTime']))
+  value = from_get('endTime', None)
+  if value is not None:
+    setv(to_object, ['end_time'], value)
 
-  if getv(from_object, ['updateTime']) is not None:
-    setv(to_object, ['update_time'], getv(from_object, ['updateTime']))
+  value = from_get('updateTime', None)
+  if value is not None:
+    setv(to_object, ['update_time'], value)
 
-  if getv(from_object, ['model']) is not None:
-    setv(to_object, ['model'], getv(from_object, ['model']))
+  value = from_get('model', None)
+  if value is not None:
+    setv(to_object, ['model'], value)
 
-  if getv(from_object, ['inputConfig']) is not None:
-    setv(
-        to_object,
-        ['src'],
-        _BatchJobSource_from_vertex(
-            getv(from_object, ['inputConfig']), to_object
-        ),
-    )
+  value = from_get('inputConfig', None)
+  if value is not None:
+    setv(to_object, ['src'], _BatchJobSource_from_vertex(value, to_object))
 
-  if getv(from_object, ['outputConfig']) is not None:
+  value = from_get('outputConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['dest'],
         _BatchJobDestination_from_vertex(
-            t.t_recv_batch_job_destination(getv(from_object, ['outputConfig'])),
-            to_object,
+            t.t_recv_batch_job_destination(value), to_object
         ),
     )
 
-  if getv(from_object, ['completionStats']) is not None:
-    setv(
-        to_object, ['completion_stats'], getv(from_object, ['completionStats'])
-    )
+  value = from_get('completionStats', None)
+  if value is not None:
+    setv(to_object, ['completion_stats'], value)
 
-  if getv(from_object, ['outputInfo']) is not None:
-    setv(to_object, ['output_info'], getv(from_object, ['outputInfo']))
+  value = from_get('outputInfo', None)
+  if value is not None:
+    setv(to_object, ['output_info'], value)
 
   return to_object
 
@@ -449,12 +459,10 @@ def _CancelBatchJobParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'name'],
-        t.t_batch_job_name(api_client, getv(from_object, ['name'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], t.t_batch_job_name(api_client, value))
 
   return to_object
 
@@ -465,12 +473,10 @@ def _CancelBatchJobParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'name'],
-        t.t_batch_job_name(api_client, getv(from_object, ['name'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], t.t_batch_job_name(api_client, value))
 
   return to_object
 
@@ -480,63 +486,58 @@ def _Candidate_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['content']) is not None:
-    setv(to_object, ['content'], getv(from_object, ['content']))
+  from_get = _field_getter(from_object)
+  value = from_get('content', None)
+  if value is not None:
+    setv(to_object, ['content'], value)
 
-  if getv(from_object, ['citationMetadata']) is not None:
+  value = from_get('citationMetadata', None)
+  if value is not None:
     setv(
         to_object,
         ['citation_metadata'],
-        _CitationMetadata_from_mldev(
-            getv(from_object, ['citationMetadata']), to_object
-        ),
+        _CitationMetadata_from_mldev(value, to_object),
     )
 
-  if getv(from_object, ['finishMessage']) is not None:
-    setv(to_object, ['finish_message'], getv(from_object, ['finishMessage']))
+  value = from_get('finishMessage', None)
+  if value is not None:
+    setv(to_object, ['finish_message'], value)
 
-  if getv(from_object, ['tokenCount']) is not None:
-    setv(to_object, ['token_count'], getv(from_object, ['tokenCount']))
+  value = from_get('tokenCount', None)
+  if value is not None:
+    setv(to_object, ['token_count'], value)
 
-  if getv(from_object, ['finishReason']) is not None:
-    setv(to_object, ['finish_reason'], getv(from_object, ['finishReason']))
+  value = from_get('finishReason', None)
+  if value is not None:
+    setv(to_object, ['finish_reason'], value)
 
-  if getv(from_object, ['groundingMetadata']) is not None:
-    setv(
-        to_object,
-        ['grounding_metadata'],
-        getv(from_object, ['groundingMetadata']),
-    )
+  value = from_get('groundingMetadata', None)
+  if value is not None:
+    setv(to_object, ['grounding_metadata'], value)
 
-  if getv(from_object, ['avgLogprobs']) is not None:
-    setv(to_object, ['avg_logprobs'], getv(from_object, ['avgLogprobs']))
+  value = from_get('avgLogprobs', None)
+  if value is not None:
+    setv(to_object, ['avg_logprobs'], value)
 
-  if getv(from_object, ['index']) is not None:
-    setv(to_object, ['index'], getv(from_object, ['index']))
+  value = from_get('index', None)
+  if value is not None:
+    setv(to_object, ['index'], value)
 
-  if getv(from_object, ['logprobsResult']) is not None:
-    setv(to_object, ['logprobs_result'], getv(from_object, ['logprobsResult']))
+  value = from_get('logprobsResult', None)
+  if value is not None:
+    setv(to_object, ['logprobs_result'], value)
 
-  if getv(from_object, ['safetyRatings']) is not None:
-    setv(
-        to_object,
-        ['safety_ratings'],
-        [item for item in getv(from_object, ['safetyRatings'])],
-    )
+  value = from_get('safetyRatings', None)
+  if value is not None:
+    setv(to_object, ['safety_ratings'], [item for item in value])
 
-  if getv(from_object, ['urlContextMetadata']) is not None:
-    setv(
-        to_object,
-        ['url_context_metadata'],
-        getv(from_object, ['urlContextMetadata']),
-    )
+  value = from_get('urlContextMetadata', None)
+  if value is not None:
+    setv(to_object, ['url_context_metadata'], value)
 
-  if getv(from_object, ['continuationToken']) is not None:
-    setv(
-        to_object,
-        ['continuation_token'],
-        getv(from_object, ['continuationToken']),
-    )
+  value = from_get('continuationToken', None)
+  if value is not None:
+    setv(to_object, ['continuation_token'], value)
 
   return to_object
 
@@ -546,12 +547,10 @@ def _CitationMetadata_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['citationSources']) is not None:
-    setv(
-        to_object,
-        ['citations'],
-        [item for item in getv(from_object, ['citationSources'])],
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('citationSources', None)
+  if value is not None:
+    setv(to_object, ['citations'], [item for item in value])
 
   return to_object
 
@@ -561,18 +560,18 @@ def _Content_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['parts']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('parts', None)
+  if value is not None:
     setv(
         to_object,
         ['parts'],
-        [
-            _Part_to_mldev(item, to_object)
-            for item in getv(from_object, ['parts'])
-        ],
+        [_Part_to_mldev(item, to_object) for item in value],
     )
 
-  if getv(from_object, ['role']) is not None:
-    setv(to_object, ['role'], getv(from_object, ['role']))
+  value = from_get('role', None)
+  if value is not None:
+    setv(to_object, ['role'], value)
 
   return to_object
 
@@ -582,26 +581,21 @@ def _CreateBatchJobConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['display_name']) is not None:
-    setv(
-        parent_object,
-        ['batch', 'displayName'],
-        getv(from_object, ['display_name']),
-    )
+  value = from_get('display_name', None)
+  if value is not None:
+    setv(parent_object, ['batch', 'displayName'], value)
 
-  if getv(from_object, ['dest']) is not None:
+  if from_get('dest', None) is not None:
     raise ValueError(
         'dest parameter is only supported in Gemini Enterprise Agent Platform'
         ' mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['webhook_config']) is not None:
-    setv(
-        parent_object,
-        ['batch', 'webhookConfig'],
-        getv(from_object, ['webhook_config']),
-    )
+  value = from_get('webhook_config', None)
+  if value is not None:
+    setv(parent_object, ['batch', 'webhookConfig'], value)
 
   return to_object
 
@@ -611,20 +605,23 @@ def _CreateBatchJobConfig_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['display_name']) is not None:
-    setv(parent_object, ['displayName'], getv(from_object, ['display_name']))
+  value = from_get('display_name', None)
+  if value is not None:
+    setv(parent_object, ['displayName'], value)
 
-  if getv(from_object, ['dest']) is not None:
+  value = from_get('dest', None)
+  if value is not None:
     setv(
         parent_object,
         ['outputConfig'],
         _BatchJobDestination_to_vertex(
-            t.t_batch_job_destination(getv(from_object, ['dest'])), to_object
+            t.t_batch_job_destination(value), to_object
         ),
     )
 
-  if getv(from_object, ['webhook_config']) is not None:
+  if from_get('webhook_config', None) is not None:
     raise ValueError(
         'webhook_config parameter is only supported in Gemini Developer API'
         ' mode, not in Gemini Enterprise Agent Platform mode.'
@@ -639,26 +636,24 @@ def _CreateBatchJobParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['model']) is not None:
-    setv(
-        to_object,
-        ['_url', 'model'],
-        t.t_model(api_client, getv(from_object, ['model'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('model', None)
+  if value is not None:
+    setv(to_object, ['_url', 'model'], t.t_model(api_client, value))
 
-  if getv(from_object, ['src']) is not None:
+  value = from_get('src', None)
+  if value is not None:
     setv(
         to_object,
         ['batch', 'inputConfig'],
         _BatchJobSource_to_mldev(
-            api_client,
-            t.t_batch_job_source(api_client, getv(from_object, ['src'])),
-            to_object,
+            api_client, t.t_batch_job_source(api_client, value), to_object
         ),
     )
 
-  if getv(from_object, ['config']) is not None:
-    _CreateBatchJobConfig_to_mldev(getv(from_object, ['config']), to_object)
+  value = from_get('config', None)
+  if value is not None:
+    _CreateBatchJobConfig_to_mldev(value, to_object)
 
   return to_object
 
@@ -669,25 +664,24 @@ def _CreateBatchJobParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['model']) is not None:
-    setv(
-        to_object,
-        ['model'],
-        t.t_model(api_client, getv(from_object, ['model'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('model', None)
+  if value is not None:
+    setv(to_object, ['model'], t.t_model(api_client, value))
 
-  if getv(from_object, ['src']) is not None:
+  value = from_get('src', None)
+  if value is not None:
     setv(
         to_object,
         ['inputConfig'],
         _BatchJobSource_to_vertex(
-            t.t_batch_job_source(api_client, getv(from_object, ['src'])),
-            to_object,
+            t.t_batch_job_source(api_client, value), to_object
         ),
     )
 
-  if getv(from_object, ['config']) is not None:
-    _CreateBatchJobConfig_to_vertex(getv(from_object, ['config']), to_object)
+  value = from_get('config', None)
+  if value is not None:
+    _CreateBatchJobConfig_to_vertex(value, to_object)
 
   return to_object
 
@@ -697,13 +691,11 @@ def _CreateEmbeddingsBatchJobConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['display_name']) is not None:
-    setv(
-        parent_object,
-        ['batch', 'displayName'],
-        getv(from_object, ['display_name']),
-    )
+  value = from_get('display_name', None)
+  if value is not None:
+    setv(parent_object, ['batch', 'displayName'], value)
 
   return to_object
 
@@ -714,26 +706,22 @@ def _CreateEmbeddingsBatchJobParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['model']) is not None:
-    setv(
-        to_object,
-        ['_url', 'model'],
-        t.t_model(api_client, getv(from_object, ['model'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('model', None)
+  if value is not None:
+    setv(to_object, ['_url', 'model'], t.t_model(api_client, value))
 
-  if getv(from_object, ['src']) is not None:
+  value = from_get('src', None)
+  if value is not None:
     setv(
         to_object,
         ['batch', 'inputConfig'],
-        _EmbeddingsBatchJobSource_to_mldev(
-            api_client, getv(from_object, ['src']), to_object
-        ),
+        _EmbeddingsBatchJobSource_to_mldev(api_client, value, to_object),
     )
 
-  if getv(from_object, ['config']) is not None:
-    _CreateEmbeddingsBatchJobConfig_to_mldev(
-        getv(from_object, ['config']), to_object
-    )
+  value = from_get('config', None)
+  if value is not None:
+    _CreateEmbeddingsBatchJobConfig_to_mldev(value, to_object)
 
   return to_object
 
@@ -744,12 +732,10 @@ def _DeleteBatchJobParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'name'],
-        t.t_batch_job_name(api_client, getv(from_object, ['name'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], t.t_batch_job_name(api_client, value))
 
   return to_object
 
@@ -760,12 +746,10 @@ def _DeleteBatchJobParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'name'],
-        t.t_batch_job_name(api_client, getv(from_object, ['name'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], t.t_batch_job_name(api_client, value))
 
   return to_object
 
@@ -775,19 +759,22 @@ def _DeleteResourceJob_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['done']) is not None:
-    setv(to_object, ['done'], getv(from_object, ['done']))
+  value = from_get('done', None)
+  if value is not None:
+    setv(to_object, ['done'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
   return to_object
 
@@ -797,19 +784,22 @@ def _DeleteResourceJob_from_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['done']) is not None:
-    setv(to_object, ['done'], getv(from_object, ['done']))
+  value = from_get('done', None)
+  if value is not None:
+    setv(to_object, ['done'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
   return to_object
 
@@ -820,24 +810,18 @@ def _EmbedContentBatch_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['contents']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('contents', None)
+  if value is not None:
     setv(
         to_object,
         ['requests[]', 'request', 'content'],
-        [
-            item
-            for item in t.t_contents_for_embed(
-                api_client, getv(from_object, ['contents'])
-            )
-        ],
+        [item for item in t.t_contents_for_embed(api_client, value)],
     )
 
-  if getv(from_object, ['config']) is not None:
-    setv(
-        to_object,
-        ['_self'],
-        _EmbedContentConfig_to_mldev(getv(from_object, ['config']), to_object),
-    )
+  value = from_get('config', None)
+  if value is not None:
+    setv(to_object, ['_self'], _EmbedContentConfig_to_mldev(value, to_object))
     movev(to_object, {'requests[].*': 'requests[].request.*'})
   return to_object
 
@@ -847,42 +831,38 @@ def _EmbedContentConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['task_type']) is not None:
-    setv(
-        parent_object,
-        ['requests[]', 'taskType'],
-        getv(from_object, ['task_type']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('task_type', None)
+  if value is not None:
+    setv(parent_object, ['requests[]', 'taskType'], value)
 
-  if getv(from_object, ['title']) is not None:
-    setv(parent_object, ['requests[]', 'title'], getv(from_object, ['title']))
+  value = from_get('title', None)
+  if value is not None:
+    setv(parent_object, ['requests[]', 'title'], value)
 
-  if getv(from_object, ['output_dimensionality']) is not None:
-    setv(
-        parent_object,
-        ['requests[]', 'outputDimensionality'],
-        getv(from_object, ['output_dimensionality']),
-    )
+  value = from_get('output_dimensionality', None)
+  if value is not None:
+    setv(parent_object, ['requests[]', 'outputDimensionality'], value)
 
-  if getv(from_object, ['mime_type']) is not None:
+  if from_get('mime_type', None) is not None:
     raise ValueError(
         'mime_type parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['auto_truncate']) is not None:
+  if from_get('auto_truncate', None) is not None:
     raise ValueError(
         'auto_truncate parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['document_ocr']) is not None:
+  if from_get('document_ocr', None) is not None:
     raise ValueError(
         'document_ocr parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['audio_track_extraction']) is not None:
+  if from_get('audio_track_extraction', None) is not None:
     raise ValueError(
         'audio_track_extraction parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
@@ -897,16 +877,17 @@ def _EmbeddingsBatchJobSource_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['file_name']) is not None:
-    setv(to_object, ['file_name'], getv(from_object, ['file_name']))
+  from_get = _field_getter(from_object)
+  value = from_get('file_name', None)
+  if value is not None:
+    setv(to_object, ['file_name'], value)
 
-  if getv(from_object, ['inlined_requests']) is not None:
+  value = from_get('inlined_requests', None)
+  if value is not None:
     setv(
         to_object,
         ['requests'],
-        _EmbedContentBatch_to_mldev(
-            api_client, getv(from_object, ['inlined_requests']), to_object
-        ),
+        _EmbedContentBatch_to_mldev(api_client, value, to_object),
     )
 
   return to_object
@@ -917,22 +898,26 @@ def _FunctionCall_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['id']) is not None:
-    setv(to_object, ['id'], getv(from_object, ['id']))
+  from_get = _field_getter(from_object)
+  value = from_get('id', None)
+  if value is not None:
+    setv(to_object, ['id'], value)
 
-  if getv(from_object, ['args']) is not None:
-    setv(to_object, ['args'], getv(from_object, ['args']))
+  value = from_get('args', None)
+  if value is not None:
+    setv(to_object, ['args'], value)
 
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['partial_args']) is not None:
+  if from_get('partial_args', None) is not None:
     raise ValueError(
         'partial_args parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['will_continue']) is not None:
+  if from_get('will_continue', None) is not None:
     raise ValueError(
         'will_continue parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
@@ -946,17 +931,16 @@ def _FunctionCallingConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['allowed_function_names']) is not None:
-    setv(
-        to_object,
-        ['allowedFunctionNames'],
-        getv(from_object, ['allowed_function_names']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('allowed_function_names', None)
+  if value is not None:
+    setv(to_object, ['allowedFunctionNames'], value)
 
-  if getv(from_object, ['mode']) is not None:
-    setv(to_object, ['mode'], getv(from_object, ['mode']))
+  value = from_get('mode', None)
+  if value is not None:
+    setv(to_object, ['mode'], value)
 
-  if getv(from_object, ['stream_function_call_arguments']) is not None:
+  if from_get('stream_function_call_arguments', None) is not None:
     raise ValueError(
         'stream_function_call_arguments parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
@@ -971,209 +955,180 @@ def _GenerateContentConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['system_instruction']) is not None:
+  value = from_get('system_instruction', None)
+  if value is not None:
     setv(
         parent_object,
         ['systemInstruction'],
-        _Content_to_mldev(
-            t.t_content(getv(from_object, ['system_instruction'])), to_object
-        ),
+        _Content_to_mldev(t.t_content(value), to_object),
     )
 
-  if getv(from_object, ['temperature']) is not None:
-    setv(to_object, ['temperature'], getv(from_object, ['temperature']))
+  value = from_get('temperature', None)
+  if value is not None:
+    setv(to_object, ['temperature'], value)
 
-  if getv(from_object, ['top_p']) is not None:
-    setv(to_object, ['topP'], getv(from_object, ['top_p']))
+  value = from_get('top_p', None)
+  if value is not None:
+    setv(to_object, ['topP'], value)
 
-  if getv(from_object, ['top_k']) is not None:
-    setv(to_object, ['topK'], getv(from_object, ['top_k']))
+  value = from_get('top_k', None)
+  if value is not None:
+    setv(to_object, ['topK'], value)
 
-  if getv(from_object, ['candidate_count']) is not None:
-    setv(to_object, ['candidateCount'], getv(from_object, ['candidate_count']))
+  value = from_get('candidate_count', None)
+  if value is not None:
+    setv(to_object, ['candidateCount'], value)
 
-  if getv(from_object, ['max_output_tokens']) is not None:
-    setv(
-        to_object, ['maxOutputTokens'], getv(from_object, ['max_output_tokens'])
-    )
+  value = from_get('max_output_tokens', None)
+  if value is not None:
+    setv(to_object, ['maxOutputTokens'], value)
 
-  if getv(from_object, ['stop_sequences']) is not None:
-    setv(to_object, ['stopSequences'], getv(from_object, ['stop_sequences']))
+  value = from_get('stop_sequences', None)
+  if value is not None:
+    setv(to_object, ['stopSequences'], value)
 
-  if getv(from_object, ['response_logprobs']) is not None:
-    setv(
-        to_object,
-        ['responseLogprobs'],
-        getv(from_object, ['response_logprobs']),
-    )
+  value = from_get('response_logprobs', None)
+  if value is not None:
+    setv(to_object, ['responseLogprobs'], value)
 
-  if getv(from_object, ['logprobs']) is not None:
-    setv(to_object, ['logprobs'], getv(from_object, ['logprobs']))
+  value = from_get('logprobs', None)
+  if value is not None:
+    setv(to_object, ['logprobs'], value)
 
-  if getv(from_object, ['presence_penalty']) is not None:
-    setv(
-        to_object, ['presencePenalty'], getv(from_object, ['presence_penalty'])
-    )
+  value = from_get('presence_penalty', None)
+  if value is not None:
+    setv(to_object, ['presencePenalty'], value)
 
-  if getv(from_object, ['frequency_penalty']) is not None:
-    setv(
-        to_object,
-        ['frequencyPenalty'],
-        getv(from_object, ['frequency_penalty']),
-    )
+  value = from_get('frequency_penalty', None)
+  if value is not None:
+    setv(to_object, ['frequencyPenalty'], value)
 
-  if getv(from_object, ['seed']) is not None:
-    setv(to_object, ['seed'], getv(from_object, ['seed']))
+  value = from_get('seed', None)
+  if value is not None:
+    setv(to_object, ['seed'], value)
 
-  if getv(from_object, ['response_mime_type']) is not None:
-    setv(
-        to_object,
-        ['responseMimeType'],
-        getv(from_object, ['response_mime_type']),
-    )
+  value = from_get('response_mime_type', None)
+  if value is not None:
+    setv(to_object, ['responseMimeType'], value)
 
-  if getv(from_object, ['response_schema']) is not None:
-    setv(
-        to_object,
-        ['responseSchema'],
-        t.t_schema(api_client, getv(from_object, ['response_schema'])),
-    )
+  value = from_get('response_schema', None)
+  if value is not None:
+    setv(to_object, ['responseSchema'], t.t_schema(api_client, value))
 
-  if getv(from_object, ['response_json_schema']) is not None:
-    setv(
-        to_object,
-        ['responseJsonSchema'],
-        t.t_json_schema(getv(from_object, ['response_json_schema'])),
-    )
+  value = from_get('response_json_schema', None)
+  if value is not None:
+    setv(to_object, ['responseJsonSchema'], t.t_json_schema(value))
 
-  if getv(from_object, ['routing_config']) is not None:
+  if from_get('routing_config', None) is not None:
     raise ValueError(
         'routing_config parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['model_selection_config']) is not None:
+  if from_get('model_selection_config', None) is not None:
     raise ValueError(
         'model_selection_config parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['safety_settings']) is not None:
+  value = from_get('safety_settings', None)
+  if value is not None:
     setv(
         parent_object,
         ['safetySettings'],
-        [
-            _SafetySetting_to_mldev(item, to_object)
-            for item in getv(from_object, ['safety_settings'])
-        ],
+        [_SafetySetting_to_mldev(item, to_object) for item in value],
     )
 
-  if getv(from_object, ['tools']) is not None:
+  value = from_get('tools', None)
+  if value is not None:
     setv(
         parent_object,
         ['tools'],
         [
             _Tool_to_mldev(t.t_tool(api_client, item), to_object)
-            for item in t.t_tools(api_client, getv(from_object, ['tools']))
+            for item in t.t_tools(api_client, value)
         ],
     )
 
-  if getv(from_object, ['tool_config']) is not None:
-    setv(
-        parent_object,
-        ['toolConfig'],
-        _ToolConfig_to_mldev(getv(from_object, ['tool_config']), to_object),
-    )
+  value = from_get('tool_config', None)
+  if value is not None:
+    setv(parent_object, ['toolConfig'], _ToolConfig_to_mldev(value, to_object))
 
-  if getv(from_object, ['labels']) is not None:
-    setv(parent_object, ['labels'], getv(from_object, ['labels']))
+  value = from_get('labels', None)
+  if value is not None:
+    setv(parent_object, ['labels'], value)
 
-  if getv(from_object, ['cached_content']) is not None:
+  value = from_get('cached_content', None)
+  if value is not None:
     setv(
         parent_object,
         ['cachedContent'],
-        t.t_cached_content_name(
-            api_client, getv(from_object, ['cached_content'])
-        ),
+        t.t_cached_content_name(api_client, value),
     )
 
-  if getv(from_object, ['response_modalities']) is not None:
-    setv(
-        to_object,
-        ['responseModalities'],
-        getv(from_object, ['response_modalities']),
-    )
+  value = from_get('response_modalities', None)
+  if value is not None:
+    setv(to_object, ['responseModalities'], value)
 
-  if getv(from_object, ['media_resolution']) is not None:
-    setv(
-        to_object, ['mediaResolution'], getv(from_object, ['media_resolution'])
-    )
+  value = from_get('media_resolution', None)
+  if value is not None:
+    setv(to_object, ['mediaResolution'], value)
 
-  if getv(from_object, ['speech_config']) is not None:
-    setv(
-        to_object,
-        ['speechConfig'],
-        t.t_speech_config(getv(from_object, ['speech_config'])),
-    )
+  value = from_get('speech_config', None)
+  if value is not None:
+    setv(to_object, ['speechConfig'], t.t_speech_config(value))
 
-  if getv(from_object, ['audio_timestamp']) is not None:
+  if from_get('audio_timestamp', None) is not None:
     raise ValueError(
         'audio_timestamp parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['thinking_config']) is not None:
-    setv(to_object, ['thinkingConfig'], getv(from_object, ['thinking_config']))
+  value = from_get('thinking_config', None)
+  if value is not None:
+    setv(to_object, ['thinkingConfig'], value)
 
-  if getv(from_object, ['image_config']) is not None:
-    setv(
-        to_object,
-        ['imageConfig'],
-        _ImageConfig_to_mldev(getv(from_object, ['image_config']), to_object),
-    )
+  value = from_get('image_config', None)
+  if value is not None:
+    setv(to_object, ['imageConfig'], _ImageConfig_to_mldev(value, to_object))
 
-  if getv(from_object, ['enable_enhanced_civic_answers']) is not None:
-    setv(
-        to_object,
-        ['enableEnhancedCivicAnswers'],
-        getv(from_object, ['enable_enhanced_civic_answers']),
-    )
+  value = from_get('enable_enhanced_civic_answers', None)
+  if value is not None:
+    setv(to_object, ['enableEnhancedCivicAnswers'], value)
 
-  if getv(from_object, ['model_armor_config']) is not None:
+  if from_get('model_armor_config', None) is not None:
     raise ValueError(
         'model_armor_config parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['service_tier']) is not None:
-    setv(parent_object, ['serviceTier'], getv(from_object, ['service_tier']))
+  value = from_get('service_tier', None)
+  if value is not None:
+    setv(parent_object, ['serviceTier'], value)
 
-  if getv(from_object, ['audio_transcription_config']) is not None:
-    setv(
-        to_object,
-        ['audioTranscriptionConfig'],
-        getv(from_object, ['audio_transcription_config']),
-    )
+  value = from_get('audio_transcription_config', None)
+  if value is not None:
+    setv(to_object, ['audioTranscriptionConfig'], value)
 
-  if getv(from_object, ['continuation_token']) is not None:
-    setv(
-        parent_object,
-        ['continuationToken'],
-        getv(from_object, ['continuation_token']),
-    )
+  value = from_get('continuation_token', None)
+  if value is not None:
+    setv(parent_object, ['continuationToken'], value)
 
-  if getv(from_object, ['generation_output_config']) is not None:
+  if from_get('generation_output_config', None) is not None:
     raise ValueError(
         'generation_output_config parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['store']) is not None:
-    setv(parent_object, ['store'], getv(from_object, ['store']))
+  value = from_get('store', None)
+  if value is not None:
+    setv(parent_object, ['store'], value)
 
-  if getv(from_object, ['cache_control']) is not None:
-    setv(parent_object, ['cacheControl'], getv(from_object, ['cache_control']))
+  value = from_get('cache_control', None)
+  if value is not None:
+    setv(parent_object, ['cacheControl'], value)
 
   return to_object
 
@@ -1183,35 +1138,38 @@ def _GenerateContentResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['candidates']) is not None:
+  value = from_get('candidates', None)
+  if value is not None:
     setv(
         to_object,
         ['candidates'],
-        [
-            _Candidate_from_mldev(item, to_object)
-            for item in getv(from_object, ['candidates'])
-        ],
+        [_Candidate_from_mldev(item, to_object) for item in value],
     )
 
-  if getv(from_object, ['modelVersion']) is not None:
-    setv(to_object, ['model_version'], getv(from_object, ['modelVersion']))
+  value = from_get('modelVersion', None)
+  if value is not None:
+    setv(to_object, ['model_version'], value)
 
-  if getv(from_object, ['promptFeedback']) is not None:
-    setv(to_object, ['prompt_feedback'], getv(from_object, ['promptFeedback']))
+  value = from_get('promptFeedback', None)
+  if value is not None:
+    setv(to_object, ['prompt_feedback'], value)
 
-  if getv(from_object, ['responseId']) is not None:
-    setv(to_object, ['response_id'], getv(from_object, ['responseId']))
+  value = from_get('responseId', None)
+  if value is not None:
+    setv(to_object, ['response_id'], value)
 
-  if getv(from_object, ['usageMetadata']) is not None:
-    setv(to_object, ['usage_metadata'], getv(from_object, ['usageMetadata']))
+  value = from_get('usageMetadata', None)
+  if value is not None:
+    setv(to_object, ['usage_metadata'], value)
 
-  if getv(from_object, ['modelStatus']) is not None:
-    setv(to_object, ['model_status'], getv(from_object, ['modelStatus']))
+  value = from_get('modelStatus', None)
+  if value is not None:
+    setv(to_object, ['model_status'], value)
 
   return to_object
 
@@ -1222,12 +1180,10 @@ def _GetBatchJobParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'name'],
-        t.t_batch_job_name(api_client, getv(from_object, ['name'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], t.t_batch_job_name(api_client, value))
 
   return to_object
 
@@ -1238,12 +1194,10 @@ def _GetBatchJobParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'name'],
-        t.t_batch_job_name(api_client, getv(from_object, ['name'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], t.t_batch_job_name(api_client, value))
 
   return to_object
 
@@ -1253,17 +1207,16 @@ def _GoogleMaps_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['auth_config']) is not None:
-    setv(
-        to_object,
-        ['authConfig'],
-        _AuthConfig_to_mldev(getv(from_object, ['auth_config']), to_object),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('auth_config', None)
+  if value is not None:
+    setv(to_object, ['authConfig'], _AuthConfig_to_mldev(value, to_object))
 
-  if getv(from_object, ['enable_widget']) is not None:
-    setv(to_object, ['enableWidget'], getv(from_object, ['enable_widget']))
+  value = from_get('enable_widget', None)
+  if value is not None:
+    setv(to_object, ['enableWidget'], value)
 
-  if getv(from_object, ['grounding_types']) is not None:
+  if from_get('grounding_types', None) is not None:
     raise ValueError(
         'grounding_types parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
@@ -1277,25 +1230,26 @@ def _GoogleSearch_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['search_types']) is not None:
-    setv(to_object, ['searchTypes'], getv(from_object, ['search_types']))
+  from_get = _field_getter(from_object)
+  value = from_get('search_types', None)
+  if value is not None:
+    setv(to_object, ['searchTypes'], value)
 
-  if getv(from_object, ['blocking_confidence']) is not None:
+  if from_get('blocking_confidence', None) is not None:
     raise ValueError(
         'blocking_confidence parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['exclude_domains']) is not None:
+  if from_get('exclude_domains', None) is not None:
     raise ValueError(
         'exclude_domains parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['time_range_filter']) is not None:
-    setv(
-        to_object, ['timeRangeFilter'], getv(from_object, ['time_range_filter'])
-    )
+  value = from_get('time_range_filter', None)
+  if value is not None:
+    setv(to_object, ['timeRangeFilter'], value)
 
   return to_object
 
@@ -1305,47 +1259,52 @@ def _ImageConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['aspect_ratio']) is not None:
-    setv(to_object, ['aspectRatio'], getv(from_object, ['aspect_ratio']))
+  from_get = _field_getter(from_object)
+  value = from_get('aspect_ratio', None)
+  if value is not None:
+    setv(to_object, ['aspectRatio'], value)
 
-  if getv(from_object, ['image_size']) is not None:
-    setv(to_object, ['imageSize'], getv(from_object, ['image_size']))
+  value = from_get('image_size', None)
+  if value is not None:
+    setv(to_object, ['imageSize'], value)
 
-  if getv(from_object, ['person_generation']) is not None:
+  if from_get('person_generation', None) is not None:
     raise ValueError(
         'person_generation parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['prominent_people']) is not None:
+  if from_get('prominent_people', None) is not None:
     raise ValueError(
         'prominent_people parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['output_mime_type']) is not None:
+  if from_get('output_mime_type', None) is not None:
     raise ValueError(
         'output_mime_type parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['output_compression_quality']) is not None:
+  if from_get('output_compression_quality', None) is not None:
     raise ValueError(
         'output_compression_quality parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['image_output_options']) is not None:
+  if from_get('image_output_options', None) is not None:
     raise ValueError(
         'image_output_options parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['background']) is not None:
-    setv(to_object, ['background'], getv(from_object, ['background']))
+  value = from_get('background', None)
+  if value is not None:
+    setv(to_object, ['background'], value)
 
-  if getv(from_object, ['task']) is not None:
-    setv(to_object, ['task'], getv(from_object, ['task']))
+  value = from_get('task', None)
+  if value is not None:
+    setv(to_object, ['task'], value)
 
   return to_object
 
@@ -1356,34 +1315,30 @@ def _InlinedRequest_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['model']) is not None:
-    setv(
-        to_object,
-        ['request', 'model'],
-        t.t_model(api_client, getv(from_object, ['model'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('model', None)
+  if value is not None:
+    setv(to_object, ['request', 'model'], t.t_model(api_client, value))
 
-  if getv(from_object, ['contents']) is not None:
+  value = from_get('contents', None)
+  if value is not None:
     setv(
         to_object,
         ['request', 'contents'],
-        [
-            _Content_to_mldev(item, to_object)
-            for item in t.t_contents(getv(from_object, ['contents']))
-        ],
+        [_Content_to_mldev(item, to_object) for item in t.t_contents(value)],
     )
 
-  if getv(from_object, ['metadata']) is not None:
-    setv(to_object, ['metadata'], getv(from_object, ['metadata']))
+  value = from_get('metadata', None)
+  if value is not None:
+    setv(to_object, ['metadata'], value)
 
-  if getv(from_object, ['config']) is not None:
+  value = from_get('config', None)
+  if value is not None:
     setv(
         to_object,
         ['request', 'generationConfig'],
         _GenerateContentConfig_to_mldev(
-            api_client,
-            getv(from_object, ['config']),
-            getv(to_object, ['request'], default_value={}),
+            api_client, value, getv(to_object, ['request'], default_value={})
         ),
     )
 
@@ -1395,20 +1350,22 @@ def _InlinedResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['response']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('response', None)
+  if value is not None:
     setv(
         to_object,
         ['response'],
-        _GenerateContentResponse_from_mldev(
-            getv(from_object, ['response']), to_object
-        ),
+        _GenerateContentResponse_from_mldev(value, to_object),
     )
 
-  if getv(from_object, ['metadata']) is not None:
-    setv(to_object, ['metadata'], getv(from_object, ['metadata']))
+  value = from_get('metadata', None)
+  if value is not None:
+    setv(to_object, ['metadata'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
   return to_object
 
@@ -1418,20 +1375,17 @@ def _ListBatchJobsConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['page_size']) is not None:
-    setv(
-        parent_object, ['_query', 'pageSize'], getv(from_object, ['page_size'])
-    )
+  value = from_get('page_size', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageSize'], value)
 
-  if getv(from_object, ['page_token']) is not None:
-    setv(
-        parent_object,
-        ['_query', 'pageToken'],
-        getv(from_object, ['page_token']),
-    )
+  value = from_get('page_token', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageToken'], value)
 
-  if getv(from_object, ['filter']) is not None:
+  if from_get('filter', None) is not None:
     raise ValueError(
         'filter parameter is only supported in Gemini Enterprise Agent Platform'
         ' mode, not in Gemini Developer API mode.'
@@ -1445,21 +1399,19 @@ def _ListBatchJobsConfig_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['page_size']) is not None:
-    setv(
-        parent_object, ['_query', 'pageSize'], getv(from_object, ['page_size'])
-    )
+  value = from_get('page_size', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageSize'], value)
 
-  if getv(from_object, ['page_token']) is not None:
-    setv(
-        parent_object,
-        ['_query', 'pageToken'],
-        getv(from_object, ['page_token']),
-    )
+  value = from_get('page_token', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageToken'], value)
 
-  if getv(from_object, ['filter']) is not None:
-    setv(parent_object, ['_query', 'filter'], getv(from_object, ['filter']))
+  value = from_get('filter', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'filter'], value)
 
   return to_object
 
@@ -1469,8 +1421,10 @@ def _ListBatchJobsParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['config']) is not None:
-    _ListBatchJobsConfig_to_mldev(getv(from_object, ['config']), to_object)
+  from_get = _field_getter(from_object)
+  value = from_get('config', None)
+  if value is not None:
+    _ListBatchJobsConfig_to_mldev(value, to_object)
 
   return to_object
 
@@ -1480,8 +1434,10 @@ def _ListBatchJobsParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['config']) is not None:
-    _ListBatchJobsConfig_to_vertex(getv(from_object, ['config']), to_object)
+  from_get = _field_getter(from_object)
+  value = from_get('config', None)
+  if value is not None:
+    _ListBatchJobsConfig_to_vertex(value, to_object)
 
   return to_object
 
@@ -1491,22 +1447,21 @@ def _ListBatchJobsResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['nextPageToken']) is not None:
-    setv(to_object, ['next_page_token'], getv(from_object, ['nextPageToken']))
+  value = from_get('nextPageToken', None)
+  if value is not None:
+    setv(to_object, ['next_page_token'], value)
 
-  if getv(from_object, ['operations']) is not None:
+  value = from_get('operations', None)
+  if value is not None:
     setv(
         to_object,
         ['batch_jobs'],
-        [
-            _BatchJob_from_mldev(item, to_object)
-            for item in getv(from_object, ['operations'])
-        ],
+        [_BatchJob_from_mldev(item, to_object) for item in value],
     )
 
   return to_object
@@ -1517,22 +1472,21 @@ def _ListBatchJobsResponse_from_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['nextPageToken']) is not None:
-    setv(to_object, ['next_page_token'], getv(from_object, ['nextPageToken']))
+  value = from_get('nextPageToken', None)
+  if value is not None:
+    setv(to_object, ['next_page_token'], value)
 
-  if getv(from_object, ['batchPredictionJobs']) is not None:
+  value = from_get('batchPredictionJobs', None)
+  if value is not None:
     setv(
         to_object,
         ['batch_jobs'],
-        [
-            _BatchJob_from_vertex(item, to_object)
-            for item in getv(from_object, ['batchPredictionJobs'])
-        ],
+        [_BatchJob_from_vertex(item, to_object) for item in value],
     )
 
   return to_object
@@ -1543,100 +1497,90 @@ def _Part_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['media_resolution']) is not None:
-    setv(
-        to_object, ['mediaResolution'], getv(from_object, ['media_resolution'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('media_resolution', None)
+  if value is not None:
+    setv(to_object, ['mediaResolution'], value)
 
-  if getv(from_object, ['code_execution_result']) is not None:
-    setv(
-        to_object,
-        ['codeExecutionResult'],
-        getv(from_object, ['code_execution_result']),
-    )
+  value = from_get('code_execution_result', None)
+  if value is not None:
+    setv(to_object, ['codeExecutionResult'], value)
 
-  if getv(from_object, ['executable_code']) is not None:
-    setv(to_object, ['executableCode'], getv(from_object, ['executable_code']))
+  value = from_get('executable_code', None)
+  if value is not None:
+    setv(to_object, ['executableCode'], value)
 
-  if getv(from_object, ['file_data']) is not None:
-    setv(to_object, ['fileData'], getv(from_object, ['file_data']))
+  value = from_get('file_data', None)
+  if value is not None:
+    setv(to_object, ['fileData'], value)
 
-  if getv(from_object, ['function_call']) is not None:
-    setv(
-        to_object,
-        ['functionCall'],
-        _FunctionCall_to_mldev(getv(from_object, ['function_call']), to_object),
-    )
+  value = from_get('function_call', None)
+  if value is not None:
+    setv(to_object, ['functionCall'], _FunctionCall_to_mldev(value, to_object))
 
-  if getv(from_object, ['function_response']) is not None:
-    setv(
-        to_object,
-        ['functionResponse'],
-        getv(from_object, ['function_response']),
-    )
+  value = from_get('function_response', None)
+  if value is not None:
+    setv(to_object, ['functionResponse'], value)
 
-  if getv(from_object, ['inline_data']) is not None:
-    setv(to_object, ['inlineData'], getv(from_object, ['inline_data']))
+  value = from_get('inline_data', None)
+  if value is not None:
+    setv(to_object, ['inlineData'], value)
 
-  if getv(from_object, ['text']) is not None:
-    setv(to_object, ['text'], getv(from_object, ['text']))
+  value = from_get('text', None)
+  if value is not None:
+    setv(to_object, ['text'], value)
 
-  if getv(from_object, ['thought']) is not None:
-    setv(to_object, ['thought'], getv(from_object, ['thought']))
+  value = from_get('thought', None)
+  if value is not None:
+    setv(to_object, ['thought'], value)
 
-  if getv(from_object, ['thought_signature']) is not None:
-    setv(
-        to_object,
-        ['thoughtSignature'],
-        getv(from_object, ['thought_signature']),
-    )
+  value = from_get('thought_signature', None)
+  if value is not None:
+    setv(to_object, ['thoughtSignature'], value)
 
-  if getv(from_object, ['video_metadata']) is not None:
-    setv(to_object, ['videoMetadata'], getv(from_object, ['video_metadata']))
+  value = from_get('video_metadata', None)
+  if value is not None:
+    setv(to_object, ['videoMetadata'], value)
 
-  if getv(from_object, ['tool_call']) is not None:
-    setv(to_object, ['toolCall'], getv(from_object, ['tool_call']))
+  value = from_get('tool_call', None)
+  if value is not None:
+    setv(to_object, ['toolCall'], value)
 
-  if getv(from_object, ['tool_response']) is not None:
-    setv(to_object, ['toolResponse'], getv(from_object, ['tool_response']))
+  value = from_get('tool_response', None)
+  if value is not None:
+    setv(to_object, ['toolResponse'], value)
 
-  if getv(from_object, ['part_metadata']) is not None:
-    setv(to_object, ['partMetadata'], getv(from_object, ['part_metadata']))
+  value = from_get('part_metadata', None)
+  if value is not None:
+    setv(to_object, ['partMetadata'], value)
 
-  if getv(from_object, ['audio_transcription']) is not None:
-    setv(
-        to_object,
-        ['audioTranscription'],
-        getv(from_object, ['audio_transcription']),
-    )
+  value = from_get('audio_transcription', None)
+  if value is not None:
+    setv(to_object, ['audioTranscription'], value)
 
-  if getv(from_object, ['media_processing']) is not None:
-    setv(
-        to_object, ['mediaProcessing'], getv(from_object, ['media_processing'])
-    )
+  value = from_get('media_processing', None)
+  if value is not None:
+    setv(to_object, ['mediaProcessing'], value)
 
-  if getv(from_object, ['speech_metadata']) is not None:
-    setv(to_object, ['speechMetadata'], getv(from_object, ['speech_metadata']))
+  value = from_get('speech_metadata', None)
+  if value is not None:
+    setv(to_object, ['speechMetadata'], value)
 
-  if getv(from_object, ['document_metadata']) is not None:
-    setv(
-        to_object,
-        ['documentMetadata'],
-        getv(from_object, ['document_metadata']),
-    )
+  value = from_get('document_metadata', None)
+  if value is not None:
+    setv(to_object, ['documentMetadata'], value)
 
-  if getv(from_object, ['spreadsheet_metadata']) is not None:
-    setv(
-        to_object,
-        ['spreadsheetMetadata'],
-        getv(from_object, ['spreadsheet_metadata']),
-    )
+  value = from_get('spreadsheet_metadata', None)
+  if value is not None:
+    setv(to_object, ['spreadsheetMetadata'], value)
 
-  if getv(from_object, ['audio_metadata']) is not None:
-    setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
+  value = from_get('audio_metadata', None)
+  if value is not None:
+    setv(to_object, ['audioMetadata'], value)
 
-  if getv(from_object, ['image_metadata']) is not None:
-    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
+  value = from_get('image_metadata', None)
+  if value is not None:
+    setv(to_object, ['imageMetadata'], value)
 
   return to_object
 
@@ -1646,17 +1590,20 @@ def _SafetySetting_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['category']) is not None:
-    setv(to_object, ['category'], getv(from_object, ['category']))
+  from_get = _field_getter(from_object)
+  value = from_get('category', None)
+  if value is not None:
+    setv(to_object, ['category'], value)
 
-  if getv(from_object, ['method']) is not None:
+  if from_get('method', None) is not None:
     raise ValueError(
         'method parameter is only supported in Gemini Enterprise Agent Platform'
         ' mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['threshold']) is not None:
-    setv(to_object, ['threshold'], getv(from_object, ['threshold']))
+  value = from_get('threshold', None)
+  if value is not None:
+    setv(to_object, ['threshold'], value)
 
   return to_object
 
@@ -1666,26 +1613,22 @@ def _ToolConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['retrieval_config']) is not None:
-    setv(
-        to_object, ['retrievalConfig'], getv(from_object, ['retrieval_config'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('retrieval_config', None)
+  if value is not None:
+    setv(to_object, ['retrievalConfig'], value)
 
-  if getv(from_object, ['function_calling_config']) is not None:
+  value = from_get('function_calling_config', None)
+  if value is not None:
     setv(
         to_object,
         ['functionCallingConfig'],
-        _FunctionCallingConfig_to_mldev(
-            getv(from_object, ['function_calling_config']), to_object
-        ),
+        _FunctionCallingConfig_to_mldev(value, to_object),
     )
 
-  if getv(from_object, ['include_server_side_tool_invocations']) is not None:
-    setv(
-        to_object,
-        ['includeServerSideToolInvocations'],
-        getv(from_object, ['include_server_side_tool_invocations']),
-    )
+  value = from_get('include_server_side_tool_invocations', None)
+  if value is not None:
+    setv(to_object, ['includeServerSideToolInvocations'], value)
 
   return to_object
 
@@ -1695,72 +1638,62 @@ def _Tool_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['retrieval']) is not None:
+  from_get = _field_getter(from_object)
+  if from_get('retrieval', None) is not None:
     raise ValueError(
         'retrieval parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['computer_use']) is not None:
-    setv(to_object, ['computerUse'], getv(from_object, ['computer_use']))
+  value = from_get('computer_use', None)
+  if value is not None:
+    setv(to_object, ['computerUse'], value)
 
-  if getv(from_object, ['file_search']) is not None:
-    setv(to_object, ['fileSearch'], getv(from_object, ['file_search']))
+  value = from_get('file_search', None)
+  if value is not None:
+    setv(to_object, ['fileSearch'], value)
 
-  if getv(from_object, ['google_search']) is not None:
-    setv(
-        to_object,
-        ['googleSearch'],
-        _GoogleSearch_to_mldev(getv(from_object, ['google_search']), to_object),
-    )
+  value = from_get('google_search', None)
+  if value is not None:
+    setv(to_object, ['googleSearch'], _GoogleSearch_to_mldev(value, to_object))
 
-  if getv(from_object, ['google_maps']) is not None:
-    setv(
-        to_object,
-        ['googleMaps'],
-        _GoogleMaps_to_mldev(getv(from_object, ['google_maps']), to_object),
-    )
+  value = from_get('google_maps', None)
+  if value is not None:
+    setv(to_object, ['googleMaps'], _GoogleMaps_to_mldev(value, to_object))
 
-  if getv(from_object, ['code_execution']) is not None:
-    setv(to_object, ['codeExecution'], getv(from_object, ['code_execution']))
+  value = from_get('code_execution', None)
+  if value is not None:
+    setv(to_object, ['codeExecution'], value)
 
-  if getv(from_object, ['enterprise_web_search']) is not None:
+  if from_get('enterprise_web_search', None) is not None:
     raise ValueError(
         'enterprise_web_search parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['function_declarations']) is not None:
-    setv(
-        to_object,
-        ['functionDeclarations'],
-        [item for item in getv(from_object, ['function_declarations'])],
-    )
+  value = from_get('function_declarations', None)
+  if value is not None:
+    setv(to_object, ['functionDeclarations'], [item for item in value])
 
-  if getv(from_object, ['google_search_retrieval']) is not None:
-    setv(
-        to_object,
-        ['googleSearchRetrieval'],
-        getv(from_object, ['google_search_retrieval']),
-    )
+  value = from_get('google_search_retrieval', None)
+  if value is not None:
+    setv(to_object, ['googleSearchRetrieval'], value)
 
-  if getv(from_object, ['parallel_ai_search']) is not None:
+  if from_get('parallel_ai_search', None) is not None:
     raise ValueError(
         'parallel_ai_search parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['url_context']) is not None:
-    setv(to_object, ['urlContext'], getv(from_object, ['url_context']))
+  value = from_get('url_context', None)
+  if value is not None:
+    setv(to_object, ['urlContext'], value)
 
-  if getv(from_object, ['mcp_servers']) is not None:
-    setv(
-        to_object,
-        ['mcpServers'],
-        [item for item in getv(from_object, ['mcp_servers'])],
-    )
+  value = from_get('mcp_servers', None)
+  if value is not None:
+    setv(to_object, ['mcpServers'], [item for item in value])
 
-  if getv(from_object, ['exa_ai_search']) is not None:
+  if from_get('exa_ai_search', None) is not None:
     raise ValueError(
         'exa_ai_search parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
@@ -1774,6 +1707,7 @@ def _VertexMultimodalDatasetDestination_from_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
   if getv(from_object, ['bigqueryDestination', 'outputUri']) is not None:
     setv(
         to_object,
@@ -1781,8 +1715,9 @@ def _VertexMultimodalDatasetDestination_from_vertex(
         getv(from_object, ['bigqueryDestination', 'outputUri']),
     )
 
-  if getv(from_object, ['displayName']) is not None:
-    setv(to_object, ['display_name'], getv(from_object, ['displayName']))
+  value = from_get('displayName', None)
+  if value is not None:
+    setv(to_object, ['display_name'], value)
 
   return to_object
 
@@ -1792,15 +1727,14 @@ def _VertexMultimodalDatasetDestination_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['bigquery_destination']) is not None:
-    setv(
-        to_object,
-        ['bigqueryDestination', 'outputUri'],
-        getv(from_object, ['bigquery_destination']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('bigquery_destination', None)
+  if value is not None:
+    setv(to_object, ['bigqueryDestination', 'outputUri'], value)
 
-  if getv(from_object, ['display_name']) is not None:
-    setv(to_object, ['displayName'], getv(from_object, ['display_name']))
+  value = from_get('display_name', None)
+  if value is not None:
+    setv(to_object, ['displayName'], value)
 
   return to_object
 

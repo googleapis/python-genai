@@ -25,6 +25,7 @@ from . import _api_module
 from . import _common
 from . import _transformers as t
 from . import types
+from ._common import field_getter as _field_getter
 from ._common import get_value_by_path as getv
 from ._common import set_value_by_path as setv
 from .pagers import AsyncPager, Pager
@@ -46,22 +47,25 @@ def _AutoraterConfig_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['samplingCount']) is not None:
-    setv(to_object, ['sampling_count'], getv(from_object, ['samplingCount']))
+  from_get = _field_getter(from_object)
+  value = from_get('samplingCount', None)
+  if value is not None:
+    setv(to_object, ['sampling_count'], value)
 
-  if getv(from_object, ['flipEnabled']) is not None:
-    setv(to_object, ['flip_enabled'], getv(from_object, ['flipEnabled']))
+  value = from_get('flipEnabled', None)
+  if value is not None:
+    setv(to_object, ['flip_enabled'], value)
 
-  if getv(from_object, ['autoraterModel']) is not None:
-    setv(to_object, ['autorater_model'], getv(from_object, ['autoraterModel']))
+  value = from_get('autoraterModel', None)
+  if value is not None:
+    setv(to_object, ['autorater_model'], value)
 
-  if getv(from_object, ['generationConfig']) is not None:
+  value = from_get('generationConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['generation_config'],
-        _GenerationConfig_from_vertex(
-            getv(from_object, ['generationConfig']), to_object, root_object
-        ),
+        _GenerationConfig_from_vertex(value, to_object, root_object),
     )
 
   return to_object
@@ -73,22 +77,25 @@ def _AutoraterConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sampling_count']) is not None:
-    setv(to_object, ['samplingCount'], getv(from_object, ['sampling_count']))
+  from_get = _field_getter(from_object)
+  value = from_get('sampling_count', None)
+  if value is not None:
+    setv(to_object, ['samplingCount'], value)
 
-  if getv(from_object, ['flip_enabled']) is not None:
-    setv(to_object, ['flipEnabled'], getv(from_object, ['flip_enabled']))
+  value = from_get('flip_enabled', None)
+  if value is not None:
+    setv(to_object, ['flipEnabled'], value)
 
-  if getv(from_object, ['autorater_model']) is not None:
-    setv(to_object, ['autoraterModel'], getv(from_object, ['autorater_model']))
+  value = from_get('autorater_model', None)
+  if value is not None:
+    setv(to_object, ['autoraterModel'], value)
 
-  if getv(from_object, ['generation_config']) is not None:
+  value = from_get('generation_config', None)
+  if value is not None:
     setv(
         to_object,
         ['generationConfig'],
-        _GenerationConfig_to_vertex(
-            getv(from_object, ['generation_config']), to_object, root_object
-        ),
+        _GenerationConfig_to_vertex(value, to_object, root_object),
     )
 
   return to_object
@@ -100,8 +107,10 @@ def _CancelTuningJobParameters_to_mldev(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['_url', 'name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], value)
 
   return to_object
 
@@ -112,8 +121,10 @@ def _CancelTuningJobParameters_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['_url', 'name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], value)
 
   return to_object
 
@@ -124,10 +135,10 @@ def _CancelTuningJobResponse_from_mldev(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
   return to_object
 
@@ -138,10 +149,10 @@ def _CancelTuningJobResponse_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
   return to_object
 
@@ -152,17 +163,20 @@ def _CompositeReinforcementTuningRewardConfigWeightedRewardConfig_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['rewardConfig']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('rewardConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['reward_config'],
         _SingleReinforcementTuningRewardConfig_from_vertex(
-            getv(from_object, ['rewardConfig']), to_object, root_object
+            value, to_object, root_object
         ),
     )
 
-  if getv(from_object, ['weight']) is not None:
-    setv(to_object, ['weight'], getv(from_object, ['weight']))
+  value = from_get('weight', None)
+  if value is not None:
+    setv(to_object, ['weight'], value)
 
   return to_object
 
@@ -173,17 +187,20 @@ def _CompositeReinforcementTuningRewardConfigWeightedRewardConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['reward_config']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('reward_config', None)
+  if value is not None:
     setv(
         to_object,
         ['rewardConfig'],
         _SingleReinforcementTuningRewardConfig_to_vertex(
-            getv(from_object, ['reward_config']), to_object, root_object
+            value, to_object, root_object
         ),
     )
 
-  if getv(from_object, ['weight']) is not None:
-    setv(to_object, ['weight'], getv(from_object, ['weight']))
+  value = from_get('weight', None)
+  if value is not None:
+    setv(to_object, ['weight'], value)
 
   return to_object
 
@@ -194,7 +211,9 @@ def _CompositeReinforcementTuningRewardConfig_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['weightedRewardConfigs']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('weightedRewardConfigs', None)
+  if value is not None:
     setv(
         to_object,
         ['weighted_reward_configs'],
@@ -202,7 +221,7 @@ def _CompositeReinforcementTuningRewardConfig_from_vertex(
             _CompositeReinforcementTuningRewardConfigWeightedRewardConfig_from_vertex(
                 item, to_object, root_object
             )
-            for item in getv(from_object, ['weightedRewardConfigs'])
+            for item in value
         ],
     )
 
@@ -215,7 +234,9 @@ def _CompositeReinforcementTuningRewardConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['weighted_reward_configs']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('weighted_reward_configs', None)
+  if value is not None:
     setv(
         to_object,
         ['weightedRewardConfigs'],
@@ -223,7 +244,7 @@ def _CompositeReinforcementTuningRewardConfig_to_vertex(
             _CompositeReinforcementTuningRewardConfigWeightedRewardConfig_to_vertex(
                 item, to_object, root_object
             )
-            for item in getv(from_object, ['weighted_reward_configs'])
+            for item in value
         ],
     )
 
@@ -236,18 +257,18 @@ def _Content_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['parts']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('parts', None)
+  if value is not None:
     setv(
         to_object,
         ['parts'],
-        [
-            _Part_to_vertex(item, to_object, root_object)
-            for item in getv(from_object, ['parts'])
-        ],
+        [_Part_to_vertex(item, to_object, root_object) for item in value],
     )
 
-  if getv(from_object, ['role']) is not None:
-    setv(to_object, ['role'], getv(from_object, ['role']))
+  value = from_get('role', None)
+  if value is not None:
+    setv(to_object, ['role'], value)
 
   return to_object
 
@@ -258,175 +279,167 @@ def _CreateTuningJobConfig_to_mldev(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['validation_dataset']) is not None:
+  if from_get('validation_dataset', None) is not None:
     raise ValueError(
         'validation_dataset parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['tuned_model_display_name']) is not None:
-    setv(
-        parent_object,
-        ['displayName'],
-        getv(from_object, ['tuned_model_display_name']),
-    )
+  value = from_get('tuned_model_display_name', None)
+  if value is not None:
+    setv(parent_object, ['displayName'], value)
 
-  if getv(from_object, ['description']) is not None:
+  if from_get('description', None) is not None:
     raise ValueError(
         'description parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['epoch_count']) is not None:
-    setv(
-        parent_object,
-        ['tuningTask', 'hyperparameters', 'epochCount'],
-        getv(from_object, ['epoch_count']),
-    )
+  value = from_get('epoch_count', None)
+  if value is not None:
+    setv(parent_object, ['tuningTask', 'hyperparameters', 'epochCount'], value)
 
-  if getv(from_object, ['learning_rate_multiplier']) is not None:
+  value = from_get('learning_rate_multiplier', None)
+  if value is not None:
     setv(
         to_object,
         ['tuningTask', 'hyperparameters', 'learningRateMultiplier'],
-        getv(from_object, ['learning_rate_multiplier']),
+        value,
     )
 
-  if getv(from_object, ['export_last_checkpoint_only']) is not None:
+  if from_get('export_last_checkpoint_only', None) is not None:
     raise ValueError(
         'export_last_checkpoint_only parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['pre_tuned_model_checkpoint_id']) is not None:
+  if from_get('pre_tuned_model_checkpoint_id', None) is not None:
     raise ValueError(
         'pre_tuned_model_checkpoint_id parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['adapter_size']) is not None:
+  if from_get('adapter_size', None) is not None:
     raise ValueError(
         'adapter_size parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['tuning_mode']) is not None:
+  if from_get('tuning_mode', None) is not None:
     raise ValueError(
         'tuning_mode parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['custom_base_model']) is not None:
+  if from_get('custom_base_model', None) is not None:
     raise ValueError(
         'custom_base_model parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['batch_size']) is not None:
+  value = from_get('batch_size', None)
+  if value is not None:
+    setv(parent_object, ['tuningTask', 'hyperparameters', 'batchSize'], value)
+
+  value = from_get('learning_rate', None)
+  if value is not None:
     setv(
-        parent_object,
-        ['tuningTask', 'hyperparameters', 'batchSize'],
-        getv(from_object, ['batch_size']),
+        parent_object, ['tuningTask', 'hyperparameters', 'learningRate'], value
     )
 
-  if getv(from_object, ['learning_rate']) is not None:
-    setv(
-        parent_object,
-        ['tuningTask', 'hyperparameters', 'learningRate'],
-        getv(from_object, ['learning_rate']),
-    )
-
-  if getv(from_object, ['evaluation_config']) is not None:
+  if from_get('evaluation_config', None) is not None:
     raise ValueError(
         'evaluation_config parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['labels']) is not None:
+  if from_get('labels', None) is not None:
     raise ValueError(
         'labels parameter is only supported in Gemini Enterprise Agent Platform'
         ' mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['beta']) is not None:
+  if from_get('beta', None) is not None:
     raise ValueError(
         'beta parameter is only supported in Gemini Enterprise Agent Platform'
         ' mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['base_teacher_model']) is not None:
+  if from_get('base_teacher_model', None) is not None:
     raise ValueError(
         'base_teacher_model parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['tuned_teacher_model_source']) is not None:
+  if from_get('tuned_teacher_model_source', None) is not None:
     raise ValueError(
         'tuned_teacher_model_source parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['sft_loss_weight_multiplier']) is not None:
+  if from_get('sft_loss_weight_multiplier', None) is not None:
     raise ValueError(
         'sft_loss_weight_multiplier parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['output_uri']) is not None:
+  if from_get('output_uri', None) is not None:
     raise ValueError(
         'output_uri parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['encryption_spec']) is not None:
+  if from_get('encryption_spec', None) is not None:
     raise ValueError(
         'encryption_spec parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['reward_config']) is not None:
+  if from_get('reward_config', None) is not None:
     raise ValueError(
         'reward_config parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['composite_reward_config']) is not None:
+  if from_get('composite_reward_config', None) is not None:
     raise ValueError(
         'composite_reward_config parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['samples_per_prompt']) is not None:
+  if from_get('samples_per_prompt', None) is not None:
     raise ValueError(
         'samples_per_prompt parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['evaluate_interval']) is not None:
+  if from_get('evaluate_interval', None) is not None:
     raise ValueError(
         'evaluate_interval parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['checkpoint_interval']) is not None:
+  if from_get('checkpoint_interval', None) is not None:
     raise ValueError(
         'checkpoint_interval parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['max_output_tokens']) is not None:
+  if from_get('max_output_tokens', None) is not None:
     raise ValueError(
         'max_output_tokens parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['thinking_level']) is not None:
+  if from_get('thinking_level', None) is not None:
     raise ValueError(
         'thinking_level parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['validation_dataset_uri']) is not None:
+  if from_get('validation_dataset_uri', None) is not None:
     raise ValueError(
         'validation_dataset_uri parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
@@ -441,101 +454,102 @@ def _CreateTuningJobConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['validation_dataset']) is not None:
+    value = from_get('validation_dataset', None)
+    if value is not None:
       setv(
           parent_object,
           ['supervisedTuningSpec'],
-          _TuningValidationDataset_to_vertex(
-              getv(from_object, ['validation_dataset']), to_object, root_object
-          ),
+          _TuningValidationDataset_to_vertex(value, to_object, root_object),
       )
   elif discriminator == 'PREFERENCE_TUNING':
-    if getv(from_object, ['validation_dataset']) is not None:
+    value = from_get('validation_dataset', None)
+    if value is not None:
       setv(
           parent_object,
           ['preferenceOptimizationSpec'],
-          _TuningValidationDataset_to_vertex(
-              getv(from_object, ['validation_dataset']), to_object, root_object
-          ),
+          _TuningValidationDataset_to_vertex(value, to_object, root_object),
       )
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['validation_dataset']) is not None:
+    value = from_get('validation_dataset', None)
+    if value is not None:
       setv(
           parent_object,
           ['distillationSpec'],
-          _TuningValidationDataset_to_vertex(
-              getv(from_object, ['validation_dataset']), to_object, root_object
-          ),
+          _TuningValidationDataset_to_vertex(value, to_object, root_object),
       )
   elif discriminator == 'REINFORCEMENT_TUNING':
-    if getv(from_object, ['validation_dataset']) is not None:
+    value = from_get('validation_dataset', None)
+    if value is not None:
       setv(
           parent_object,
           ['reinforcementTuningSpec'],
-          _TuningValidationDataset_to_vertex(
-              getv(from_object, ['validation_dataset']), to_object, root_object
-          ),
+          _TuningValidationDataset_to_vertex(value, to_object, root_object),
       )
 
-  if getv(from_object, ['tuned_model_display_name']) is not None:
-    setv(
-        parent_object,
-        ['tunedModelDisplayName'],
-        getv(from_object, ['tuned_model_display_name']),
-    )
+  value = from_get('tuned_model_display_name', None)
+  if value is not None:
+    setv(parent_object, ['tunedModelDisplayName'], value)
 
-  if getv(from_object, ['description']) is not None:
-    setv(parent_object, ['description'], getv(from_object, ['description']))
+  value = from_get('description', None)
+  if value is not None:
+    setv(parent_object, ['description'], value)
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['epoch_count']) is not None:
+    value = from_get('epoch_count', None)
+    if value is not None:
       setv(
           parent_object,
           ['supervisedTuningSpec', 'hyperParameters', 'epochCount'],
-          getv(from_object, ['epoch_count']),
+          value,
       )
   elif discriminator == 'PREFERENCE_TUNING':
-    if getv(from_object, ['epoch_count']) is not None:
+    value = from_get('epoch_count', None)
+    if value is not None:
       setv(
           parent_object,
           ['preferenceOptimizationSpec', 'hyperParameters', 'epochCount'],
-          getv(from_object, ['epoch_count']),
+          value,
       )
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['epoch_count']) is not None:
+    value = from_get('epoch_count', None)
+    if value is not None:
       setv(
           parent_object,
           ['distillationSpec', 'hyperParameters', 'epochCount'],
-          getv(from_object, ['epoch_count']),
+          value,
       )
   elif discriminator == 'REINFORCEMENT_TUNING':
-    if getv(from_object, ['epoch_count']) is not None:
+    value = from_get('epoch_count', None)
+    if value is not None:
       setv(
           parent_object,
           ['reinforcementTuningSpec', 'hyperParameters', 'epochCount'],
-          getv(from_object, ['epoch_count']),
+          value,
       )
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['learning_rate_multiplier']) is not None:
+    value = from_get('learning_rate_multiplier', None)
+    if value is not None:
       setv(
           parent_object,
           ['supervisedTuningSpec', 'hyperParameters', 'learningRateMultiplier'],
-          getv(from_object, ['learning_rate_multiplier']),
+          value,
       )
   elif discriminator == 'PREFERENCE_TUNING':
-    if getv(from_object, ['learning_rate_multiplier']) is not None:
+    value = from_get('learning_rate_multiplier', None)
+    if value is not None:
       setv(
           parent_object,
           [
@@ -543,17 +557,19 @@ def _CreateTuningJobConfig_to_vertex(
               'hyperParameters',
               'learningRateMultiplier',
           ],
-          getv(from_object, ['learning_rate_multiplier']),
+          value,
       )
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['learning_rate_multiplier']) is not None:
+    value = from_get('learning_rate_multiplier', None)
+    if value is not None:
       setv(
           parent_object,
           ['distillationSpec', 'hyperParameters', 'learningRateMultiplier'],
-          getv(from_object, ['learning_rate_multiplier']),
+          value,
       )
   elif discriminator == 'REINFORCEMENT_TUNING':
-    if getv(from_object, ['learning_rate_multiplier']) is not None:
+    value = from_get('learning_rate_multiplier', None)
+    if value is not None:
       setv(
           parent_object,
           [
@@ -561,266 +577,265 @@ def _CreateTuningJobConfig_to_vertex(
               'hyperParameters',
               'learningRateMultiplier',
           ],
-          getv(from_object, ['learning_rate_multiplier']),
+          value,
       )
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['export_last_checkpoint_only']) is not None:
+    value = from_get('export_last_checkpoint_only', None)
+    if value is not None:
       setv(
           parent_object,
           ['supervisedTuningSpec', 'exportLastCheckpointOnly'],
-          getv(from_object, ['export_last_checkpoint_only']),
+          value,
       )
   elif discriminator == 'PREFERENCE_TUNING':
-    if getv(from_object, ['export_last_checkpoint_only']) is not None:
+    value = from_get('export_last_checkpoint_only', None)
+    if value is not None:
       setv(
           parent_object,
           ['preferenceOptimizationSpec', 'exportLastCheckpointOnly'],
-          getv(from_object, ['export_last_checkpoint_only']),
+          value,
       )
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['export_last_checkpoint_only']) is not None:
+    value = from_get('export_last_checkpoint_only', None)
+    if value is not None:
       setv(
-          parent_object,
-          ['distillationSpec', 'exportLastCheckpointOnly'],
-          getv(from_object, ['export_last_checkpoint_only']),
+          parent_object, ['distillationSpec', 'exportLastCheckpointOnly'], value
       )
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['adapter_size']) is not None:
+    value = from_get('adapter_size', None)
+    if value is not None:
       setv(
           parent_object,
           ['supervisedTuningSpec', 'hyperParameters', 'adapterSize'],
-          getv(from_object, ['adapter_size']),
+          value,
       )
   elif discriminator == 'PREFERENCE_TUNING':
-    if getv(from_object, ['adapter_size']) is not None:
+    value = from_get('adapter_size', None)
+    if value is not None:
       setv(
           parent_object,
           ['preferenceOptimizationSpec', 'hyperParameters', 'adapterSize'],
-          getv(from_object, ['adapter_size']),
+          value,
       )
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['adapter_size']) is not None:
+    value = from_get('adapter_size', None)
+    if value is not None:
       setv(
           parent_object,
           ['distillationSpec', 'hyperParameters', 'adapterSize'],
-          getv(from_object, ['adapter_size']),
+          value,
       )
   elif discriminator == 'REINFORCEMENT_TUNING':
-    if getv(from_object, ['adapter_size']) is not None:
+    value = from_get('adapter_size', None)
+    if value is not None:
       setv(
           parent_object,
           ['reinforcementTuningSpec', 'hyperParameters', 'adapterSize'],
-          getv(from_object, ['adapter_size']),
+          value,
       )
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['tuning_mode']) is not None:
-      setv(
-          parent_object,
-          ['supervisedTuningSpec', 'tuningMode'],
-          getv(from_object, ['tuning_mode']),
-      )
+    value = from_get('tuning_mode', None)
+    if value is not None:
+      setv(parent_object, ['supervisedTuningSpec', 'tuningMode'], value)
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['tuning_mode']) is not None:
-      setv(
-          parent_object,
-          ['distillationSpec', 'tuningMode'],
-          getv(from_object, ['tuning_mode']),
-      )
+    value = from_get('tuning_mode', None)
+    if value is not None:
+      setv(parent_object, ['distillationSpec', 'tuningMode'], value)
 
-  if getv(from_object, ['custom_base_model']) is not None:
-    setv(
-        parent_object,
-        ['customBaseModel'],
-        getv(from_object, ['custom_base_model']),
-    )
+  value = from_get('custom_base_model', None)
+  if value is not None:
+    setv(parent_object, ['customBaseModel'], value)
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['batch_size']) is not None:
+    value = from_get('batch_size', None)
+    if value is not None:
       setv(
           parent_object,
           ['supervisedTuningSpec', 'hyperParameters', 'batchSize'],
-          getv(from_object, ['batch_size']),
+          value,
       )
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['batch_size']) is not None:
+    value = from_get('batch_size', None)
+    if value is not None:
       setv(
           parent_object,
           ['distillationSpec', 'hyperParameters', 'batchSize'],
-          getv(from_object, ['batch_size']),
+          value,
       )
   elif discriminator == 'REINFORCEMENT_TUNING':
-    if getv(from_object, ['batch_size']) is not None:
+    value = from_get('batch_size', None)
+    if value is not None:
       setv(
           parent_object,
           ['reinforcementTuningSpec', 'hyperParameters', 'batchSize'],
-          getv(from_object, ['batch_size']),
+          value,
       )
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['learning_rate']) is not None:
+    value = from_get('learning_rate', None)
+    if value is not None:
       setv(
           parent_object,
           ['supervisedTuningSpec', 'hyperParameters', 'learningRate'],
-          getv(from_object, ['learning_rate']),
+          value,
       )
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['learning_rate']) is not None:
+    value = from_get('learning_rate', None)
+    if value is not None:
       setv(
           parent_object,
           ['distillationSpec', 'hyperParameters', 'learningRate'],
-          getv(from_object, ['learning_rate']),
+          value,
       )
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['evaluation_config']) is not None:
+    value = from_get('evaluation_config', None)
+    if value is not None:
       setv(
           parent_object,
           ['supervisedTuningSpec', 'evaluationConfig'],
-          _EvaluationConfig_to_vertex(
-              getv(from_object, ['evaluation_config']), to_object, root_object
-          ),
+          _EvaluationConfig_to_vertex(value, to_object, root_object),
       )
   elif discriminator == 'PREFERENCE_TUNING':
-    if getv(from_object, ['evaluation_config']) is not None:
+    value = from_get('evaluation_config', None)
+    if value is not None:
       setv(
           parent_object,
           ['preferenceOptimizationSpec', 'evaluationConfig'],
-          _EvaluationConfig_to_vertex(
-              getv(from_object, ['evaluation_config']), to_object, root_object
-          ),
+          _EvaluationConfig_to_vertex(value, to_object, root_object),
       )
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['evaluation_config']) is not None:
+    value = from_get('evaluation_config', None)
+    if value is not None:
       setv(
           parent_object,
           ['distillationSpec', 'evaluationConfig'],
-          _EvaluationConfig_to_vertex(
-              getv(from_object, ['evaluation_config']), to_object, root_object
-          ),
+          _EvaluationConfig_to_vertex(value, to_object, root_object),
       )
 
-  if getv(from_object, ['labels']) is not None:
-    setv(parent_object, ['labels'], getv(from_object, ['labels']))
+  value = from_get('labels', None)
+  if value is not None:
+    setv(parent_object, ['labels'], value)
 
-  if getv(from_object, ['beta']) is not None:
+  value = from_get('beta', None)
+  if value is not None:
     setv(
         parent_object,
         ['preferenceOptimizationSpec', 'hyperParameters', 'beta'],
-        getv(from_object, ['beta']),
+        value,
     )
 
-  if getv(from_object, ['base_teacher_model']) is not None:
-    setv(
-        parent_object,
-        ['distillationSpec', 'baseTeacherModel'],
-        getv(from_object, ['base_teacher_model']),
-    )
+  value = from_get('base_teacher_model', None)
+  if value is not None:
+    setv(parent_object, ['distillationSpec', 'baseTeacherModel'], value)
 
-  if getv(from_object, ['tuned_teacher_model_source']) is not None:
-    setv(
-        parent_object,
-        ['distillationSpec', 'tunedTeacherModelSource'],
-        getv(from_object, ['tuned_teacher_model_source']),
-    )
+  value = from_get('tuned_teacher_model_source', None)
+  if value is not None:
+    setv(parent_object, ['distillationSpec', 'tunedTeacherModelSource'], value)
 
-  if getv(from_object, ['sft_loss_weight_multiplier']) is not None:
+  value = from_get('sft_loss_weight_multiplier', None)
+  if value is not None:
     setv(
         parent_object,
         ['distillationSpec', 'hyperParameters', 'sftLossWeightMultiplier'],
-        getv(from_object, ['sft_loss_weight_multiplier']),
+        value,
     )
 
-  if getv(from_object, ['output_uri']) is not None:
-    setv(parent_object, ['outputUri'], getv(from_object, ['output_uri']))
+  value = from_get('output_uri', None)
+  if value is not None:
+    setv(parent_object, ['outputUri'], value)
 
-  if getv(from_object, ['encryption_spec']) is not None:
-    setv(
-        parent_object,
-        ['encryptionSpec'],
-        getv(from_object, ['encryption_spec']),
-    )
+  value = from_get('encryption_spec', None)
+  if value is not None:
+    setv(parent_object, ['encryptionSpec'], value)
 
-  if getv(from_object, ['reward_config']) is not None:
+  value = from_get('reward_config', None)
+  if value is not None:
     setv(
         parent_object,
         ['reinforcementTuningSpec', 'singleRewardConfig'],
         _SingleReinforcementTuningRewardConfig_to_vertex(
-            getv(from_object, ['reward_config']), to_object, root_object
+            value, to_object, root_object
         ),
     )
 
-  if getv(from_object, ['composite_reward_config']) is not None:
+  value = from_get('composite_reward_config', None)
+  if value is not None:
     setv(
         parent_object,
         ['reinforcementTuningSpec', 'compositeRewardConfig'],
         _CompositeReinforcementTuningRewardConfig_to_vertex(
-            getv(from_object, ['composite_reward_config']),
-            to_object,
-            root_object,
+            value, to_object, root_object
         ),
     )
 
-  if getv(from_object, ['samples_per_prompt']) is not None:
+  value = from_get('samples_per_prompt', None)
+  if value is not None:
     setv(
         parent_object,
         ['reinforcementTuningSpec', 'hyperParameters', 'samplesPerPrompt'],
-        getv(from_object, ['samples_per_prompt']),
+        value,
     )
 
-  if getv(from_object, ['evaluate_interval']) is not None:
+  value = from_get('evaluate_interval', None)
+  if value is not None:
     setv(
         parent_object,
         ['reinforcementTuningSpec', 'hyperParameters', 'evaluateInterval'],
-        getv(from_object, ['evaluate_interval']),
+        value,
     )
 
-  if getv(from_object, ['checkpoint_interval']) is not None:
+  value = from_get('checkpoint_interval', None)
+  if value is not None:
     setv(
         parent_object,
         ['reinforcementTuningSpec', 'hyperParameters', 'checkpointInterval'],
-        getv(from_object, ['checkpoint_interval']),
+        value,
     )
 
-  if getv(from_object, ['max_output_tokens']) is not None:
+  value = from_get('max_output_tokens', None)
+  if value is not None:
     setv(
         parent_object,
         ['reinforcementTuningSpec', 'hyperParameters', 'maxOutputTokens'],
-        getv(from_object, ['max_output_tokens']),
+        value,
     )
 
-  if getv(from_object, ['thinking_level']) is not None:
+  value = from_get('thinking_level', None)
+  if value is not None:
     setv(
         parent_object,
         ['reinforcementTuningSpec', 'hyperParameters', 'thinkingLevel'],
-        getv(from_object, ['thinking_level']),
+        value,
     )
 
-  if getv(from_object, ['validation_dataset_uri']) is not None:
+  value = from_get('validation_dataset_uri', None)
+  if value is not None:
     setv(
         parent_object,
         ['reinforcementTuningSpec', 'validationDatasetUri'],
-        getv(from_object, ['validation_dataset_uri']),
+        value,
     )
 
   return to_object
@@ -832,21 +847,22 @@ def _CreateTuningJobParametersPrivate_to_mldev(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['base_model']) is not None:
-    setv(to_object, ['baseModel'], getv(from_object, ['base_model']))
+  from_get = _field_getter(from_object)
+  value = from_get('base_model', None)
+  if value is not None:
+    setv(to_object, ['baseModel'], value)
 
-  if getv(from_object, ['pre_tuned_model']) is not None:
-    setv(to_object, ['preTunedModel'], getv(from_object, ['pre_tuned_model']))
+  value = from_get('pre_tuned_model', None)
+  if value is not None:
+    setv(to_object, ['preTunedModel'], value)
 
-  if getv(from_object, ['training_dataset']) is not None:
-    _TuningDataset_to_mldev(
-        getv(from_object, ['training_dataset']), to_object, root_object
-    )
+  value = from_get('training_dataset', None)
+  if value is not None:
+    _TuningDataset_to_mldev(value, to_object, root_object)
 
-  if getv(from_object, ['config']) is not None:
-    _CreateTuningJobConfig_to_mldev(
-        getv(from_object, ['config']), to_object, root_object
-    )
+  value = from_get('config', None)
+  if value is not None:
+    _CreateTuningJobConfig_to_mldev(value, to_object, root_object)
 
   return to_object
 
@@ -857,21 +873,22 @@ def _CreateTuningJobParametersPrivate_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['base_model']) is not None:
-    setv(to_object, ['baseModel'], getv(from_object, ['base_model']))
+  from_get = _field_getter(from_object)
+  value = from_get('base_model', None)
+  if value is not None:
+    setv(to_object, ['baseModel'], value)
 
-  if getv(from_object, ['pre_tuned_model']) is not None:
-    setv(to_object, ['preTunedModel'], getv(from_object, ['pre_tuned_model']))
+  value = from_get('pre_tuned_model', None)
+  if value is not None:
+    setv(to_object, ['preTunedModel'], value)
 
-  if getv(from_object, ['training_dataset']) is not None:
-    _TuningDataset_to_vertex(
-        getv(from_object, ['training_dataset']), to_object, root_object
-    )
+  value = from_get('training_dataset', None)
+  if value is not None:
+    _TuningDataset_to_vertex(value, to_object, root_object)
 
-  if getv(from_object, ['config']) is not None:
-    _CreateTuningJobConfig_to_vertex(
-        getv(from_object, ['config']), to_object, root_object
-    )
+  value = from_get('config', None)
+  if value is not None:
+    _CreateTuningJobConfig_to_vertex(value, to_object, root_object)
 
   return to_object
 
@@ -882,33 +899,34 @@ def _DistillationHyperParameters_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['adapterSize']) is not None:
-    setv(to_object, ['adapter_size'], getv(from_object, ['adapterSize']))
+  from_get = _field_getter(from_object)
+  value = from_get('adapterSize', None)
+  if value is not None:
+    setv(to_object, ['adapter_size'], value)
 
-  if getv(from_object, ['epochCount']) is not None:
-    setv(to_object, ['epoch_count'], getv(from_object, ['epochCount']))
+  value = from_get('epochCount', None)
+  if value is not None:
+    setv(to_object, ['epoch_count'], value)
 
-  if getv(from_object, ['learningRateMultiplier']) is not None:
-    setv(
-        to_object,
-        ['learning_rate_multiplier'],
-        getv(from_object, ['learningRateMultiplier']),
-    )
+  value = from_get('learningRateMultiplier', None)
+  if value is not None:
+    setv(to_object, ['learning_rate_multiplier'], value)
 
-  if getv(from_object, ['generationConfig']) is not None:
+  value = from_get('generationConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['generation_config'],
-        _GenerationConfig_from_vertex(
-            getv(from_object, ['generationConfig']), to_object, root_object
-        ),
+        _GenerationConfig_from_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['learningRate']) is not None:
-    setv(to_object, ['learning_rate'], getv(from_object, ['learningRate']))
+  value = from_get('learningRate', None)
+  if value is not None:
+    setv(to_object, ['learning_rate'], value)
 
-  if getv(from_object, ['batchSize']) is not None:
-    setv(to_object, ['batch_size'], getv(from_object, ['batchSize']))
+  value = from_get('batchSize', None)
+  if value is not None:
+    setv(to_object, ['batch_size'], value)
 
   return to_object
 
@@ -919,41 +937,29 @@ def _DistillationSamplingSpec_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['baseTeacherModel']) is not None:
-    setv(
-        to_object,
-        ['base_teacher_model'],
-        getv(from_object, ['baseTeacherModel']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('baseTeacherModel', None)
+  if value is not None:
+    setv(to_object, ['base_teacher_model'], value)
 
-  if getv(from_object, ['tunedTeacherModelSource']) is not None:
-    setv(
-        to_object,
-        ['tuned_teacher_model_source'],
-        getv(from_object, ['tunedTeacherModelSource']),
-    )
+  value = from_get('tunedTeacherModelSource', None)
+  if value is not None:
+    setv(to_object, ['tuned_teacher_model_source'], value)
 
-  if getv(from_object, ['validationDatasetUri']) is not None:
-    setv(
-        to_object,
-        ['validation_dataset_uri'],
-        getv(from_object, ['validationDatasetUri']),
-    )
+  value = from_get('validationDatasetUri', None)
+  if value is not None:
+    setv(to_object, ['validation_dataset_uri'], value)
 
-  if getv(from_object, ['promptDatasetUri']) is not None:
-    setv(
-        to_object,
-        ['prompt_dataset_uri'],
-        getv(from_object, ['promptDatasetUri']),
-    )
+  value = from_get('promptDatasetUri', None)
+  if value is not None:
+    setv(to_object, ['prompt_dataset_uri'], value)
 
-  if getv(from_object, ['hyperparameters']) is not None:
+  value = from_get('hyperparameters', None)
+  if value is not None:
     setv(
         to_object,
         ['hyperparameters'],
-        _DistillationHyperParameters_from_vertex(
-            getv(from_object, ['hyperparameters']), to_object, root_object
-        ),
+        _DistillationHyperParameters_from_vertex(value, to_object, root_object),
     )
 
   return to_object
@@ -965,62 +971,46 @@ def _DistillationSpec_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['promptDatasetUri']) is not None:
-    setv(
-        to_object,
-        ['prompt_dataset_uri'],
-        getv(from_object, ['promptDatasetUri']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('promptDatasetUri', None)
+  if value is not None:
+    setv(to_object, ['prompt_dataset_uri'], value)
 
-  if getv(from_object, ['baseTeacherModel']) is not None:
-    setv(
-        to_object,
-        ['base_teacher_model'],
-        getv(from_object, ['baseTeacherModel']),
-    )
+  value = from_get('baseTeacherModel', None)
+  if value is not None:
+    setv(to_object, ['base_teacher_model'], value)
 
-  if getv(from_object, ['hyperParameters']) is not None:
+  value = from_get('hyperParameters', None)
+  if value is not None:
     setv(
         to_object,
         ['hyper_parameters'],
-        _DistillationHyperParameters_from_vertex(
-            getv(from_object, ['hyperParameters']), to_object, root_object
-        ),
+        _DistillationHyperParameters_from_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['pipelineRootDirectory']) is not None:
-    setv(
-        to_object,
-        ['pipeline_root_directory'],
-        getv(from_object, ['pipelineRootDirectory']),
-    )
+  value = from_get('pipelineRootDirectory', None)
+  if value is not None:
+    setv(to_object, ['pipeline_root_directory'], value)
 
-  if getv(from_object, ['studentModel']) is not None:
-    setv(to_object, ['student_model'], getv(from_object, ['studentModel']))
+  value = from_get('studentModel', None)
+  if value is not None:
+    setv(to_object, ['student_model'], value)
 
-  if getv(from_object, ['trainingDatasetUri']) is not None:
-    setv(
-        to_object,
-        ['training_dataset_uri'],
-        getv(from_object, ['trainingDatasetUri']),
-    )
+  value = from_get('trainingDatasetUri', None)
+  if value is not None:
+    setv(to_object, ['training_dataset_uri'], value)
 
-  if getv(from_object, ['tunedTeacherModelSource']) is not None:
-    setv(
-        to_object,
-        ['tuned_teacher_model_source'],
-        getv(from_object, ['tunedTeacherModelSource']),
-    )
+  value = from_get('tunedTeacherModelSource', None)
+  if value is not None:
+    setv(to_object, ['tuned_teacher_model_source'], value)
 
-  if getv(from_object, ['validationDatasetUri']) is not None:
-    setv(
-        to_object,
-        ['validation_dataset_uri'],
-        getv(from_object, ['validationDatasetUri']),
-    )
+  value = from_get('validationDatasetUri', None)
+  if value is not None:
+    setv(to_object, ['validation_dataset_uri'], value)
 
-  if getv(from_object, ['tuningMode']) is not None:
-    setv(to_object, ['tuning_mode'], getv(from_object, ['tuningMode']))
+  value = from_get('tuningMode', None)
+  if value is not None:
+    setv(to_object, ['tuning_mode'], value)
 
   return to_object
 
@@ -1031,30 +1021,29 @@ def _EvaluationConfig_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['metrics']) is not None:
-    setv(to_object, ['metrics'], t.t_metrics(getv(from_object, ['metrics'])))
+  from_get = _field_getter(from_object)
+  value = from_get('metrics', None)
+  if value is not None:
+    setv(to_object, ['metrics'], t.t_metrics(value))
 
-  if getv(from_object, ['outputConfig']) is not None:
-    setv(to_object, ['output_config'], getv(from_object, ['outputConfig']))
+  value = from_get('outputConfig', None)
+  if value is not None:
+    setv(to_object, ['output_config'], value)
 
-  if getv(from_object, ['autoraterConfig']) is not None:
+  value = from_get('autoraterConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['autorater_config'],
-        _AutoraterConfig_from_vertex(
-            getv(from_object, ['autoraterConfig']), to_object, root_object
-        ),
+        _AutoraterConfig_from_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['inferenceGenerationConfig']) is not None:
+  value = from_get('inferenceGenerationConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['inference_generation_config'],
-        _GenerationConfig_from_vertex(
-            getv(from_object, ['inferenceGenerationConfig']),
-            to_object,
-            root_object,
-        ),
+        _GenerationConfig_from_vertex(value, to_object, root_object),
     )
 
   return to_object
@@ -1066,30 +1055,29 @@ def _EvaluationConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['metrics']) is not None:
-    setv(to_object, ['metrics'], t.t_metrics(getv(from_object, ['metrics'])))
+  from_get = _field_getter(from_object)
+  value = from_get('metrics', None)
+  if value is not None:
+    setv(to_object, ['metrics'], t.t_metrics(value))
 
-  if getv(from_object, ['output_config']) is not None:
-    setv(to_object, ['outputConfig'], getv(from_object, ['output_config']))
+  value = from_get('output_config', None)
+  if value is not None:
+    setv(to_object, ['outputConfig'], value)
 
-  if getv(from_object, ['autorater_config']) is not None:
+  value = from_get('autorater_config', None)
+  if value is not None:
     setv(
         to_object,
         ['autoraterConfig'],
-        _AutoraterConfig_to_vertex(
-            getv(from_object, ['autorater_config']), to_object, root_object
-        ),
+        _AutoraterConfig_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['inference_generation_config']) is not None:
+  value = from_get('inference_generation_config', None)
+  if value is not None:
     setv(
         to_object,
         ['inferenceGenerationConfig'],
-        _GenerationConfig_to_vertex(
-            getv(from_object, ['inference_generation_config']),
-            to_object,
-            root_object,
-        ),
+        _GenerationConfig_to_vertex(value, to_object, root_object),
     )
 
   return to_object
@@ -1101,128 +1089,110 @@ def _GenerationConfig_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['modelConfig']) is not None:
-    setv(
-        to_object,
-        ['model_selection_config'],
-        getv(from_object, ['modelConfig']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('modelConfig', None)
+  if value is not None:
+    setv(to_object, ['model_selection_config'], value)
 
-  if getv(from_object, ['responseJsonSchema']) is not None:
-    setv(
-        to_object,
-        ['response_json_schema'],
-        t.t_json_schema(getv(from_object, ['responseJsonSchema'])),
-    )
+  value = from_get('responseJsonSchema', None)
+  if value is not None:
+    setv(to_object, ['response_json_schema'], t.t_json_schema(value))
 
-  if getv(from_object, ['audioTimestamp']) is not None:
-    setv(to_object, ['audio_timestamp'], getv(from_object, ['audioTimestamp']))
+  value = from_get('audioTimestamp', None)
+  if value is not None:
+    setv(to_object, ['audio_timestamp'], value)
 
-  if getv(from_object, ['candidateCount']) is not None:
-    setv(to_object, ['candidate_count'], getv(from_object, ['candidateCount']))
+  value = from_get('candidateCount', None)
+  if value is not None:
+    setv(to_object, ['candidate_count'], value)
 
-  if getv(from_object, ['enableAffectiveDialog']) is not None:
-    setv(
-        to_object,
-        ['enable_affective_dialog'],
-        getv(from_object, ['enableAffectiveDialog']),
-    )
+  value = from_get('enableAffectiveDialog', None)
+  if value is not None:
+    setv(to_object, ['enable_affective_dialog'], value)
 
-  if getv(from_object, ['frequencyPenalty']) is not None:
-    setv(
-        to_object,
-        ['frequency_penalty'],
-        getv(from_object, ['frequencyPenalty']),
-    )
+  value = from_get('frequencyPenalty', None)
+  if value is not None:
+    setv(to_object, ['frequency_penalty'], value)
 
-  if getv(from_object, ['logprobs']) is not None:
-    setv(to_object, ['logprobs'], getv(from_object, ['logprobs']))
+  value = from_get('logprobs', None)
+  if value is not None:
+    setv(to_object, ['logprobs'], value)
 
-  if getv(from_object, ['maxOutputTokens']) is not None:
-    setv(
-        to_object, ['max_output_tokens'], getv(from_object, ['maxOutputTokens'])
-    )
+  value = from_get('maxOutputTokens', None)
+  if value is not None:
+    setv(to_object, ['max_output_tokens'], value)
 
-  if getv(from_object, ['mediaResolution']) is not None:
-    setv(
-        to_object, ['media_resolution'], getv(from_object, ['mediaResolution'])
-    )
+  value = from_get('mediaResolution', None)
+  if value is not None:
+    setv(to_object, ['media_resolution'], value)
 
-  if getv(from_object, ['presencePenalty']) is not None:
-    setv(
-        to_object, ['presence_penalty'], getv(from_object, ['presencePenalty'])
-    )
+  value = from_get('presencePenalty', None)
+  if value is not None:
+    setv(to_object, ['presence_penalty'], value)
 
-  if getv(from_object, ['responseLogprobs']) is not None:
-    setv(
-        to_object,
-        ['response_logprobs'],
-        getv(from_object, ['responseLogprobs']),
-    )
+  value = from_get('responseLogprobs', None)
+  if value is not None:
+    setv(to_object, ['response_logprobs'], value)
 
-  if getv(from_object, ['responseMimeType']) is not None:
-    setv(
-        to_object,
-        ['response_mime_type'],
-        getv(from_object, ['responseMimeType']),
-    )
+  value = from_get('responseMimeType', None)
+  if value is not None:
+    setv(to_object, ['response_mime_type'], value)
 
-  if getv(from_object, ['responseModalities']) is not None:
-    setv(
-        to_object,
-        ['response_modalities'],
-        getv(from_object, ['responseModalities']),
-    )
+  value = from_get('responseModalities', None)
+  if value is not None:
+    setv(to_object, ['response_modalities'], value)
 
-  if getv(from_object, ['responseSchema']) is not None:
-    setv(to_object, ['response_schema'], getv(from_object, ['responseSchema']))
+  value = from_get('responseSchema', None)
+  if value is not None:
+    setv(to_object, ['response_schema'], value)
 
-  if getv(from_object, ['routingConfig']) is not None:
-    setv(to_object, ['routing_config'], getv(from_object, ['routingConfig']))
+  value = from_get('routingConfig', None)
+  if value is not None:
+    setv(to_object, ['routing_config'], value)
 
-  if getv(from_object, ['seed']) is not None:
-    setv(to_object, ['seed'], getv(from_object, ['seed']))
+  value = from_get('seed', None)
+  if value is not None:
+    setv(to_object, ['seed'], value)
 
-  if getv(from_object, ['speechConfig']) is not None:
-    setv(to_object, ['speech_config'], getv(from_object, ['speechConfig']))
+  value = from_get('speechConfig', None)
+  if value is not None:
+    setv(to_object, ['speech_config'], value)
 
-  if getv(from_object, ['stopSequences']) is not None:
-    setv(to_object, ['stop_sequences'], getv(from_object, ['stopSequences']))
+  value = from_get('stopSequences', None)
+  if value is not None:
+    setv(to_object, ['stop_sequences'], value)
 
-  if getv(from_object, ['temperature']) is not None:
-    setv(to_object, ['temperature'], getv(from_object, ['temperature']))
+  value = from_get('temperature', None)
+  if value is not None:
+    setv(to_object, ['temperature'], value)
 
-  if getv(from_object, ['thinkingConfig']) is not None:
-    setv(to_object, ['thinking_config'], getv(from_object, ['thinkingConfig']))
+  value = from_get('thinkingConfig', None)
+  if value is not None:
+    setv(to_object, ['thinking_config'], value)
 
-  if getv(from_object, ['topK']) is not None:
-    setv(to_object, ['top_k'], getv(from_object, ['topK']))
+  value = from_get('topK', None)
+  if value is not None:
+    setv(to_object, ['top_k'], value)
 
-  if getv(from_object, ['topP']) is not None:
-    setv(to_object, ['top_p'], getv(from_object, ['topP']))
+  value = from_get('topP', None)
+  if value is not None:
+    setv(to_object, ['top_p'], value)
 
-  if getv(from_object, ['responseFormat']) is not None:
-    setv(
-        to_object,
-        ['response_format'],
-        [item for item in getv(from_object, ['responseFormat'])],
-    )
+  value = from_get('responseFormat', None)
+  if value is not None:
+    setv(to_object, ['response_format'], [item for item in value])
 
-  if getv(from_object, ['translationConfig']) is not None:
+  value = from_get('translationConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['translation_config'],
-        _TranslationConfig_from_vertex(
-            getv(from_object, ['translationConfig']), to_object, root_object
-        ),
+        _TranslationConfig_from_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['audioTranscriptionConfig']) is not None:
-    setv(
-        to_object,
-        ['audio_transcription_config'],
-        getv(from_object, ['audioTranscriptionConfig']),
-    )
+  value = from_get('audioTranscriptionConfig', None)
+  if value is not None:
+    setv(to_object, ['audio_transcription_config'], value)
 
   return to_object
 
@@ -1233,140 +1203,120 @@ def _GenerationConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['model_selection_config']) is not None:
-    setv(
-        to_object,
-        ['modelConfig'],
-        getv(from_object, ['model_selection_config']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('model_selection_config', None)
+  if value is not None:
+    setv(to_object, ['modelConfig'], value)
 
-  if getv(from_object, ['response_json_schema']) is not None:
-    setv(
-        to_object,
-        ['responseJsonSchema'],
-        t.t_json_schema(getv(from_object, ['response_json_schema'])),
-    )
+  value = from_get('response_json_schema', None)
+  if value is not None:
+    setv(to_object, ['responseJsonSchema'], t.t_json_schema(value))
 
-  if getv(from_object, ['audio_timestamp']) is not None:
-    setv(to_object, ['audioTimestamp'], getv(from_object, ['audio_timestamp']))
+  value = from_get('audio_timestamp', None)
+  if value is not None:
+    setv(to_object, ['audioTimestamp'], value)
 
-  if getv(from_object, ['candidate_count']) is not None:
-    setv(to_object, ['candidateCount'], getv(from_object, ['candidate_count']))
+  value = from_get('candidate_count', None)
+  if value is not None:
+    setv(to_object, ['candidateCount'], value)
 
-  if getv(from_object, ['enable_affective_dialog']) is not None:
-    setv(
-        to_object,
-        ['enableAffectiveDialog'],
-        getv(from_object, ['enable_affective_dialog']),
-    )
+  value = from_get('enable_affective_dialog', None)
+  if value is not None:
+    setv(to_object, ['enableAffectiveDialog'], value)
 
-  if getv(from_object, ['frequency_penalty']) is not None:
-    setv(
-        to_object,
-        ['frequencyPenalty'],
-        getv(from_object, ['frequency_penalty']),
-    )
+  value = from_get('frequency_penalty', None)
+  if value is not None:
+    setv(to_object, ['frequencyPenalty'], value)
 
-  if getv(from_object, ['logprobs']) is not None:
-    setv(to_object, ['logprobs'], getv(from_object, ['logprobs']))
+  value = from_get('logprobs', None)
+  if value is not None:
+    setv(to_object, ['logprobs'], value)
 
-  if getv(from_object, ['max_output_tokens']) is not None:
-    setv(
-        to_object, ['maxOutputTokens'], getv(from_object, ['max_output_tokens'])
-    )
+  value = from_get('max_output_tokens', None)
+  if value is not None:
+    setv(to_object, ['maxOutputTokens'], value)
 
-  if getv(from_object, ['media_resolution']) is not None:
-    setv(
-        to_object, ['mediaResolution'], getv(from_object, ['media_resolution'])
-    )
+  value = from_get('media_resolution', None)
+  if value is not None:
+    setv(to_object, ['mediaResolution'], value)
 
-  if getv(from_object, ['presence_penalty']) is not None:
-    setv(
-        to_object, ['presencePenalty'], getv(from_object, ['presence_penalty'])
-    )
+  value = from_get('presence_penalty', None)
+  if value is not None:
+    setv(to_object, ['presencePenalty'], value)
 
-  if getv(from_object, ['response_logprobs']) is not None:
-    setv(
-        to_object,
-        ['responseLogprobs'],
-        getv(from_object, ['response_logprobs']),
-    )
+  value = from_get('response_logprobs', None)
+  if value is not None:
+    setv(to_object, ['responseLogprobs'], value)
 
-  if getv(from_object, ['response_mime_type']) is not None:
-    setv(
-        to_object,
-        ['responseMimeType'],
-        getv(from_object, ['response_mime_type']),
-    )
+  value = from_get('response_mime_type', None)
+  if value is not None:
+    setv(to_object, ['responseMimeType'], value)
 
-  if getv(from_object, ['response_modalities']) is not None:
-    setv(
-        to_object,
-        ['responseModalities'],
-        getv(from_object, ['response_modalities']),
-    )
+  value = from_get('response_modalities', None)
+  if value is not None:
+    setv(to_object, ['responseModalities'], value)
 
-  if getv(from_object, ['response_schema']) is not None:
-    setv(to_object, ['responseSchema'], getv(from_object, ['response_schema']))
+  value = from_get('response_schema', None)
+  if value is not None:
+    setv(to_object, ['responseSchema'], value)
 
-  if getv(from_object, ['routing_config']) is not None:
-    setv(to_object, ['routingConfig'], getv(from_object, ['routing_config']))
+  value = from_get('routing_config', None)
+  if value is not None:
+    setv(to_object, ['routingConfig'], value)
 
-  if getv(from_object, ['seed']) is not None:
-    setv(to_object, ['seed'], getv(from_object, ['seed']))
+  value = from_get('seed', None)
+  if value is not None:
+    setv(to_object, ['seed'], value)
 
-  if getv(from_object, ['speech_config']) is not None:
+  value = from_get('speech_config', None)
+  if value is not None:
     setv(
         to_object,
         ['speechConfig'],
-        _SpeechConfig_to_vertex(
-            getv(from_object, ['speech_config']), to_object, root_object
-        ),
+        _SpeechConfig_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['stop_sequences']) is not None:
-    setv(to_object, ['stopSequences'], getv(from_object, ['stop_sequences']))
+  value = from_get('stop_sequences', None)
+  if value is not None:
+    setv(to_object, ['stopSequences'], value)
 
-  if getv(from_object, ['temperature']) is not None:
-    setv(to_object, ['temperature'], getv(from_object, ['temperature']))
+  value = from_get('temperature', None)
+  if value is not None:
+    setv(to_object, ['temperature'], value)
 
-  if getv(from_object, ['thinking_config']) is not None:
-    setv(to_object, ['thinkingConfig'], getv(from_object, ['thinking_config']))
+  value = from_get('thinking_config', None)
+  if value is not None:
+    setv(to_object, ['thinkingConfig'], value)
 
-  if getv(from_object, ['top_k']) is not None:
-    setv(to_object, ['topK'], getv(from_object, ['top_k']))
+  value = from_get('top_k', None)
+  if value is not None:
+    setv(to_object, ['topK'], value)
 
-  if getv(from_object, ['top_p']) is not None:
-    setv(to_object, ['topP'], getv(from_object, ['top_p']))
+  value = from_get('top_p', None)
+  if value is not None:
+    setv(to_object, ['topP'], value)
 
-  if getv(from_object, ['enable_enhanced_civic_answers']) is not None:
+  if from_get('enable_enhanced_civic_answers', None) is not None:
     raise ValueError(
         'enable_enhanced_civic_answers parameter is only supported in Gemini'
         ' Developer API mode, not in Gemini Enterprise Agent Platform mode.'
     )
 
-  if getv(from_object, ['response_format']) is not None:
-    setv(
-        to_object,
-        ['responseFormat'],
-        [item for item in getv(from_object, ['response_format'])],
-    )
+  value = from_get('response_format', None)
+  if value is not None:
+    setv(to_object, ['responseFormat'], [item for item in value])
 
-  if getv(from_object, ['translation_config']) is not None:
+  value = from_get('translation_config', None)
+  if value is not None:
     setv(
         to_object,
         ['translationConfig'],
-        _TranslationConfig_to_vertex(
-            getv(from_object, ['translation_config']), to_object, root_object
-        ),
+        _TranslationConfig_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['audio_transcription_config']) is not None:
-    setv(
-        to_object,
-        ['audioTranscriptionConfig'],
-        getv(from_object, ['audio_transcription_config']),
-    )
+  value = from_get('audio_transcription_config', None)
+  if value is not None:
+    setv(to_object, ['audioTranscriptionConfig'], value)
 
   return to_object
 
@@ -1377,8 +1327,10 @@ def _GetTuningJobParameters_to_mldev(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['_url', 'name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], value)
 
   return to_object
 
@@ -1389,8 +1341,10 @@ def _GetTuningJobParameters_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['_url', 'name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], value)
 
   return to_object
 
@@ -1401,21 +1355,19 @@ def _ListTuningJobsConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['page_size']) is not None:
-    setv(
-        parent_object, ['_query', 'pageSize'], getv(from_object, ['page_size'])
-    )
+  value = from_get('page_size', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageSize'], value)
 
-  if getv(from_object, ['page_token']) is not None:
-    setv(
-        parent_object,
-        ['_query', 'pageToken'],
-        getv(from_object, ['page_token']),
-    )
+  value = from_get('page_token', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageToken'], value)
 
-  if getv(from_object, ['filter']) is not None:
-    setv(parent_object, ['_query', 'filter'], getv(from_object, ['filter']))
+  value = from_get('filter', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'filter'], value)
 
   return to_object
 
@@ -1426,10 +1378,10 @@ def _ListTuningJobsParameters_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['config']) is not None:
-    _ListTuningJobsConfig_to_vertex(
-        getv(from_object, ['config']), to_object, root_object
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('config', None)
+  if value is not None:
+    _ListTuningJobsConfig_to_vertex(value, to_object, root_object)
 
   return to_object
 
@@ -1440,21 +1392,23 @@ def _ListTuningJobsResponse_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['nextPageToken']) is not None:
-    setv(to_object, ['next_page_token'], getv(from_object, ['nextPageToken']))
+  value = from_get('nextPageToken', None)
+  if value is not None:
+    setv(to_object, ['next_page_token'], value)
 
-  if getv(from_object, ['tuningJobs']) is not None:
+  value = from_get('tuningJobs', None)
+  if value is not None:
     setv(
         to_object,
         ['tuning_jobs'],
         [
             _TuningJob_from_vertex(item, to_object, root_object)
-            for item in getv(from_object, ['tuningJobs'])
+            for item in value
         ],
     )
 
@@ -1467,13 +1421,14 @@ def _McpServer_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
+  from_get = _field_getter(from_object)
+  if from_get('name', None) is not None:
     raise ValueError(
         'name parameter is only supported in Gemini Developer API mode, not in'
         ' Gemini Enterprise Agent Platform mode.'
     )
 
-  if getv(from_object, ['streamable_http_transport']) is not None:
+  if from_get('streamable_http_transport', None) is not None:
     raise ValueError(
         'streamable_http_transport parameter is only supported in Gemini'
         ' Developer API mode, not in Gemini Enterprise Agent Platform mode.'
@@ -1488,13 +1443,15 @@ def _MultiSpeakerVoiceConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['speaker_voice_configs']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('speaker_voice_configs', None)
+  if value is not None:
     setv(
         to_object,
         ['speakerVoiceConfigs'],
         [
             _SpeakerVoiceConfig_to_vertex(item, to_object, root_object)
-            for item in getv(from_object, ['speaker_voice_configs'])
+            for item in value
         ],
     )
 
@@ -1507,111 +1464,100 @@ def _Part_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['media_resolution']) is not None:
-    setv(
-        to_object, ['mediaResolution'], getv(from_object, ['media_resolution'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('media_resolution', None)
+  if value is not None:
+    setv(to_object, ['mediaResolution'], value)
 
-  if getv(from_object, ['code_execution_result']) is not None:
-    setv(
-        to_object,
-        ['codeExecutionResult'],
-        getv(from_object, ['code_execution_result']),
-    )
+  value = from_get('code_execution_result', None)
+  if value is not None:
+    setv(to_object, ['codeExecutionResult'], value)
 
-  if getv(from_object, ['executable_code']) is not None:
-    setv(to_object, ['executableCode'], getv(from_object, ['executable_code']))
+  value = from_get('executable_code', None)
+  if value is not None:
+    setv(to_object, ['executableCode'], value)
 
-  if getv(from_object, ['file_data']) is not None:
-    setv(to_object, ['fileData'], getv(from_object, ['file_data']))
+  value = from_get('file_data', None)
+  if value is not None:
+    setv(to_object, ['fileData'], value)
 
-  if getv(from_object, ['function_call']) is not None:
-    setv(to_object, ['functionCall'], getv(from_object, ['function_call']))
+  value = from_get('function_call', None)
+  if value is not None:
+    setv(to_object, ['functionCall'], value)
 
-  if getv(from_object, ['function_response']) is not None:
-    setv(
-        to_object,
-        ['functionResponse'],
-        getv(from_object, ['function_response']),
-    )
+  value = from_get('function_response', None)
+  if value is not None:
+    setv(to_object, ['functionResponse'], value)
 
-  if getv(from_object, ['inline_data']) is not None:
-    setv(to_object, ['inlineData'], getv(from_object, ['inline_data']))
+  value = from_get('inline_data', None)
+  if value is not None:
+    setv(to_object, ['inlineData'], value)
 
-  if getv(from_object, ['text']) is not None:
-    setv(to_object, ['text'], getv(from_object, ['text']))
+  value = from_get('text', None)
+  if value is not None:
+    setv(to_object, ['text'], value)
 
-  if getv(from_object, ['thought']) is not None:
-    setv(to_object, ['thought'], getv(from_object, ['thought']))
+  value = from_get('thought', None)
+  if value is not None:
+    setv(to_object, ['thought'], value)
 
-  if getv(from_object, ['thought_signature']) is not None:
-    setv(
-        to_object,
-        ['thoughtSignature'],
-        getv(from_object, ['thought_signature']),
-    )
+  value = from_get('thought_signature', None)
+  if value is not None:
+    setv(to_object, ['thoughtSignature'], value)
 
-  if getv(from_object, ['video_metadata']) is not None:
-    setv(to_object, ['videoMetadata'], getv(from_object, ['video_metadata']))
+  value = from_get('video_metadata', None)
+  if value is not None:
+    setv(to_object, ['videoMetadata'], value)
 
-  if getv(from_object, ['tool_call']) is not None:
+  value = from_get('tool_call', None)
+  if value is not None:
     setv(
         to_object,
         ['toolCall'],
-        _ToolCall_to_vertex(
-            getv(from_object, ['tool_call']), to_object, root_object
-        ),
+        _ToolCall_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['tool_response']) is not None:
+  value = from_get('tool_response', None)
+  if value is not None:
     setv(
         to_object,
         ['toolResponse'],
-        _ToolResponse_to_vertex(
-            getv(from_object, ['tool_response']), to_object, root_object
-        ),
+        _ToolResponse_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['part_metadata']) is not None:
+  if from_get('part_metadata', None) is not None:
     raise ValueError(
         'part_metadata parameter is only supported in Gemini Developer API'
         ' mode, not in Gemini Enterprise Agent Platform mode.'
     )
 
-  if getv(from_object, ['audio_transcription']) is not None:
-    setv(
-        to_object,
-        ['audioTranscription'],
-        getv(from_object, ['audio_transcription']),
-    )
+  value = from_get('audio_transcription', None)
+  if value is not None:
+    setv(to_object, ['audioTranscription'], value)
 
-  if getv(from_object, ['media_processing']) is not None:
-    setv(
-        to_object, ['mediaProcessing'], getv(from_object, ['media_processing'])
-    )
+  value = from_get('media_processing', None)
+  if value is not None:
+    setv(to_object, ['mediaProcessing'], value)
 
-  if getv(from_object, ['speech_metadata']) is not None:
-    setv(to_object, ['speechMetadata'], getv(from_object, ['speech_metadata']))
+  value = from_get('speech_metadata', None)
+  if value is not None:
+    setv(to_object, ['speechMetadata'], value)
 
-  if getv(from_object, ['document_metadata']) is not None:
-    setv(
-        to_object,
-        ['documentMetadata'],
-        getv(from_object, ['document_metadata']),
-    )
+  value = from_get('document_metadata', None)
+  if value is not None:
+    setv(to_object, ['documentMetadata'], value)
 
-  if getv(from_object, ['spreadsheet_metadata']) is not None:
-    setv(
-        to_object,
-        ['spreadsheetMetadata'],
-        getv(from_object, ['spreadsheet_metadata']),
-    )
+  value = from_get('spreadsheet_metadata', None)
+  if value is not None:
+    setv(to_object, ['spreadsheetMetadata'], value)
 
-  if getv(from_object, ['audio_metadata']) is not None:
-    setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
+  value = from_get('audio_metadata', None)
+  if value is not None:
+    setv(to_object, ['audioMetadata'], value)
 
-  if getv(from_object, ['image_metadata']) is not None:
-    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
+  value = from_get('image_metadata', None)
+  if value is not None:
+    setv(to_object, ['imageMetadata'], value)
 
   return to_object
 
@@ -1622,40 +1568,30 @@ def _ReinforcementTuningAutoraterScorer_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['autoraterConfig']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('autoraterConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['autorater_config'],
-        _AutoraterConfig_from_vertex(
-            getv(from_object, ['autoraterConfig']), to_object, root_object
-        ),
+        _AutoraterConfig_from_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['autoraterPrompt']) is not None:
-    setv(
-        to_object, ['autorater_prompt'], getv(from_object, ['autoraterPrompt'])
-    )
+  value = from_get('autoraterPrompt', None)
+  if value is not None:
+    setv(to_object, ['autorater_prompt'], value)
 
-  if getv(from_object, ['autoraterResponseParseConfig']) is not None:
-    setv(
-        to_object,
-        ['autorater_response_parse_config'],
-        getv(from_object, ['autoraterResponseParseConfig']),
-    )
+  value = from_get('autoraterResponseParseConfig', None)
+  if value is not None:
+    setv(to_object, ['autorater_response_parse_config'], value)
 
-  if getv(from_object, ['parsedResponseConversionScorer']) is not None:
-    setv(
-        to_object,
-        ['parsed_response_conversion_scorer'],
-        getv(from_object, ['parsedResponseConversionScorer']),
-    )
+  value = from_get('parsedResponseConversionScorer', None)
+  if value is not None:
+    setv(to_object, ['parsed_response_conversion_scorer'], value)
 
-  if getv(from_object, ['exactMatchScorer']) is not None:
-    setv(
-        to_object,
-        ['exact_match_scorer'],
-        getv(from_object, ['exactMatchScorer']),
-    )
+  value = from_get('exactMatchScorer', None)
+  if value is not None:
+    setv(to_object, ['exact_match_scorer'], value)
 
   return to_object
 
@@ -1666,40 +1602,30 @@ def _ReinforcementTuningAutoraterScorer_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['autorater_config']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('autorater_config', None)
+  if value is not None:
     setv(
         to_object,
         ['autoraterConfig'],
-        _AutoraterConfig_to_vertex(
-            getv(from_object, ['autorater_config']), to_object, root_object
-        ),
+        _AutoraterConfig_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['autorater_prompt']) is not None:
-    setv(
-        to_object, ['autoraterPrompt'], getv(from_object, ['autorater_prompt'])
-    )
+  value = from_get('autorater_prompt', None)
+  if value is not None:
+    setv(to_object, ['autoraterPrompt'], value)
 
-  if getv(from_object, ['autorater_response_parse_config']) is not None:
-    setv(
-        to_object,
-        ['autoraterResponseParseConfig'],
-        getv(from_object, ['autorater_response_parse_config']),
-    )
+  value = from_get('autorater_response_parse_config', None)
+  if value is not None:
+    setv(to_object, ['autoraterResponseParseConfig'], value)
 
-  if getv(from_object, ['parsed_response_conversion_scorer']) is not None:
-    setv(
-        to_object,
-        ['parsedResponseConversionScorer'],
-        getv(from_object, ['parsed_response_conversion_scorer']),
-    )
+  value = from_get('parsed_response_conversion_scorer', None)
+  if value is not None:
+    setv(to_object, ['parsedResponseConversionScorer'], value)
 
-  if getv(from_object, ['exact_match_scorer']) is not None:
-    setv(
-        to_object,
-        ['exactMatchScorer'],
-        getv(from_object, ['exact_match_scorer']),
-    )
+  value = from_get('exact_match_scorer', None)
+  if value is not None:
+    setv(to_object, ['exactMatchScorer'], value)
 
   return to_object
 
@@ -1710,36 +1636,33 @@ def _ReinforcementTuningExample_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['contents']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('contents', None)
+  if value is not None:
     setv(
         to_object,
         ['contents'],
-        [
-            _Content_to_vertex(item, to_object, root_object)
-            for item in getv(from_object, ['contents'])
-        ],
+        [_Content_to_vertex(item, to_object, root_object) for item in value],
     )
 
-  if getv(from_object, ['references']) is not None:
-    setv(to_object, ['references'], getv(from_object, ['references']))
+  value = from_get('references', None)
+  if value is not None:
+    setv(to_object, ['references'], value)
 
-  if getv(from_object, ['system_instruction']) is not None:
+  value = from_get('system_instruction', None)
+  if value is not None:
     setv(
         to_object,
         ['systemInstruction'],
-        _Content_to_vertex(
-            getv(from_object, ['system_instruction']), to_object, root_object
-        ),
+        _Content_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['tools']) is not None:
+  value = from_get('tools', None)
+  if value is not None:
     setv(
         to_object,
         ['tools'],
-        [
-            _Tool_to_vertex(item, to_object, root_object)
-            for item in getv(from_object, ['tools'])
-        ],
+        [_Tool_to_vertex(item, to_object, root_object) for item in value],
     )
 
   return to_object
@@ -1751,40 +1674,36 @@ def _ReinforcementTuningSpec_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['compositeRewardConfig']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('compositeRewardConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['composite_reward_config'],
         _CompositeReinforcementTuningRewardConfig_from_vertex(
-            getv(from_object, ['compositeRewardConfig']), to_object, root_object
+            value, to_object, root_object
         ),
     )
 
-  if getv(from_object, ['trainingDatasetUri']) is not None:
-    setv(
-        to_object,
-        ['training_dataset_uri'],
-        getv(from_object, ['trainingDatasetUri']),
-    )
+  value = from_get('trainingDatasetUri', None)
+  if value is not None:
+    setv(to_object, ['training_dataset_uri'], value)
 
-  if getv(from_object, ['validationDatasetUri']) is not None:
-    setv(
-        to_object,
-        ['validation_dataset_uri'],
-        getv(from_object, ['validationDatasetUri']),
-    )
+  value = from_get('validationDatasetUri', None)
+  if value is not None:
+    setv(to_object, ['validation_dataset_uri'], value)
 
-  if getv(from_object, ['hyperParameters']) is not None:
-    setv(
-        to_object, ['hyper_parameters'], getv(from_object, ['hyperParameters'])
-    )
+  value = from_get('hyperParameters', None)
+  if value is not None:
+    setv(to_object, ['hyper_parameters'], value)
 
-  if getv(from_object, ['singleRewardConfig']) is not None:
+  value = from_get('singleRewardConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['single_reward_config'],
         _SingleReinforcementTuningRewardConfig_from_vertex(
-            getv(from_object, ['singleRewardConfig']), to_object, root_object
+            value, to_object, root_object
         ),
     )
 
@@ -1797,23 +1716,22 @@ def _ReplicatedVoiceConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['mime_type']) is not None:
-    setv(to_object, ['mimeType'], getv(from_object, ['mime_type']))
+  from_get = _field_getter(from_object)
+  value = from_get('mime_type', None)
+  if value is not None:
+    setv(to_object, ['mimeType'], value)
 
-  if getv(from_object, ['voice_sample_audio']) is not None:
-    setv(
-        to_object,
-        ['voiceSampleAudio'],
-        getv(from_object, ['voice_sample_audio']),
-    )
+  value = from_get('voice_sample_audio', None)
+  if value is not None:
+    setv(to_object, ['voiceSampleAudio'], value)
 
-  if getv(from_object, ['consent_audio']) is not None:
+  if from_get('consent_audio', None) is not None:
     raise ValueError(
         'consent_audio parameter is only supported in Gemini Developer API'
         ' mode, not in Gemini Enterprise Agent Platform mode.'
     )
 
-  if getv(from_object, ['voice_consent_signature']) is not None:
+  if from_get('voice_consent_signature', None) is not None:
     raise ValueError(
         'voice_consent_signature parameter is only supported in Gemini'
         ' Developer API mode, not in Gemini Enterprise Agent Platform mode.'
@@ -1828,45 +1746,36 @@ def _SingleReinforcementTuningRewardConfig_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['autoraterScorer']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('autoraterScorer', None)
+  if value is not None:
     setv(
         to_object,
         ['autorater_scorer'],
         _ReinforcementTuningAutoraterScorer_from_vertex(
-            getv(from_object, ['autoraterScorer']), to_object, root_object
+            value, to_object, root_object
         ),
     )
 
-  if getv(from_object, ['rewardName']) is not None:
-    setv(to_object, ['reward_name'], getv(from_object, ['rewardName']))
+  value = from_get('rewardName', None)
+  if value is not None:
+    setv(to_object, ['reward_name'], value)
 
-  if getv(from_object, ['parseResponseConfig']) is not None:
-    setv(
-        to_object,
-        ['parse_response_config'],
-        getv(from_object, ['parseResponseConfig']),
-    )
+  value = from_get('parseResponseConfig', None)
+  if value is not None:
+    setv(to_object, ['parse_response_config'], value)
 
-  if getv(from_object, ['codeExecutionRewardScorer']) is not None:
-    setv(
-        to_object,
-        ['code_execution_reward_scorer'],
-        getv(from_object, ['codeExecutionRewardScorer']),
-    )
+  value = from_get('codeExecutionRewardScorer', None)
+  if value is not None:
+    setv(to_object, ['code_execution_reward_scorer'], value)
 
-  if getv(from_object, ['stringMatchRewardScorer']) is not None:
-    setv(
-        to_object,
-        ['string_match_reward_scorer'],
-        getv(from_object, ['stringMatchRewardScorer']),
-    )
+  value = from_get('stringMatchRewardScorer', None)
+  if value is not None:
+    setv(to_object, ['string_match_reward_scorer'], value)
 
-  if getv(from_object, ['cloudRunRewardScorer']) is not None:
-    setv(
-        to_object,
-        ['cloud_run_reward_scorer'],
-        getv(from_object, ['cloudRunRewardScorer']),
-    )
+  value = from_get('cloudRunRewardScorer', None)
+  if value is not None:
+    setv(to_object, ['cloud_run_reward_scorer'], value)
 
   return to_object
 
@@ -1877,45 +1786,36 @@ def _SingleReinforcementTuningRewardConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['autorater_scorer']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('autorater_scorer', None)
+  if value is not None:
     setv(
         to_object,
         ['autoraterScorer'],
         _ReinforcementTuningAutoraterScorer_to_vertex(
-            getv(from_object, ['autorater_scorer']), to_object, root_object
+            value, to_object, root_object
         ),
     )
 
-  if getv(from_object, ['reward_name']) is not None:
-    setv(to_object, ['rewardName'], getv(from_object, ['reward_name']))
+  value = from_get('reward_name', None)
+  if value is not None:
+    setv(to_object, ['rewardName'], value)
 
-  if getv(from_object, ['parse_response_config']) is not None:
-    setv(
-        to_object,
-        ['parseResponseConfig'],
-        getv(from_object, ['parse_response_config']),
-    )
+  value = from_get('parse_response_config', None)
+  if value is not None:
+    setv(to_object, ['parseResponseConfig'], value)
 
-  if getv(from_object, ['code_execution_reward_scorer']) is not None:
-    setv(
-        to_object,
-        ['codeExecutionRewardScorer'],
-        getv(from_object, ['code_execution_reward_scorer']),
-    )
+  value = from_get('code_execution_reward_scorer', None)
+  if value is not None:
+    setv(to_object, ['codeExecutionRewardScorer'], value)
 
-  if getv(from_object, ['string_match_reward_scorer']) is not None:
-    setv(
-        to_object,
-        ['stringMatchRewardScorer'],
-        getv(from_object, ['string_match_reward_scorer']),
-    )
+  value = from_get('string_match_reward_scorer', None)
+  if value is not None:
+    setv(to_object, ['stringMatchRewardScorer'], value)
 
-  if getv(from_object, ['cloud_run_reward_scorer']) is not None:
-    setv(
-        to_object,
-        ['cloudRunRewardScorer'],
-        getv(from_object, ['cloud_run_reward_scorer']),
-    )
+  value = from_get('cloud_run_reward_scorer', None)
+  if value is not None:
+    setv(to_object, ['cloudRunRewardScorer'], value)
 
   return to_object
 
@@ -1926,16 +1826,17 @@ def _SpeakerVoiceConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['speaker']) is not None:
-    setv(to_object, ['speaker'], getv(from_object, ['speaker']))
+  from_get = _field_getter(from_object)
+  value = from_get('speaker', None)
+  if value is not None:
+    setv(to_object, ['speaker'], value)
 
-  if getv(from_object, ['voice_config']) is not None:
+  value = from_get('voice_config', None)
+  if value is not None:
     setv(
         to_object,
         ['voiceConfig'],
-        _VoiceConfig_to_vertex(
-            getv(from_object, ['voice_config']), to_object, root_object
-        ),
+        _VoiceConfig_to_vertex(value, to_object, root_object),
     )
 
   return to_object
@@ -1947,30 +1848,28 @@ def _SpeechConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['voice_config']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('voice_config', None)
+  if value is not None:
     setv(
         to_object,
         ['voiceConfig'],
-        _VoiceConfig_to_vertex(
-            getv(from_object, ['voice_config']), to_object, root_object
-        ),
+        _VoiceConfig_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['language_code']) is not None:
-    setv(to_object, ['languageCode'], getv(from_object, ['language_code']))
+  value = from_get('language_code', None)
+  if value is not None:
+    setv(to_object, ['languageCode'], value)
 
-  if getv(from_object, ['multi_speaker_voice_config']) is not None:
+  value = from_get('multi_speaker_voice_config', None)
+  if value is not None:
     setv(
         to_object,
         ['multiSpeakerVoiceConfig'],
-        _MultiSpeakerVoiceConfig_to_vertex(
-            getv(from_object, ['multi_speaker_voice_config']),
-            to_object,
-            root_object,
-        ),
+        _MultiSpeakerVoiceConfig_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['text_normalization']) is not None:
+  if from_get('text_normalization', None) is not None:
     raise ValueError(
         'text_normalization parameter is only supported in Gemini Developer API'
         ' mode, not in Gemini Enterprise Agent Platform mode.'
@@ -1985,17 +1884,21 @@ def _ToolCall_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['id']) is not None:
-    setv(to_object, ['id'], getv(from_object, ['id']))
+  from_get = _field_getter(from_object)
+  value = from_get('id', None)
+  if value is not None:
+    setv(to_object, ['id'], value)
 
-  if getv(from_object, ['tool_type']) is not None:
-    _ToolType_to_vertex_enum_validate(getv(from_object, ['tool_type']))
-    setv(to_object, ['toolType'], getv(from_object, ['tool_type']))
+  value = from_get('tool_type', None)
+  if value is not None:
+    _ToolType_to_vertex_enum_validate(value)
+    setv(to_object, ['toolType'], value)
 
-  if getv(from_object, ['args']) is not None:
-    setv(to_object, ['args'], getv(from_object, ['args']))
+  value = from_get('args', None)
+  if value is not None:
+    setv(to_object, ['args'], value)
 
-  if getv(from_object, ['tool_name']) is not None:
+  if from_get('tool_name', None) is not None:
     raise ValueError(
         'tool_name parameter is only supported in Gemini Developer API mode,'
         ' not in Gemini Enterprise Agent Platform mode.'
@@ -2010,15 +1913,19 @@ def _ToolResponse_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['id']) is not None:
-    setv(to_object, ['id'], getv(from_object, ['id']))
+  from_get = _field_getter(from_object)
+  value = from_get('id', None)
+  if value is not None:
+    setv(to_object, ['id'], value)
 
-  if getv(from_object, ['tool_type']) is not None:
-    _ToolType_to_vertex_enum_validate(getv(from_object, ['tool_type']))
-    setv(to_object, ['toolType'], getv(from_object, ['tool_type']))
+  value = from_get('tool_type', None)
+  if value is not None:
+    _ToolType_to_vertex_enum_validate(value)
+    setv(to_object, ['toolType'], value)
 
-  if getv(from_object, ['response']) is not None:
-    setv(to_object, ['response'], getv(from_object, ['response']))
+  value = from_get('response', None)
+  if value is not None:
+    setv(to_object, ['response'], value)
 
   return to_object
 
@@ -2029,70 +1936,64 @@ def _Tool_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['retrieval']) is not None:
-    setv(to_object, ['retrieval'], getv(from_object, ['retrieval']))
+  from_get = _field_getter(from_object)
+  value = from_get('retrieval', None)
+  if value is not None:
+    setv(to_object, ['retrieval'], value)
 
-  if getv(from_object, ['computer_use']) is not None:
-    setv(to_object, ['computerUse'], getv(from_object, ['computer_use']))
+  value = from_get('computer_use', None)
+  if value is not None:
+    setv(to_object, ['computerUse'], value)
 
-  if getv(from_object, ['file_search']) is not None:
+  if from_get('file_search', None) is not None:
     raise ValueError(
         'file_search parameter is only supported in Gemini Developer API mode,'
         ' not in Gemini Enterprise Agent Platform mode.'
     )
 
-  if getv(from_object, ['google_search']) is not None:
-    setv(to_object, ['googleSearch'], getv(from_object, ['google_search']))
+  value = from_get('google_search', None)
+  if value is not None:
+    setv(to_object, ['googleSearch'], value)
 
-  if getv(from_object, ['google_maps']) is not None:
-    setv(to_object, ['googleMaps'], getv(from_object, ['google_maps']))
+  value = from_get('google_maps', None)
+  if value is not None:
+    setv(to_object, ['googleMaps'], value)
 
-  if getv(from_object, ['code_execution']) is not None:
-    setv(to_object, ['codeExecution'], getv(from_object, ['code_execution']))
+  value = from_get('code_execution', None)
+  if value is not None:
+    setv(to_object, ['codeExecution'], value)
 
-  if getv(from_object, ['enterprise_web_search']) is not None:
-    setv(
-        to_object,
-        ['enterpriseWebSearch'],
-        getv(from_object, ['enterprise_web_search']),
-    )
+  value = from_get('enterprise_web_search', None)
+  if value is not None:
+    setv(to_object, ['enterpriseWebSearch'], value)
 
-  if getv(from_object, ['function_declarations']) is not None:
-    setv(
-        to_object,
-        ['functionDeclarations'],
-        [item for item in getv(from_object, ['function_declarations'])],
-    )
+  value = from_get('function_declarations', None)
+  if value is not None:
+    setv(to_object, ['functionDeclarations'], [item for item in value])
 
-  if getv(from_object, ['google_search_retrieval']) is not None:
-    setv(
-        to_object,
-        ['googleSearchRetrieval'],
-        getv(from_object, ['google_search_retrieval']),
-    )
+  value = from_get('google_search_retrieval', None)
+  if value is not None:
+    setv(to_object, ['googleSearchRetrieval'], value)
 
-  if getv(from_object, ['parallel_ai_search']) is not None:
-    setv(
-        to_object,
-        ['parallelAiSearch'],
-        getv(from_object, ['parallel_ai_search']),
-    )
+  value = from_get('parallel_ai_search', None)
+  if value is not None:
+    setv(to_object, ['parallelAiSearch'], value)
 
-  if getv(from_object, ['url_context']) is not None:
-    setv(to_object, ['urlContext'], getv(from_object, ['url_context']))
+  value = from_get('url_context', None)
+  if value is not None:
+    setv(to_object, ['urlContext'], value)
 
-  if getv(from_object, ['mcp_servers']) is not None:
+  value = from_get('mcp_servers', None)
+  if value is not None:
     setv(
         to_object,
         ['mcpServers'],
-        [
-            _McpServer_to_vertex(item, to_object, root_object)
-            for item in getv(from_object, ['mcp_servers'])
-        ],
+        [_McpServer_to_vertex(item, to_object, root_object) for item in value],
     )
 
-  if getv(from_object, ['exa_ai_search']) is not None:
-    setv(to_object, ['exaAiSearch'], getv(from_object, ['exa_ai_search']))
+  value = from_get('exa_ai_search', None)
+  if value is not None:
+    setv(to_object, ['exaAiSearch'], value)
 
   return to_object
 
@@ -2103,19 +2004,14 @@ def _TranslationConfig_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['echoTargetLanguage']) is not None:
-    setv(
-        to_object,
-        ['echo_target_language'],
-        getv(from_object, ['echoTargetLanguage']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('echoTargetLanguage', None)
+  if value is not None:
+    setv(to_object, ['echo_target_language'], value)
 
-  if getv(from_object, ['targetLanguageCode']) is not None:
-    setv(
-        to_object,
-        ['target_language_code'],
-        getv(from_object, ['targetLanguageCode']),
-    )
+  value = from_get('targetLanguageCode', None)
+  if value is not None:
+    setv(to_object, ['target_language_code'], value)
 
   return to_object
 
@@ -2126,19 +2022,14 @@ def _TranslationConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['echo_target_language']) is not None:
-    setv(
-        to_object,
-        ['echoTargetLanguage'],
-        getv(from_object, ['echo_target_language']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('echo_target_language', None)
+  if value is not None:
+    setv(to_object, ['echoTargetLanguage'], value)
 
-  if getv(from_object, ['target_language_code']) is not None:
-    setv(
-        to_object,
-        ['targetLanguageCode'],
-        getv(from_object, ['target_language_code']),
-    )
+  value = from_get('target_language_code', None)
+  if value is not None:
+    setv(to_object, ['targetLanguageCode'], value)
 
   return to_object
 
@@ -2149,11 +2040,14 @@ def _TunedModel_from_mldev(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['model'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['model'], value)
 
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['endpoint'], getv(from_object, ['name']))
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['endpoint'], value)
 
   return to_object
 
@@ -2164,24 +2058,22 @@ def _TuningDataset_to_mldev(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['gcs_uri']) is not None:
+  from_get = _field_getter(from_object)
+  if from_get('gcs_uri', None) is not None:
     raise ValueError(
         'gcs_uri parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['vertex_dataset_resource']) is not None:
+  if from_get('vertex_dataset_resource', None) is not None:
     raise ValueError(
         'vertex_dataset_resource parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['examples']) is not None:
-    setv(
-        to_object,
-        ['examples', 'examples'],
-        [item for item in getv(from_object, ['examples'])],
-    )
+  value = from_get('examples', None)
+  if value is not None:
+    setv(to_object, ['examples', 'examples'], [item for item in value])
 
   return to_object
 
@@ -2192,72 +2084,65 @@ def _TuningDataset_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['gcs_uri']) is not None:
-      setv(
-          parent_object,
-          ['supervisedTuningSpec', 'trainingDatasetUri'],
-          getv(from_object, ['gcs_uri']),
-      )
+    value = from_get('gcs_uri', None)
+    if value is not None:
+      setv(parent_object, ['supervisedTuningSpec', 'trainingDatasetUri'], value)
   elif discriminator == 'PREFERENCE_TUNING':
-    if getv(from_object, ['gcs_uri']) is not None:
+    value = from_get('gcs_uri', None)
+    if value is not None:
       setv(
           parent_object,
           ['preferenceOptimizationSpec', 'trainingDatasetUri'],
-          getv(from_object, ['gcs_uri']),
+          value,
       )
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['gcs_uri']) is not None:
-      setv(
-          parent_object,
-          ['distillationSpec', 'promptDatasetUri'],
-          getv(from_object, ['gcs_uri']),
-      )
+    value = from_get('gcs_uri', None)
+    if value is not None:
+      setv(parent_object, ['distillationSpec', 'promptDatasetUri'], value)
   elif discriminator == 'REINFORCEMENT_TUNING':
-    if getv(from_object, ['gcs_uri']) is not None:
+    value = from_get('gcs_uri', None)
+    if value is not None:
       setv(
           parent_object,
           ['reinforcementTuningSpec', 'trainingDatasetUri'],
-          getv(from_object, ['gcs_uri']),
+          value,
       )
 
   discriminator = getv(root_object, ['config', 'method'])
   if discriminator is None:
     discriminator = 'SUPERVISED_FINE_TUNING'
   if discriminator == 'SUPERVISED_FINE_TUNING':
-    if getv(from_object, ['vertex_dataset_resource']) is not None:
-      setv(
-          parent_object,
-          ['supervisedTuningSpec', 'trainingDatasetUri'],
-          getv(from_object, ['vertex_dataset_resource']),
-      )
+    value = from_get('vertex_dataset_resource', None)
+    if value is not None:
+      setv(parent_object, ['supervisedTuningSpec', 'trainingDatasetUri'], value)
   elif discriminator == 'PREFERENCE_TUNING':
-    if getv(from_object, ['vertex_dataset_resource']) is not None:
+    value = from_get('vertex_dataset_resource', None)
+    if value is not None:
       setv(
           parent_object,
           ['preferenceOptimizationSpec', 'trainingDatasetUri'],
-          getv(from_object, ['vertex_dataset_resource']),
+          value,
       )
   elif discriminator == 'DISTILLATION':
-    if getv(from_object, ['vertex_dataset_resource']) is not None:
-      setv(
-          parent_object,
-          ['distillationSpec', 'promptDatasetUri'],
-          getv(from_object, ['vertex_dataset_resource']),
-      )
+    value = from_get('vertex_dataset_resource', None)
+    if value is not None:
+      setv(parent_object, ['distillationSpec', 'promptDatasetUri'], value)
   elif discriminator == 'REINFORCEMENT_TUNING':
-    if getv(from_object, ['vertex_dataset_resource']) is not None:
+    value = from_get('vertex_dataset_resource', None)
+    if value is not None:
       setv(
           parent_object,
           ['reinforcementTuningSpec', 'trainingDatasetUri'],
-          getv(from_object, ['vertex_dataset_resource']),
+          value,
       )
 
-  if getv(from_object, ['examples']) is not None:
+  if from_get('examples', None) is not None:
     raise ValueError(
         'examples parameter is only supported in Gemini Developer API mode, not'
         ' in Gemini Enterprise Agent Platform mode.'
@@ -2272,23 +2157,22 @@ def _TuningJob_from_mldev(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['state']) is not None:
-    setv(
-        to_object,
-        ['state'],
-        t.t_tuning_job_status(getv(from_object, ['state'])),
-    )
+  value = from_get('state', None)
+  if value is not None:
+    setv(to_object, ['state'], t.t_tuning_job_status(value))
 
-  if getv(from_object, ['createTime']) is not None:
-    setv(to_object, ['create_time'], getv(from_object, ['createTime']))
+  value = from_get('createTime', None)
+  if value is not None:
+    setv(to_object, ['create_time'], value)
 
   if getv(from_object, ['tuningTask', 'startTime']) is not None:
     setv(
@@ -2304,14 +2188,17 @@ def _TuningJob_from_mldev(
         getv(from_object, ['tuningTask', 'completeTime']),
     )
 
-  if getv(from_object, ['updateTime']) is not None:
-    setv(to_object, ['update_time'], getv(from_object, ['updateTime']))
+  value = from_get('updateTime', None)
+  if value is not None:
+    setv(to_object, ['update_time'], value)
 
-  if getv(from_object, ['description']) is not None:
-    setv(to_object, ['description'], getv(from_object, ['description']))
+  value = from_get('description', None)
+  if value is not None:
+    setv(to_object, ['description'], value)
 
-  if getv(from_object, ['baseModel']) is not None:
-    setv(to_object, ['base_model'], getv(from_object, ['baseModel']))
+  value = from_get('baseModel', None)
+  if value is not None:
+    setv(to_object, ['base_model'], value)
 
   if getv(from_object, ['_self']) is not None:
     setv(
@@ -2331,187 +2218,166 @@ def _TuningJob_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['state']) is not None:
-    setv(
-        to_object,
-        ['state'],
-        t.t_tuning_job_status(getv(from_object, ['state'])),
-    )
+  value = from_get('state', None)
+  if value is not None:
+    setv(to_object, ['state'], t.t_tuning_job_status(value))
 
-  if getv(from_object, ['createTime']) is not None:
-    setv(to_object, ['create_time'], getv(from_object, ['createTime']))
+  value = from_get('createTime', None)
+  if value is not None:
+    setv(to_object, ['create_time'], value)
 
-  if getv(from_object, ['startTime']) is not None:
-    setv(to_object, ['start_time'], getv(from_object, ['startTime']))
+  value = from_get('startTime', None)
+  if value is not None:
+    setv(to_object, ['start_time'], value)
 
-  if getv(from_object, ['endTime']) is not None:
-    setv(to_object, ['end_time'], getv(from_object, ['endTime']))
+  value = from_get('endTime', None)
+  if value is not None:
+    setv(to_object, ['end_time'], value)
 
-  if getv(from_object, ['updateTime']) is not None:
-    setv(to_object, ['update_time'], getv(from_object, ['updateTime']))
+  value = from_get('updateTime', None)
+  if value is not None:
+    setv(to_object, ['update_time'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
-  if getv(from_object, ['description']) is not None:
-    setv(to_object, ['description'], getv(from_object, ['description']))
+  value = from_get('description', None)
+  if value is not None:
+    setv(to_object, ['description'], value)
 
-  if getv(from_object, ['baseModel']) is not None:
-    setv(to_object, ['base_model'], getv(from_object, ['baseModel']))
+  value = from_get('baseModel', None)
+  if value is not None:
+    setv(to_object, ['base_model'], value)
 
-  if getv(from_object, ['tunedModel']) is not None:
-    setv(to_object, ['tuned_model'], getv(from_object, ['tunedModel']))
+  value = from_get('tunedModel', None)
+  if value is not None:
+    setv(to_object, ['tuned_model'], value)
 
-  if getv(from_object, ['preTunedModel']) is not None:
-    setv(to_object, ['pre_tuned_model'], getv(from_object, ['preTunedModel']))
+  value = from_get('preTunedModel', None)
+  if value is not None:
+    setv(to_object, ['pre_tuned_model'], value)
 
-  if getv(from_object, ['supervisedTuningSpec']) is not None:
-    setv(
-        to_object,
-        ['supervised_tuning_spec'],
-        getv(from_object, ['supervisedTuningSpec']),
-    )
+  value = from_get('supervisedTuningSpec', None)
+  if value is not None:
+    setv(to_object, ['supervised_tuning_spec'], value)
 
-  if getv(from_object, ['preferenceOptimizationSpec']) is not None:
-    setv(
-        to_object,
-        ['preference_optimization_spec'],
-        getv(from_object, ['preferenceOptimizationSpec']),
-    )
+  value = from_get('preferenceOptimizationSpec', None)
+  if value is not None:
+    setv(to_object, ['preference_optimization_spec'], value)
 
-  if getv(from_object, ['distillationSpec']) is not None:
+  value = from_get('distillationSpec', None)
+  if value is not None:
     setv(
         to_object,
         ['distillation_spec'],
-        _DistillationSpec_from_vertex(
-            getv(from_object, ['distillationSpec']), to_object, root_object
-        ),
+        _DistillationSpec_from_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['reinforcementTuningSpec']) is not None:
+  value = from_get('reinforcementTuningSpec', None)
+  if value is not None:
     setv(
         to_object,
         ['reinforcement_tuning_spec'],
-        _ReinforcementTuningSpec_from_vertex(
-            getv(from_object, ['reinforcementTuningSpec']),
-            to_object,
-            root_object,
-        ),
+        _ReinforcementTuningSpec_from_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['tuningDataStats']) is not None:
-    setv(
-        to_object, ['tuning_data_stats'], getv(from_object, ['tuningDataStats'])
-    )
+  value = from_get('tuningDataStats', None)
+  if value is not None:
+    setv(to_object, ['tuning_data_stats'], value)
 
-  if getv(from_object, ['encryptionSpec']) is not None:
-    setv(to_object, ['encryption_spec'], getv(from_object, ['encryptionSpec']))
+  value = from_get('encryptionSpec', None)
+  if value is not None:
+    setv(to_object, ['encryption_spec'], value)
 
-  if getv(from_object, ['partnerModelTuningSpec']) is not None:
-    setv(
-        to_object,
-        ['partner_model_tuning_spec'],
-        getv(from_object, ['partnerModelTuningSpec']),
-    )
+  value = from_get('partnerModelTuningSpec', None)
+  if value is not None:
+    setv(to_object, ['partner_model_tuning_spec'], value)
 
-  if getv(from_object, ['evaluationConfig']) is not None:
+  value = from_get('evaluationConfig', None)
+  if value is not None:
     setv(
         to_object,
         ['evaluation_config'],
-        _EvaluationConfig_from_vertex(
-            getv(from_object, ['evaluationConfig']), to_object, root_object
-        ),
+        _EvaluationConfig_from_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['customBaseModel']) is not None:
-    setv(
-        to_object, ['custom_base_model'], getv(from_object, ['customBaseModel'])
-    )
+  value = from_get('customBaseModel', None)
+  if value is not None:
+    setv(to_object, ['custom_base_model'], value)
 
-  if getv(from_object, ['evaluateDatasetRuns']) is not None:
-    setv(
-        to_object,
-        ['evaluate_dataset_runs'],
-        [item for item in getv(from_object, ['evaluateDatasetRuns'])],
-    )
+  value = from_get('evaluateDatasetRuns', None)
+  if value is not None:
+    setv(to_object, ['evaluate_dataset_runs'], [item for item in value])
 
-  if getv(from_object, ['experiment']) is not None:
-    setv(to_object, ['experiment'], getv(from_object, ['experiment']))
+  value = from_get('experiment', None)
+  if value is not None:
+    setv(to_object, ['experiment'], value)
 
-  if getv(from_object, ['fullFineTuningSpec']) is not None:
-    setv(
-        to_object,
-        ['full_fine_tuning_spec'],
-        getv(from_object, ['fullFineTuningSpec']),
-    )
+  value = from_get('fullFineTuningSpec', None)
+  if value is not None:
+    setv(to_object, ['full_fine_tuning_spec'], value)
 
-  if getv(from_object, ['labels']) is not None:
-    setv(to_object, ['labels'], getv(from_object, ['labels']))
+  value = from_get('labels', None)
+  if value is not None:
+    setv(to_object, ['labels'], value)
 
-  if getv(from_object, ['outputUri']) is not None:
-    setv(to_object, ['output_uri'], getv(from_object, ['outputUri']))
+  value = from_get('outputUri', None)
+  if value is not None:
+    setv(to_object, ['output_uri'], value)
 
-  if getv(from_object, ['pipelineJob']) is not None:
-    setv(to_object, ['pipeline_job'], getv(from_object, ['pipelineJob']))
+  value = from_get('pipelineJob', None)
+  if value is not None:
+    setv(to_object, ['pipeline_job'], value)
 
-  if getv(from_object, ['serviceAccount']) is not None:
-    setv(to_object, ['service_account'], getv(from_object, ['serviceAccount']))
+  value = from_get('serviceAccount', None)
+  if value is not None:
+    setv(to_object, ['service_account'], value)
 
-  if getv(from_object, ['tunedModelDisplayName']) is not None:
-    setv(
-        to_object,
-        ['tuned_model_display_name'],
-        getv(from_object, ['tunedModelDisplayName']),
-    )
+  value = from_get('tunedModelDisplayName', None)
+  if value is not None:
+    setv(to_object, ['tuned_model_display_name'], value)
 
-  if getv(from_object, ['tuningJobState']) is not None:
-    setv(to_object, ['tuning_job_state'], getv(from_object, ['tuningJobState']))
+  value = from_get('tuningJobState', None)
+  if value is not None:
+    setv(to_object, ['tuning_job_state'], value)
 
-  if getv(from_object, ['veoTuningSpec']) is not None:
-    setv(to_object, ['veo_tuning_spec'], getv(from_object, ['veoTuningSpec']))
+  value = from_get('veoTuningSpec', None)
+  if value is not None:
+    setv(to_object, ['veo_tuning_spec'], value)
 
-  if getv(from_object, ['tuningJobMetadata']) is not None:
-    setv(
-        to_object,
-        ['tuning_job_metadata'],
-        getv(from_object, ['tuningJobMetadata']),
-    )
+  value = from_get('tuningJobMetadata', None)
+  if value is not None:
+    setv(to_object, ['tuning_job_metadata'], value)
 
-  if getv(from_object, ['veoLoraTuningSpec']) is not None:
-    setv(
-        to_object,
-        ['veo_lora_tuning_spec'],
-        getv(from_object, ['veoLoraTuningSpec']),
-    )
+  value = from_get('veoLoraTuningSpec', None)
+  if value is not None:
+    setv(to_object, ['veo_lora_tuning_spec'], value)
 
-  if getv(from_object, ['distillationSamplingSpec']) is not None:
+  value = from_get('distillationSamplingSpec', None)
+  if value is not None:
     setv(
         to_object,
         ['distillation_sampling_spec'],
-        _DistillationSamplingSpec_from_vertex(
-            getv(from_object, ['distillationSamplingSpec']),
-            to_object,
-            root_object,
-        ),
+        _DistillationSamplingSpec_from_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['gcsMetricsUri']) is not None:
-    setv(to_object, ['gcs_metrics_uri'], getv(from_object, ['gcsMetricsUri']))
+  value = from_get('gcsMetricsUri', None)
+  if value is not None:
+    setv(to_object, ['gcs_metrics_uri'], value)
 
-  if getv(from_object, ['omniLoraTuningSpec']) is not None:
-    setv(
-        to_object,
-        ['omni_lora_tuning_spec'],
-        getv(from_object, ['omniLoraTuningSpec']),
-    )
+  value = from_get('omniLoraTuningSpec', None)
+  if value is not None:
+    setv(to_object, ['omni_lora_tuning_spec'], value)
 
   return to_object
 
@@ -2522,22 +2388,26 @@ def _TuningOperation_from_mldev(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['metadata']) is not None:
-    setv(to_object, ['metadata'], getv(from_object, ['metadata']))
+  value = from_get('metadata', None)
+  if value is not None:
+    setv(to_object, ['metadata'], value)
 
-  if getv(from_object, ['done']) is not None:
-    setv(to_object, ['done'], getv(from_object, ['done']))
+  value = from_get('done', None)
+  if value is not None:
+    setv(to_object, ['done'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
   return to_object
 
@@ -2548,15 +2418,14 @@ def _TuningValidationDataset_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['gcs_uri']) is not None:
-    setv(to_object, ['validationDatasetUri'], getv(from_object, ['gcs_uri']))
+  from_get = _field_getter(from_object)
+  value = from_get('gcs_uri', None)
+  if value is not None:
+    setv(to_object, ['validationDatasetUri'], value)
 
-  if getv(from_object, ['vertex_dataset_resource']) is not None:
-    setv(
-        to_object,
-        ['validationDatasetUri'],
-        getv(from_object, ['vertex_dataset_resource']),
-    )
+  value = from_get('vertex_dataset_resource', None)
+  if value is not None:
+    setv(to_object, ['validationDatasetUri'], value)
 
   return to_object
 
@@ -2567,44 +2436,44 @@ def _ValidateRewardParameters_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['parent']) is not None:
-    setv(to_object, ['_url', 'parent'], getv(from_object, ['parent']))
+  from_get = _field_getter(from_object)
+  value = from_get('parent', None)
+  if value is not None:
+    setv(to_object, ['_url', 'parent'], value)
 
-  if getv(from_object, ['sample_response']) is not None:
+  value = from_get('sample_response', None)
+  if value is not None:
     setv(
         to_object,
         ['sampleResponse'],
-        _Content_to_vertex(
-            getv(from_object, ['sample_response']), to_object, root_object
-        ),
+        _Content_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['example']) is not None:
+  value = from_get('example', None)
+  if value is not None:
     setv(
         to_object,
         ['example'],
-        _ReinforcementTuningExample_to_vertex(
-            getv(from_object, ['example']), to_object, root_object
-        ),
+        _ReinforcementTuningExample_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['single_reward_config']) is not None:
+  value = from_get('single_reward_config', None)
+  if value is not None:
     setv(
         to_object,
         ['singleRewardConfig'],
         _SingleReinforcementTuningRewardConfig_to_vertex(
-            getv(from_object, ['single_reward_config']), to_object, root_object
+            value, to_object, root_object
         ),
     )
 
-  if getv(from_object, ['composite_reward_config']) is not None:
+  value = from_get('composite_reward_config', None)
+  if value is not None:
     setv(
         to_object,
         ['compositeRewardConfig'],
         _CompositeReinforcementTuningRewardConfig_to_vertex(
-            getv(from_object, ['composite_reward_config']),
-            to_object,
-            root_object,
+            value, to_object, root_object
         ),
     )
 
@@ -2617,23 +2486,22 @@ def _ValidateRewardResponse_from_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['overallReward']) is not None:
-    setv(to_object, ['overall_reward'], getv(from_object, ['overallReward']))
+  value = from_get('overallReward', None)
+  if value is not None:
+    setv(to_object, ['overall_reward'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
-  if getv(from_object, ['rewardInfoDetails']) is not None:
-    setv(
-        to_object,
-        ['reward_info_details'],
-        {k: v for k, v in getv(from_object, ['rewardInfoDetails']).items()},
-    )
+  value = from_get('rewardInfoDetails', None)
+  if value is not None:
+    setv(to_object, ['reward_info_details'], {k: v for k, v in value.items()})
 
   return to_object
 
@@ -2644,26 +2512,22 @@ def _VoiceConfig_to_vertex(
     root_object: Optional[Union[dict[str, Any], object]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['replicated_voice_config']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('replicated_voice_config', None)
+  if value is not None:
     setv(
         to_object,
         ['replicatedVoiceConfig'],
-        _ReplicatedVoiceConfig_to_vertex(
-            getv(from_object, ['replicated_voice_config']),
-            to_object,
-            root_object,
-        ),
+        _ReplicatedVoiceConfig_to_vertex(value, to_object, root_object),
     )
 
-  if getv(from_object, ['prebuilt_voice_config']) is not None:
-    setv(
-        to_object,
-        ['prebuiltVoiceConfig'],
-        getv(from_object, ['prebuilt_voice_config']),
-    )
+  value = from_get('prebuilt_voice_config', None)
+  if value is not None:
+    setv(to_object, ['prebuiltVoiceConfig'], value)
 
-  if getv(from_object, ['voice']) is not None:
-    setv(to_object, ['voice'], getv(from_object, ['voice']))
+  value = from_get('voice', None)
+  if value is not None:
+    setv(to_object, ['voice'], value)
 
   return to_object
 
