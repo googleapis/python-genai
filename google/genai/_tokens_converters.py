@@ -19,7 +19,7 @@ from typing import Any, Optional, Union
 
 from . import _transformers as t
 from ._api_client import BaseApiClient
-from ._common import get_value_by_path as getv
+from ._common import field_getter as _field_getter
 from ._common import set_value_by_path as setv
 
 
@@ -28,40 +28,42 @@ def _AuthConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['api_key']) is not None:
-    setv(to_object, ['apiKey'], getv(from_object, ['api_key']))
+  from_get = _field_getter(from_object)
+  value = from_get('api_key', None)
+  if value is not None:
+    setv(to_object, ['apiKey'], value)
 
-  if getv(from_object, ['api_key_config']) is not None:
+  if from_get('api_key_config', None) is not None:
     raise ValueError(
         'api_key_config parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['auth_type']) is not None:
+  if from_get('auth_type', None) is not None:
     raise ValueError(
         'auth_type parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['google_service_account_config']) is not None:
+  if from_get('google_service_account_config', None) is not None:
     raise ValueError(
         'google_service_account_config parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['http_basic_auth_config']) is not None:
+  if from_get('http_basic_auth_config', None) is not None:
     raise ValueError(
         'http_basic_auth_config parameter is only supported in Gemini'
         ' Enterprise Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['oauth_config']) is not None:
+  if from_get('oauth_config', None) is not None:
     raise ValueError(
         'oauth_config parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['oidc_config']) is not None:
+  if from_get('oidc_config', None) is not None:
     raise ValueError(
         'oidc_config parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
@@ -75,18 +77,18 @@ def _Content_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['parts']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('parts', None)
+  if value is not None:
     setv(
         to_object,
         ['parts'],
-        [
-            _Part_to_mldev(item, to_object)
-            for item in getv(from_object, ['parts'])
-        ],
+        [_Part_to_mldev(item, to_object) for item in value],
     )
 
-  if getv(from_object, ['role']) is not None:
-    setv(to_object, ['role'], getv(from_object, ['role']))
+  value = from_get('role', None)
+  if value is not None:
+    setv(to_object, ['role'], value)
 
   return to_object
 
@@ -97,37 +99,31 @@ def _CreateAuthTokenConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['expire_time']) is not None:
-    setv(parent_object, ['expireTime'], getv(from_object, ['expire_time']))
+  value = from_get('expire_time', None)
+  if value is not None:
+    setv(parent_object, ['expireTime'], value)
 
-  if getv(from_object, ['new_session_expire_time']) is not None:
-    setv(
-        parent_object,
-        ['newSessionExpireTime'],
-        getv(from_object, ['new_session_expire_time']),
-    )
+  value = from_get('new_session_expire_time', None)
+  if value is not None:
+    setv(parent_object, ['newSessionExpireTime'], value)
 
-  if getv(from_object, ['uses']) is not None:
-    setv(parent_object, ['uses'], getv(from_object, ['uses']))
+  value = from_get('uses', None)
+  if value is not None:
+    setv(parent_object, ['uses'], value)
 
-  if getv(from_object, ['live_connect_constraints']) is not None:
+  value = from_get('live_connect_constraints', None)
+  if value is not None:
     setv(
         parent_object,
         ['bidiGenerateContentSetup'],
-        _LiveConnectConstraints_to_mldev(
-            api_client,
-            getv(from_object, ['live_connect_constraints']),
-            to_object,
-        ),
+        _LiveConnectConstraints_to_mldev(api_client, value, to_object),
     )
 
-  if getv(from_object, ['lock_additional_fields']) is not None:
-    setv(
-        parent_object,
-        ['fieldMask'],
-        getv(from_object, ['lock_additional_fields']),
-    )
+  value = from_get('lock_additional_fields', None)
+  if value is not None:
+    setv(parent_object, ['fieldMask'], value)
 
   return to_object
 
@@ -138,13 +134,13 @@ def _CreateAuthTokenParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['config']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('config', None)
+  if value is not None:
     setv(
         to_object,
         ['config'],
-        _CreateAuthTokenConfig_to_mldev(
-            api_client, getv(from_object, ['config']), to_object
-        ),
+        _CreateAuthTokenConfig_to_mldev(api_client, value, to_object),
     )
 
   return to_object
@@ -155,7 +151,8 @@ def _CreateAuthTokenParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['config']) is not None:
+  from_get = _field_getter(from_object)
+  if from_get('config', None) is not None:
     raise ValueError(
         'config parameter is only supported in Gemini Developer API mode, not'
         ' in Gemini Enterprise Agent Platform mode.'
@@ -169,22 +166,26 @@ def _FunctionCall_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['id']) is not None:
-    setv(to_object, ['id'], getv(from_object, ['id']))
+  from_get = _field_getter(from_object)
+  value = from_get('id', None)
+  if value is not None:
+    setv(to_object, ['id'], value)
 
-  if getv(from_object, ['args']) is not None:
-    setv(to_object, ['args'], getv(from_object, ['args']))
+  value = from_get('args', None)
+  if value is not None:
+    setv(to_object, ['args'], value)
 
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['partial_args']) is not None:
+  if from_get('partial_args', None) is not None:
     raise ValueError(
         'partial_args parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['will_continue']) is not None:
+  if from_get('will_continue', None) is not None:
     raise ValueError(
         'will_continue parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
@@ -198,17 +199,16 @@ def _GoogleMaps_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['auth_config']) is not None:
-    setv(
-        to_object,
-        ['authConfig'],
-        _AuthConfig_to_mldev(getv(from_object, ['auth_config']), to_object),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('auth_config', None)
+  if value is not None:
+    setv(to_object, ['authConfig'], _AuthConfig_to_mldev(value, to_object))
 
-  if getv(from_object, ['enable_widget']) is not None:
-    setv(to_object, ['enableWidget'], getv(from_object, ['enable_widget']))
+  value = from_get('enable_widget', None)
+  if value is not None:
+    setv(to_object, ['enableWidget'], value)
 
-  if getv(from_object, ['grounding_types']) is not None:
+  if from_get('grounding_types', None) is not None:
     raise ValueError(
         'grounding_types parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
@@ -222,25 +222,26 @@ def _GoogleSearch_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['search_types']) is not None:
-    setv(to_object, ['searchTypes'], getv(from_object, ['search_types']))
+  from_get = _field_getter(from_object)
+  value = from_get('search_types', None)
+  if value is not None:
+    setv(to_object, ['searchTypes'], value)
 
-  if getv(from_object, ['blocking_confidence']) is not None:
+  if from_get('blocking_confidence', None) is not None:
     raise ValueError(
         'blocking_confidence parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['exclude_domains']) is not None:
+  if from_get('exclude_domains', None) is not None:
     raise ValueError(
         'exclude_domains parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['time_range_filter']) is not None:
-    setv(
-        to_object, ['timeRangeFilter'], getv(from_object, ['time_range_filter'])
-    )
+  value = from_get('time_range_filter', None)
+  if value is not None:
+    setv(to_object, ['timeRangeFilter'], value)
 
   return to_object
 
@@ -251,188 +252,144 @@ def _LiveConnectConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['generation_config']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'generationConfig'],
-        getv(from_object, ['generation_config']),
-    )
+  value = from_get('generation_config', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'generationConfig'], value)
 
-  if getv(from_object, ['response_modalities']) is not None:
+  value = from_get('response_modalities', None)
+  if value is not None:
     setv(
         parent_object,
         ['setup', 'generationConfig', 'responseModalities'],
-        getv(from_object, ['response_modalities']),
+        value,
     )
 
-  if getv(from_object, ['temperature']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'generationConfig', 'temperature'],
-        getv(from_object, ['temperature']),
-    )
+  value = from_get('temperature', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'generationConfig', 'temperature'], value)
 
-  if getv(from_object, ['top_p']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'generationConfig', 'topP'],
-        getv(from_object, ['top_p']),
-    )
+  value = from_get('top_p', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'generationConfig', 'topP'], value)
 
-  if getv(from_object, ['top_k']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'generationConfig', 'topK'],
-        getv(from_object, ['top_k']),
-    )
+  value = from_get('top_k', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'generationConfig', 'topK'], value)
 
-  if getv(from_object, ['max_output_tokens']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'generationConfig', 'maxOutputTokens'],
-        getv(from_object, ['max_output_tokens']),
-    )
+  value = from_get('max_output_tokens', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'generationConfig', 'maxOutputTokens'], value)
 
-  if getv(from_object, ['media_resolution']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'generationConfig', 'mediaResolution'],
-        getv(from_object, ['media_resolution']),
-    )
+  value = from_get('media_resolution', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'generationConfig', 'mediaResolution'], value)
 
-  if getv(from_object, ['seed']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'generationConfig', 'seed'],
-        getv(from_object, ['seed']),
-    )
+  value = from_get('seed', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'generationConfig', 'seed'], value)
 
-  if getv(from_object, ['speech_config']) is not None:
+  value = from_get('speech_config', None)
+  if value is not None:
     setv(
         parent_object,
         ['setup', 'generationConfig', 'speechConfig'],
-        t.t_live_speech_config(getv(from_object, ['speech_config'])),
+        t.t_live_speech_config(value),
     )
 
-  if getv(from_object, ['thinking_config']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'generationConfig', 'thinkingConfig'],
-        getv(from_object, ['thinking_config']),
-    )
+  value = from_get('thinking_config', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'generationConfig', 'thinkingConfig'], value)
 
-  if getv(from_object, ['enable_affective_dialog']) is not None:
+  value = from_get('enable_affective_dialog', None)
+  if value is not None:
     setv(
         parent_object,
         ['setup', 'generationConfig', 'enableAffectiveDialog'],
-        getv(from_object, ['enable_affective_dialog']),
+        value,
     )
 
-  if getv(from_object, ['system_instruction']) is not None:
+  value = from_get('system_instruction', None)
+  if value is not None:
     setv(
         parent_object,
         ['setup', 'systemInstruction'],
-        _Content_to_mldev(
-            t.t_content(getv(from_object, ['system_instruction'])), to_object
-        ),
+        _Content_to_mldev(t.t_content(value), to_object),
     )
 
-  if getv(from_object, ['tools']) is not None:
+  value = from_get('tools', None)
+  if value is not None:
     setv(
         parent_object,
         ['setup', 'tools'],
         [
             _Tool_to_mldev(t.t_tool(api_client, item), to_object)
-            for item in t.t_tools(api_client, getv(from_object, ['tools']))
+            for item in t.t_tools(api_client, value)
         ],
     )
 
-  if getv(from_object, ['session_resumption']) is not None:
+  value = from_get('session_resumption', None)
+  if value is not None:
     setv(
         parent_object,
         ['setup', 'sessionResumption'],
-        _SessionResumptionConfig_to_mldev(
-            getv(from_object, ['session_resumption']), to_object
-        ),
+        _SessionResumptionConfig_to_mldev(value, to_object),
     )
 
-  if getv(from_object, ['input_audio_transcription']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'inputAudioTranscription'],
-        getv(from_object, ['input_audio_transcription']),
-    )
+  value = from_get('input_audio_transcription', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'inputAudioTranscription'], value)
 
-  if getv(from_object, ['output_audio_transcription']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'outputAudioTranscription'],
-        getv(from_object, ['output_audio_transcription']),
-    )
+  value = from_get('output_audio_transcription', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'outputAudioTranscription'], value)
 
-  if getv(from_object, ['realtime_input_config']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'realtimeInputConfig'],
-        getv(from_object, ['realtime_input_config']),
-    )
+  value = from_get('realtime_input_config', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'realtimeInputConfig'], value)
 
-  if getv(from_object, ['context_window_compression']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'contextWindowCompression'],
-        getv(from_object, ['context_window_compression']),
-    )
+  value = from_get('context_window_compression', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'contextWindowCompression'], value)
 
-  if getv(from_object, ['proactivity']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'proactivity'],
-        getv(from_object, ['proactivity']),
-    )
+  value = from_get('proactivity', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'proactivity'], value)
 
-  if getv(from_object, ['explicit_vad_signal']) is not None:
+  if from_get('explicit_vad_signal', None) is not None:
     raise ValueError(
         'explicit_vad_signal parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['history_config']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'historyConfig'],
-        getv(from_object, ['history_config']),
-    )
+  value = from_get('history_config', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'historyConfig'], value)
 
-  if getv(from_object, ['avatar_config']) is not None:
-    setv(
-        parent_object,
-        ['setup', 'avatarConfig'],
-        getv(from_object, ['avatar_config']),
-    )
+  value = from_get('avatar_config', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'avatarConfig'], value)
 
-  if getv(from_object, ['safety_settings']) is not None:
+  value = from_get('safety_settings', None)
+  if value is not None:
     setv(
         parent_object,
         ['setup', 'safetySettings'],
-        [
-            _SafetySetting_to_mldev(item, to_object)
-            for item in getv(from_object, ['safety_settings'])
-        ],
+        [_SafetySetting_to_mldev(item, to_object) for item in value],
     )
 
-  if getv(from_object, ['translation_config']) is not None:
+  value = from_get('translation_config', None)
+  if value is not None:
     setv(
         parent_object,
         ['setup', 'generationConfig', 'translationConfig'],
-        _TranslationConfig_to_mldev(
-            getv(from_object, ['translation_config']), to_object
-        ),
+        _TranslationConfig_to_mldev(value, to_object),
     )
 
-  if getv(from_object, ['labels']) is not None:
-    setv(parent_object, ['setup', 'labels'], getv(from_object, ['labels']))
+  value = from_get('labels', None)
+  if value is not None:
+    setv(parent_object, ['setup', 'labels'], value)
 
   return to_object
 
@@ -443,20 +400,17 @@ def _LiveConnectConstraints_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['model']) is not None:
-    setv(
-        to_object,
-        ['setup', 'model'],
-        t.t_model(api_client, getv(from_object, ['model'])),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('model', None)
+  if value is not None:
+    setv(to_object, ['setup', 'model'], t.t_model(api_client, value))
 
-  if getv(from_object, ['config']) is not None:
+  value = from_get('config', None)
+  if value is not None:
     setv(
         to_object,
         ['config'],
-        _LiveConnectConfig_to_mldev(
-            api_client, getv(from_object, ['config']), to_object
-        ),
+        _LiveConnectConfig_to_mldev(api_client, value, to_object),
     )
 
   return to_object
@@ -467,100 +421,90 @@ def _Part_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['media_resolution']) is not None:
-    setv(
-        to_object, ['mediaResolution'], getv(from_object, ['media_resolution'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('media_resolution', None)
+  if value is not None:
+    setv(to_object, ['mediaResolution'], value)
 
-  if getv(from_object, ['code_execution_result']) is not None:
-    setv(
-        to_object,
-        ['codeExecutionResult'],
-        getv(from_object, ['code_execution_result']),
-    )
+  value = from_get('code_execution_result', None)
+  if value is not None:
+    setv(to_object, ['codeExecutionResult'], value)
 
-  if getv(from_object, ['executable_code']) is not None:
-    setv(to_object, ['executableCode'], getv(from_object, ['executable_code']))
+  value = from_get('executable_code', None)
+  if value is not None:
+    setv(to_object, ['executableCode'], value)
 
-  if getv(from_object, ['file_data']) is not None:
-    setv(to_object, ['fileData'], getv(from_object, ['file_data']))
+  value = from_get('file_data', None)
+  if value is not None:
+    setv(to_object, ['fileData'], value)
 
-  if getv(from_object, ['function_call']) is not None:
-    setv(
-        to_object,
-        ['functionCall'],
-        _FunctionCall_to_mldev(getv(from_object, ['function_call']), to_object),
-    )
+  value = from_get('function_call', None)
+  if value is not None:
+    setv(to_object, ['functionCall'], _FunctionCall_to_mldev(value, to_object))
 
-  if getv(from_object, ['function_response']) is not None:
-    setv(
-        to_object,
-        ['functionResponse'],
-        getv(from_object, ['function_response']),
-    )
+  value = from_get('function_response', None)
+  if value is not None:
+    setv(to_object, ['functionResponse'], value)
 
-  if getv(from_object, ['inline_data']) is not None:
-    setv(to_object, ['inlineData'], getv(from_object, ['inline_data']))
+  value = from_get('inline_data', None)
+  if value is not None:
+    setv(to_object, ['inlineData'], value)
 
-  if getv(from_object, ['text']) is not None:
-    setv(to_object, ['text'], getv(from_object, ['text']))
+  value = from_get('text', None)
+  if value is not None:
+    setv(to_object, ['text'], value)
 
-  if getv(from_object, ['thought']) is not None:
-    setv(to_object, ['thought'], getv(from_object, ['thought']))
+  value = from_get('thought', None)
+  if value is not None:
+    setv(to_object, ['thought'], value)
 
-  if getv(from_object, ['thought_signature']) is not None:
-    setv(
-        to_object,
-        ['thoughtSignature'],
-        getv(from_object, ['thought_signature']),
-    )
+  value = from_get('thought_signature', None)
+  if value is not None:
+    setv(to_object, ['thoughtSignature'], value)
 
-  if getv(from_object, ['video_metadata']) is not None:
-    setv(to_object, ['videoMetadata'], getv(from_object, ['video_metadata']))
+  value = from_get('video_metadata', None)
+  if value is not None:
+    setv(to_object, ['videoMetadata'], value)
 
-  if getv(from_object, ['tool_call']) is not None:
-    setv(to_object, ['toolCall'], getv(from_object, ['tool_call']))
+  value = from_get('tool_call', None)
+  if value is not None:
+    setv(to_object, ['toolCall'], value)
 
-  if getv(from_object, ['tool_response']) is not None:
-    setv(to_object, ['toolResponse'], getv(from_object, ['tool_response']))
+  value = from_get('tool_response', None)
+  if value is not None:
+    setv(to_object, ['toolResponse'], value)
 
-  if getv(from_object, ['part_metadata']) is not None:
-    setv(to_object, ['partMetadata'], getv(from_object, ['part_metadata']))
+  value = from_get('part_metadata', None)
+  if value is not None:
+    setv(to_object, ['partMetadata'], value)
 
-  if getv(from_object, ['audio_transcription']) is not None:
-    setv(
-        to_object,
-        ['audioTranscription'],
-        getv(from_object, ['audio_transcription']),
-    )
+  value = from_get('audio_transcription', None)
+  if value is not None:
+    setv(to_object, ['audioTranscription'], value)
 
-  if getv(from_object, ['media_processing']) is not None:
-    setv(
-        to_object, ['mediaProcessing'], getv(from_object, ['media_processing'])
-    )
+  value = from_get('media_processing', None)
+  if value is not None:
+    setv(to_object, ['mediaProcessing'], value)
 
-  if getv(from_object, ['speech_metadata']) is not None:
-    setv(to_object, ['speechMetadata'], getv(from_object, ['speech_metadata']))
+  value = from_get('speech_metadata', None)
+  if value is not None:
+    setv(to_object, ['speechMetadata'], value)
 
-  if getv(from_object, ['document_metadata']) is not None:
-    setv(
-        to_object,
-        ['documentMetadata'],
-        getv(from_object, ['document_metadata']),
-    )
+  value = from_get('document_metadata', None)
+  if value is not None:
+    setv(to_object, ['documentMetadata'], value)
 
-  if getv(from_object, ['spreadsheet_metadata']) is not None:
-    setv(
-        to_object,
-        ['spreadsheetMetadata'],
-        getv(from_object, ['spreadsheet_metadata']),
-    )
+  value = from_get('spreadsheet_metadata', None)
+  if value is not None:
+    setv(to_object, ['spreadsheetMetadata'], value)
 
-  if getv(from_object, ['audio_metadata']) is not None:
-    setv(to_object, ['audioMetadata'], getv(from_object, ['audio_metadata']))
+  value = from_get('audio_metadata', None)
+  if value is not None:
+    setv(to_object, ['audioMetadata'], value)
 
-  if getv(from_object, ['image_metadata']) is not None:
-    setv(to_object, ['imageMetadata'], getv(from_object, ['image_metadata']))
+  value = from_get('image_metadata', None)
+  if value is not None:
+    setv(to_object, ['imageMetadata'], value)
 
   return to_object
 
@@ -570,17 +514,20 @@ def _SafetySetting_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['category']) is not None:
-    setv(to_object, ['category'], getv(from_object, ['category']))
+  from_get = _field_getter(from_object)
+  value = from_get('category', None)
+  if value is not None:
+    setv(to_object, ['category'], value)
 
-  if getv(from_object, ['method']) is not None:
+  if from_get('method', None) is not None:
     raise ValueError(
         'method parameter is only supported in Gemini Enterprise Agent Platform'
         ' mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['threshold']) is not None:
-    setv(to_object, ['threshold'], getv(from_object, ['threshold']))
+  value = from_get('threshold', None)
+  if value is not None:
+    setv(to_object, ['threshold'], value)
 
   return to_object
 
@@ -590,10 +537,12 @@ def _SessionResumptionConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['handle']) is not None:
-    setv(to_object, ['handle'], getv(from_object, ['handle']))
+  from_get = _field_getter(from_object)
+  value = from_get('handle', None)
+  if value is not None:
+    setv(to_object, ['handle'], value)
 
-  if getv(from_object, ['transparent']) is not None:
+  if from_get('transparent', None) is not None:
     raise ValueError(
         'transparent parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
@@ -607,72 +556,62 @@ def _Tool_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['retrieval']) is not None:
+  from_get = _field_getter(from_object)
+  if from_get('retrieval', None) is not None:
     raise ValueError(
         'retrieval parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['computer_use']) is not None:
-    setv(to_object, ['computerUse'], getv(from_object, ['computer_use']))
+  value = from_get('computer_use', None)
+  if value is not None:
+    setv(to_object, ['computerUse'], value)
 
-  if getv(from_object, ['file_search']) is not None:
-    setv(to_object, ['fileSearch'], getv(from_object, ['file_search']))
+  value = from_get('file_search', None)
+  if value is not None:
+    setv(to_object, ['fileSearch'], value)
 
-  if getv(from_object, ['google_search']) is not None:
-    setv(
-        to_object,
-        ['googleSearch'],
-        _GoogleSearch_to_mldev(getv(from_object, ['google_search']), to_object),
-    )
+  value = from_get('google_search', None)
+  if value is not None:
+    setv(to_object, ['googleSearch'], _GoogleSearch_to_mldev(value, to_object))
 
-  if getv(from_object, ['google_maps']) is not None:
-    setv(
-        to_object,
-        ['googleMaps'],
-        _GoogleMaps_to_mldev(getv(from_object, ['google_maps']), to_object),
-    )
+  value = from_get('google_maps', None)
+  if value is not None:
+    setv(to_object, ['googleMaps'], _GoogleMaps_to_mldev(value, to_object))
 
-  if getv(from_object, ['code_execution']) is not None:
-    setv(to_object, ['codeExecution'], getv(from_object, ['code_execution']))
+  value = from_get('code_execution', None)
+  if value is not None:
+    setv(to_object, ['codeExecution'], value)
 
-  if getv(from_object, ['enterprise_web_search']) is not None:
+  if from_get('enterprise_web_search', None) is not None:
     raise ValueError(
         'enterprise_web_search parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['function_declarations']) is not None:
-    setv(
-        to_object,
-        ['functionDeclarations'],
-        [item for item in getv(from_object, ['function_declarations'])],
-    )
+  value = from_get('function_declarations', None)
+  if value is not None:
+    setv(to_object, ['functionDeclarations'], [item for item in value])
 
-  if getv(from_object, ['google_search_retrieval']) is not None:
-    setv(
-        to_object,
-        ['googleSearchRetrieval'],
-        getv(from_object, ['google_search_retrieval']),
-    )
+  value = from_get('google_search_retrieval', None)
+  if value is not None:
+    setv(to_object, ['googleSearchRetrieval'], value)
 
-  if getv(from_object, ['parallel_ai_search']) is not None:
+  if from_get('parallel_ai_search', None) is not None:
     raise ValueError(
         'parallel_ai_search parameter is only supported in Gemini Enterprise'
         ' Agent Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['url_context']) is not None:
-    setv(to_object, ['urlContext'], getv(from_object, ['url_context']))
+  value = from_get('url_context', None)
+  if value is not None:
+    setv(to_object, ['urlContext'], value)
 
-  if getv(from_object, ['mcp_servers']) is not None:
-    setv(
-        to_object,
-        ['mcpServers'],
-        [item for item in getv(from_object, ['mcp_servers'])],
-    )
+  value = from_get('mcp_servers', None)
+  if value is not None:
+    setv(to_object, ['mcpServers'], [item for item in value])
 
-  if getv(from_object, ['exa_ai_search']) is not None:
+  if from_get('exa_ai_search', None) is not None:
     raise ValueError(
         'exa_ai_search parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
@@ -686,18 +625,13 @@ def _TranslationConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['echo_target_language']) is not None:
-    setv(
-        to_object,
-        ['echoTargetLanguage'],
-        getv(from_object, ['echo_target_language']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('echo_target_language', None)
+  if value is not None:
+    setv(to_object, ['echoTargetLanguage'], value)
 
-  if getv(from_object, ['target_language_code']) is not None:
-    setv(
-        to_object,
-        ['targetLanguageCode'],
-        getv(from_object, ['target_language_code']),
-    )
+  value = from_get('target_language_code', None)
+  if value is not None:
+    setv(to_object, ['targetLanguageCode'], value)
 
   return to_object

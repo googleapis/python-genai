@@ -23,7 +23,7 @@ from urllib.parse import urlencode
 from . import _api_module
 from . import _common
 from . import types
-from ._common import get_value_by_path as getv
+from ._common import field_getter as _field_getter
 from ._common import set_value_by_path as setv
 
 logger = logging.getLogger('google_genai.operations')
@@ -34,15 +34,14 @@ def _FetchPredictOperationParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['operation_name']) is not None:
-    setv(to_object, ['operationName'], getv(from_object, ['operation_name']))
+  from_get = _field_getter(from_object)
+  value = from_get('operation_name', None)
+  if value is not None:
+    setv(to_object, ['operationName'], value)
 
-  if getv(from_object, ['resource_name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'resourceName'],
-        getv(from_object, ['resource_name']),
-    )
+  value = from_get('resource_name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'resourceName'], value)
 
   return to_object
 
@@ -52,12 +51,10 @@ def _GetOperationParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['operation_name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'operationName'],
-        getv(from_object, ['operation_name']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('operation_name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'operationName'], value)
 
   return to_object
 
@@ -67,12 +64,10 @@ def _GetOperationParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['operation_name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'operationName'],
-        getv(from_object, ['operation_name']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('operation_name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'operationName'], value)
 
   return to_object
 
@@ -82,10 +77,10 @@ def _GetProjectOperationParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['operation_id']) is not None:
-    setv(
-        to_object, ['_url', 'operation_id'], getv(from_object, ['operation_id'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('operation_id', None)
+  if value is not None:
+    setv(to_object, ['_url', 'operation_id'], value)
 
   return to_object
 

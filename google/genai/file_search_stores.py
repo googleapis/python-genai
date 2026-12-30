@@ -29,6 +29,7 @@ from . import _extra_utils
 from . import _transformers as t
 from . import types
 from ._api_client import BaseApiClient
+from ._common import field_getter as _field_getter
 from ._common import get_value_by_path as getv
 from ._common import set_value_by_path as setv
 from ._operations_converters import _UploadToFileSearchStoreOperation_from_mldev
@@ -44,16 +45,15 @@ def _CreateFileSearchStoreConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['display_name']) is not None:
-    setv(parent_object, ['displayName'], getv(from_object, ['display_name']))
+  value = from_get('display_name', None)
+  if value is not None:
+    setv(parent_object, ['displayName'], value)
 
-  if getv(from_object, ['embedding_model']) is not None:
-    setv(
-        parent_object,
-        ['embeddingModel'],
-        t.t_model(api_client, getv(from_object, ['embedding_model'])),
-    )
+  value = from_get('embedding_model', None)
+  if value is not None:
+    setv(parent_object, ['embeddingModel'], t.t_model(api_client, value))
 
   return to_object
 
@@ -64,10 +64,10 @@ def _CreateFileSearchStoreParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['config']) is not None:
-    _CreateFileSearchStoreConfig_to_mldev(
-        api_client, getv(from_object, ['config']), to_object
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('config', None)
+  if value is not None:
+    _CreateFileSearchStoreConfig_to_mldev(api_client, value, to_object)
 
   return to_object
 
@@ -77,9 +77,11 @@ def _DeleteFileSearchStoreConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['force']) is not None:
-    setv(parent_object, ['_query', 'force'], getv(from_object, ['force']))
+  value = from_get('force', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'force'], value)
 
   return to_object
 
@@ -89,13 +91,14 @@ def _DeleteFileSearchStoreParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['_url', 'name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], value)
 
-  if getv(from_object, ['config']) is not None:
-    _DeleteFileSearchStoreConfig_to_mldev(
-        getv(from_object, ['config']), to_object
-    )
+  value = from_get('config', None)
+  if value is not None:
+    _DeleteFileSearchStoreConfig_to_mldev(value, to_object)
 
   return to_object
 
@@ -105,8 +108,10 @@ def _GetFileSearchStoreParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['_url', 'name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], value)
 
   return to_object
 
@@ -116,20 +121,15 @@ def _ImportFileConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['custom_metadata']) is not None:
-    setv(
-        parent_object,
-        ['customMetadata'],
-        [item for item in getv(from_object, ['custom_metadata'])],
-    )
+  value = from_get('custom_metadata', None)
+  if value is not None:
+    setv(parent_object, ['customMetadata'], [item for item in value])
 
-  if getv(from_object, ['chunking_config']) is not None:
-    setv(
-        parent_object,
-        ['chunkingConfig'],
-        getv(from_object, ['chunking_config']),
-    )
+  value = from_get('chunking_config', None)
+  if value is not None:
+    setv(parent_object, ['chunkingConfig'], value)
 
   return to_object
 
@@ -139,25 +139,29 @@ def _ImportFileOperation_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['metadata']) is not None:
-    setv(to_object, ['metadata'], getv(from_object, ['metadata']))
+  value = from_get('metadata', None)
+  if value is not None:
+    setv(to_object, ['metadata'], value)
 
-  if getv(from_object, ['done']) is not None:
-    setv(to_object, ['done'], getv(from_object, ['done']))
+  value = from_get('done', None)
+  if value is not None:
+    setv(to_object, ['done'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
-  if getv(from_object, ['response']) is not None:
+  value = from_get('response', None)
+  if value is not None:
     setv(
         to_object,
         ['response'],
-        _ImportFileResponse_from_mldev(
-            getv(from_object, ['response']), to_object
-        ),
+        _ImportFileResponse_from_mldev(value, to_object),
     )
 
   return to_object
@@ -168,18 +172,18 @@ def _ImportFileParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['file_search_store_name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'file_search_store_name'],
-        getv(from_object, ['file_search_store_name']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('file_search_store_name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'file_search_store_name'], value)
 
-  if getv(from_object, ['file_name']) is not None:
-    setv(to_object, ['fileName'], getv(from_object, ['file_name']))
+  value = from_get('file_name', None)
+  if value is not None:
+    setv(to_object, ['fileName'], value)
 
-  if getv(from_object, ['config']) is not None:
-    _ImportFileConfig_to_mldev(getv(from_object, ['config']), to_object)
+  value = from_get('config', None)
+  if value is not None:
+    _ImportFileConfig_to_mldev(value, to_object)
 
   return to_object
 
@@ -189,16 +193,18 @@ def _ImportFileResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['parent']) is not None:
-    setv(to_object, ['parent'], getv(from_object, ['parent']))
+  value = from_get('parent', None)
+  if value is not None:
+    setv(to_object, ['parent'], value)
 
-  if getv(from_object, ['documentName']) is not None:
-    setv(to_object, ['document_name'], getv(from_object, ['documentName']))
+  value = from_get('documentName', None)
+  if value is not None:
+    setv(to_object, ['document_name'], value)
 
   return to_object
 
@@ -208,18 +214,15 @@ def _ListFileSearchStoresConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['page_size']) is not None:
-    setv(
-        parent_object, ['_query', 'pageSize'], getv(from_object, ['page_size'])
-    )
+  value = from_get('page_size', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageSize'], value)
 
-  if getv(from_object, ['page_token']) is not None:
-    setv(
-        parent_object,
-        ['_query', 'pageToken'],
-        getv(from_object, ['page_token']),
-    )
+  value = from_get('page_token', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageToken'], value)
 
   return to_object
 
@@ -229,10 +232,10 @@ def _ListFileSearchStoresParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['config']) is not None:
-    _ListFileSearchStoresConfig_to_mldev(
-        getv(from_object, ['config']), to_object
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('config', None)
+  if value is not None:
+    _ListFileSearchStoresConfig_to_mldev(value, to_object)
 
   return to_object
 
@@ -242,20 +245,18 @@ def _ListFileSearchStoresResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['nextPageToken']) is not None:
-    setv(to_object, ['next_page_token'], getv(from_object, ['nextPageToken']))
+  value = from_get('nextPageToken', None)
+  if value is not None:
+    setv(to_object, ['next_page_token'], value)
 
-  if getv(from_object, ['fileSearchStores']) is not None:
-    setv(
-        to_object,
-        ['file_search_stores'],
-        [item for item in getv(from_object, ['fileSearchStores'])],
-    )
+  value = from_get('fileSearchStores', None)
+  if value is not None:
+    setv(to_object, ['file_search_stores'], [item for item in value])
 
   return to_object
 
@@ -265,26 +266,23 @@ def _UploadToFileSearchStoreConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['mime_type']) is not None:
-    setv(parent_object, ['mimeType'], getv(from_object, ['mime_type']))
+  value = from_get('mime_type', None)
+  if value is not None:
+    setv(parent_object, ['mimeType'], value)
 
-  if getv(from_object, ['display_name']) is not None:
-    setv(parent_object, ['displayName'], getv(from_object, ['display_name']))
+  value = from_get('display_name', None)
+  if value is not None:
+    setv(parent_object, ['displayName'], value)
 
-  if getv(from_object, ['custom_metadata']) is not None:
-    setv(
-        parent_object,
-        ['customMetadata'],
-        [item for item in getv(from_object, ['custom_metadata'])],
-    )
+  value = from_get('custom_metadata', None)
+  if value is not None:
+    setv(parent_object, ['customMetadata'], [item for item in value])
 
-  if getv(from_object, ['chunking_config']) is not None:
-    setv(
-        parent_object,
-        ['chunkingConfig'],
-        getv(from_object, ['chunking_config']),
-    )
+  value = from_get('chunking_config', None)
+  if value is not None:
+    setv(parent_object, ['chunkingConfig'], value)
 
   return to_object
 
@@ -294,17 +292,14 @@ def _UploadToFileSearchStoreParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['file_search_store_name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'file_search_store_name'],
-        getv(from_object, ['file_search_store_name']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('file_search_store_name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'file_search_store_name'], value)
 
-  if getv(from_object, ['config']) is not None:
-    _UploadToFileSearchStoreConfig_to_mldev(
-        getv(from_object, ['config']), to_object
-    )
+  value = from_get('config', None)
+  if value is not None:
+    _UploadToFileSearchStoreConfig_to_mldev(value, to_object)
 
   return to_object
 
@@ -314,10 +309,10 @@ def _UploadToFileSearchStoreResumableResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
   return to_object
 

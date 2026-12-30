@@ -24,7 +24,7 @@ from urllib.parse import urlencode
 from . import _api_module
 from . import _common
 from . import types
-from ._common import get_value_by_path as getv
+from ._common import field_getter as _field_getter
 from ._common import set_value_by_path as setv
 from .pagers import AsyncPager, Pager
 
@@ -36,9 +36,11 @@ def _DeleteDocumentConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['force']) is not None:
-    setv(parent_object, ['_query', 'force'], getv(from_object, ['force']))
+  value = from_get('force', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'force'], value)
 
   return to_object
 
@@ -48,11 +50,14 @@ def _DeleteDocumentParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['_url', 'name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], value)
 
-  if getv(from_object, ['config']) is not None:
-    _DeleteDocumentConfig_to_mldev(getv(from_object, ['config']), to_object)
+  value = from_get('config', None)
+  if value is not None:
+    _DeleteDocumentConfig_to_mldev(value, to_object)
 
   return to_object
 
@@ -62,8 +67,10 @@ def _GetDocumentParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['_url', 'name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'name'], value)
 
   return to_object
 
@@ -73,18 +80,15 @@ def _ListDocumentsConfig_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
+  from_get = _field_getter(from_object)
 
-  if getv(from_object, ['page_size']) is not None:
-    setv(
-        parent_object, ['_query', 'pageSize'], getv(from_object, ['page_size'])
-    )
+  value = from_get('page_size', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageSize'], value)
 
-  if getv(from_object, ['page_token']) is not None:
-    setv(
-        parent_object,
-        ['_query', 'pageToken'],
-        getv(from_object, ['page_token']),
-    )
+  value = from_get('page_token', None)
+  if value is not None:
+    setv(parent_object, ['_query', 'pageToken'], value)
 
   return to_object
 
@@ -94,11 +98,14 @@ def _ListDocumentsParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['parent']) is not None:
-    setv(to_object, ['_url', 'parent'], getv(from_object, ['parent']))
+  from_get = _field_getter(from_object)
+  value = from_get('parent', None)
+  if value is not None:
+    setv(to_object, ['_url', 'parent'], value)
 
-  if getv(from_object, ['config']) is not None:
-    _ListDocumentsConfig_to_mldev(getv(from_object, ['config']), to_object)
+  value = from_get('config', None)
+  if value is not None:
+    _ListDocumentsConfig_to_mldev(value, to_object)
 
   return to_object
 
@@ -108,20 +115,18 @@ def _ListDocumentsResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['nextPageToken']) is not None:
-    setv(to_object, ['next_page_token'], getv(from_object, ['nextPageToken']))
+  value = from_get('nextPageToken', None)
+  if value is not None:
+    setv(to_object, ['next_page_token'], value)
 
-  if getv(from_object, ['documents']) is not None:
-    setv(
-        to_object,
-        ['documents'],
-        [item for item in getv(from_object, ['documents'])],
-    )
+  value = from_get('documents', None)
+  if value is not None:
+    setv(to_object, ['documents'], [item for item in value])
 
   return to_object
 

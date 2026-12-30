@@ -17,6 +17,7 @@
 
 from typing import Any, Optional, Union
 from . import _base_transformers as base_t
+from ._common import field_getter as _field_getter
 from ._common import get_value_by_path as getv
 from ._common import set_value_by_path as setv
 
@@ -26,19 +27,20 @@ def _FetchPredictOperationParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['operation_name']) is not None:
+  from_get = _field_getter(from_object)
+  if from_get('operation_name', None) is not None:
     raise ValueError(
         'operation_name parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['resource_name']) is not None:
+  if from_get('resource_name', None) is not None:
     raise ValueError(
         'resource_name parameter is only supported in Gemini Enterprise Agent'
         ' Platform mode, not in Gemini Developer API mode.'
     )
 
-  if getv(from_object, ['config']) is not None:
+  if from_get('config', None) is not None:
     raise ValueError(
         'config parameter is only supported in Gemini Enterprise Agent Platform'
         ' mode, not in Gemini Developer API mode.'
@@ -52,15 +54,14 @@ def _FetchPredictOperationParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['operation_name']) is not None:
-    setv(to_object, ['operationName'], getv(from_object, ['operation_name']))
+  from_get = _field_getter(from_object)
+  value = from_get('operation_name', None)
+  if value is not None:
+    setv(to_object, ['operationName'], value)
 
-  if getv(from_object, ['resource_name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'resourceName'],
-        getv(from_object, ['resource_name']),
-    )
+  value = from_get('resource_name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'resourceName'], value)
 
   return to_object
 
@@ -70,17 +71,22 @@ def _GenerateVideosOperation_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['metadata']) is not None:
-    setv(to_object, ['metadata'], getv(from_object, ['metadata']))
+  value = from_get('metadata', None)
+  if value is not None:
+    setv(to_object, ['metadata'], value)
 
-  if getv(from_object, ['done']) is not None:
-    setv(to_object, ['done'], getv(from_object, ['done']))
+  value = from_get('done', None)
+  if value is not None:
+    setv(to_object, ['done'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
   if getv(from_object, ['response', 'generateVideoResponse']) is not None:
     setv(
@@ -108,34 +114,37 @@ def _GenerateVideosOperation_from_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['metadata']) is not None:
-    setv(to_object, ['metadata'], getv(from_object, ['metadata']))
+  value = from_get('metadata', None)
+  if value is not None:
+    setv(to_object, ['metadata'], value)
 
-  if getv(from_object, ['done']) is not None:
-    setv(to_object, ['done'], getv(from_object, ['done']))
+  value = from_get('done', None)
+  if value is not None:
+    setv(to_object, ['done'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
-  if getv(from_object, ['response']) is not None:
+  value = from_get('response', None)
+  if value is not None:
     setv(
         to_object,
         ['response'],
-        _GenerateVideosResponse_from_vertex(
-            getv(from_object, ['response']), to_object
-        ),
+        _GenerateVideosResponse_from_vertex(value, to_object),
     )
 
-  if getv(from_object, ['response']) is not None:
+  value = from_get('response', None)
+  if value is not None:
     setv(
         to_object,
         ['result'],
-        _GenerateVideosResponse_from_vertex(
-            getv(from_object, ['response']), to_object
-        ),
+        _GenerateVideosResponse_from_vertex(value, to_object),
     )
 
   return to_object
@@ -146,29 +155,22 @@ def _GenerateVideosResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['generatedSamples']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('generatedSamples', None)
+  if value is not None:
     setv(
         to_object,
         ['generated_videos'],
-        [
-            _GeneratedVideo_from_mldev(item, to_object)
-            for item in getv(from_object, ['generatedSamples'])
-        ],
+        [_GeneratedVideo_from_mldev(item, to_object) for item in value],
     )
 
-  if getv(from_object, ['raiMediaFilteredCount']) is not None:
-    setv(
-        to_object,
-        ['rai_media_filtered_count'],
-        getv(from_object, ['raiMediaFilteredCount']),
-    )
+  value = from_get('raiMediaFilteredCount', None)
+  if value is not None:
+    setv(to_object, ['rai_media_filtered_count'], value)
 
-  if getv(from_object, ['raiMediaFilteredReasons']) is not None:
-    setv(
-        to_object,
-        ['rai_media_filtered_reasons'],
-        getv(from_object, ['raiMediaFilteredReasons']),
-    )
+  value = from_get('raiMediaFilteredReasons', None)
+  if value is not None:
+    setv(to_object, ['rai_media_filtered_reasons'], value)
 
   return to_object
 
@@ -178,29 +180,22 @@ def _GenerateVideosResponse_from_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['videos']) is not None:
+  from_get = _field_getter(from_object)
+  value = from_get('videos', None)
+  if value is not None:
     setv(
         to_object,
         ['generated_videos'],
-        [
-            _GeneratedVideo_from_vertex(item, to_object)
-            for item in getv(from_object, ['videos'])
-        ],
+        [_GeneratedVideo_from_vertex(item, to_object) for item in value],
     )
 
-  if getv(from_object, ['raiMediaFilteredCount']) is not None:
-    setv(
-        to_object,
-        ['rai_media_filtered_count'],
-        getv(from_object, ['raiMediaFilteredCount']),
-    )
+  value = from_get('raiMediaFilteredCount', None)
+  if value is not None:
+    setv(to_object, ['rai_media_filtered_count'], value)
 
-  if getv(from_object, ['raiMediaFilteredReasons']) is not None:
-    setv(
-        to_object,
-        ['rai_media_filtered_reasons'],
-        getv(from_object, ['raiMediaFilteredReasons']),
-    )
+  value = from_get('raiMediaFilteredReasons', None)
+  if value is not None:
+    setv(to_object, ['rai_media_filtered_reasons'], value)
 
   return to_object
 
@@ -210,12 +205,10 @@ def _GeneratedVideo_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['video']) is not None:
-    setv(
-        to_object,
-        ['video'],
-        _Video_from_mldev(getv(from_object, ['video']), to_object),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('video', None)
+  if value is not None:
+    setv(to_object, ['video'], _Video_from_mldev(value, to_object))
 
   return to_object
 
@@ -240,12 +233,10 @@ def _GetOperationParameters_to_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['operation_name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'operationName'],
-        getv(from_object, ['operation_name']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('operation_name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'operationName'], value)
 
   return to_object
 
@@ -255,12 +246,10 @@ def _GetOperationParameters_to_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['operation_name']) is not None:
-    setv(
-        to_object,
-        ['_url', 'operationName'],
-        getv(from_object, ['operation_name']),
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('operation_name', None)
+  if value is not None:
+    setv(to_object, ['_url', 'operationName'], value)
 
   return to_object
 
@@ -270,25 +259,29 @@ def _ImportFileOperation_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['metadata']) is not None:
-    setv(to_object, ['metadata'], getv(from_object, ['metadata']))
+  value = from_get('metadata', None)
+  if value is not None:
+    setv(to_object, ['metadata'], value)
 
-  if getv(from_object, ['done']) is not None:
-    setv(to_object, ['done'], getv(from_object, ['done']))
+  value = from_get('done', None)
+  if value is not None:
+    setv(to_object, ['done'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
-  if getv(from_object, ['response']) is not None:
+  value = from_get('response', None)
+  if value is not None:
     setv(
         to_object,
         ['response'],
-        _ImportFileResponse_from_mldev(
-            getv(from_object, ['response']), to_object
-        ),
+        _ImportFileResponse_from_mldev(value, to_object),
     )
 
   return to_object
@@ -299,16 +292,18 @@ def _ImportFileResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['parent']) is not None:
-    setv(to_object, ['parent'], getv(from_object, ['parent']))
+  value = from_get('parent', None)
+  if value is not None:
+    setv(to_object, ['parent'], value)
 
-  if getv(from_object, ['documentName']) is not None:
-    setv(to_object, ['document_name'], getv(from_object, ['documentName']))
+  value = from_get('documentName', None)
+  if value is not None:
+    setv(to_object, ['document_name'], value)
 
   return to_object
 
@@ -318,25 +313,29 @@ def _UploadToFileSearchStoreOperation_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['name']) is not None:
-    setv(to_object, ['name'], getv(from_object, ['name']))
+  from_get = _field_getter(from_object)
+  value = from_get('name', None)
+  if value is not None:
+    setv(to_object, ['name'], value)
 
-  if getv(from_object, ['metadata']) is not None:
-    setv(to_object, ['metadata'], getv(from_object, ['metadata']))
+  value = from_get('metadata', None)
+  if value is not None:
+    setv(to_object, ['metadata'], value)
 
-  if getv(from_object, ['done']) is not None:
-    setv(to_object, ['done'], getv(from_object, ['done']))
+  value = from_get('done', None)
+  if value is not None:
+    setv(to_object, ['done'], value)
 
-  if getv(from_object, ['error']) is not None:
-    setv(to_object, ['error'], getv(from_object, ['error']))
+  value = from_get('error', None)
+  if value is not None:
+    setv(to_object, ['error'], value)
 
-  if getv(from_object, ['response']) is not None:
+  value = from_get('response', None)
+  if value is not None:
     setv(
         to_object,
         ['response'],
-        _UploadToFileSearchStoreResponse_from_mldev(
-            getv(from_object, ['response']), to_object
-        ),
+        _UploadToFileSearchStoreResponse_from_mldev(value, to_object),
     )
 
   return to_object
@@ -347,16 +346,18 @@ def _UploadToFileSearchStoreResponse_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['sdkHttpResponse']) is not None:
-    setv(
-        to_object, ['sdk_http_response'], getv(from_object, ['sdkHttpResponse'])
-    )
+  from_get = _field_getter(from_object)
+  value = from_get('sdkHttpResponse', None)
+  if value is not None:
+    setv(to_object, ['sdk_http_response'], value)
 
-  if getv(from_object, ['parent']) is not None:
-    setv(to_object, ['parent'], getv(from_object, ['parent']))
+  value = from_get('parent', None)
+  if value is not None:
+    setv(to_object, ['parent'], value)
 
-  if getv(from_object, ['documentName']) is not None:
-    setv(to_object, ['document_name'], getv(from_object, ['documentName']))
+  value = from_get('documentName', None)
+  if value is not None:
+    setv(to_object, ['document_name'], value)
 
   return to_object
 
@@ -366,18 +367,18 @@ def _Video_from_mldev(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['uri']) is not None:
-    setv(to_object, ['uri'], getv(from_object, ['uri']))
+  from_get = _field_getter(from_object)
+  value = from_get('uri', None)
+  if value is not None:
+    setv(to_object, ['uri'], value)
 
-  if getv(from_object, ['encodedVideo']) is not None:
-    setv(
-        to_object,
-        ['video_bytes'],
-        base_t.t_bytes(getv(from_object, ['encodedVideo'])),
-    )
+  value = from_get('encodedVideo', None)
+  if value is not None:
+    setv(to_object, ['video_bytes'], base_t.t_bytes(value))
 
-  if getv(from_object, ['encoding']) is not None:
-    setv(to_object, ['mime_type'], getv(from_object, ['encoding']))
+  value = from_get('encoding', None)
+  if value is not None:
+    setv(to_object, ['mime_type'], value)
 
   return to_object
 
@@ -387,17 +388,17 @@ def _Video_from_vertex(
     parent_object: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
   to_object: dict[str, Any] = {}
-  if getv(from_object, ['gcsUri']) is not None:
-    setv(to_object, ['uri'], getv(from_object, ['gcsUri']))
+  from_get = _field_getter(from_object)
+  value = from_get('gcsUri', None)
+  if value is not None:
+    setv(to_object, ['uri'], value)
 
-  if getv(from_object, ['bytesBase64Encoded']) is not None:
-    setv(
-        to_object,
-        ['video_bytes'],
-        base_t.t_bytes(getv(from_object, ['bytesBase64Encoded'])),
-    )
+  value = from_get('bytesBase64Encoded', None)
+  if value is not None:
+    setv(to_object, ['video_bytes'], base_t.t_bytes(value))
 
-  if getv(from_object, ['mimeType']) is not None:
-    setv(to_object, ['mime_type'], getv(from_object, ['mimeType']))
+  value = from_get('mimeType', None)
+  if value is not None:
+    setv(to_object, ['mime_type'], value)
 
   return to_object

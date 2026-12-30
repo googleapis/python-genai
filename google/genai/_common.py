@@ -30,6 +30,7 @@ import uuid
 import warnings
 import pydantic
 from pydantic import alias_generators
+import pydantic.fields
 import pydantic.main
 from typing_extensions import TypeAlias
 
@@ -211,6 +212,26 @@ def get_value_by_path(
       else:
         return default_value
   return data
+
+
+def field_getter(data: Any) -> Callable[[str, Any], Any]:
+  """Returns a reader of the plain fields of one object.
+
+  Args:
+    data: The dict, model or other object a converter reads its fields from.
+
+  Returns:
+    A `(key, default)` function that returns what `get_value_by_path(data,
+    [key], default_value=default)` returns, for a key that is a field name
+    rather than `_self` or an array path.
+  """
+  if type(data) is dict:  # pylint: disable=unidiomatic-typecheck
+    return data.get
+  if data and isinstance(data, BaseModel):
+    return functools.partial(getattr, data)
+  return lambda key, default: get_value_by_path(
+      data, [key], default_value=default
+  )
 
 
 def move_value_by_path(data: Any, paths: dict[str, str]) -> None:
@@ -396,36 +417,47 @@ def _as_base_model_type(
   return None
 
 
-def _remove_extra_fields(model: Any, response: dict[str, object]) -> None:
-  """Removes extra fields from the response that are not in the model.
+_PrunePlan: TypeAlias = dict[
+    str,
+    tuple[
+        Optional[typing.Type[pydantic.BaseModel]],
+        Optional[typing.Type[pydantic.BaseModel]],
+    ],
+]
 
-  Mutates the response in place.
+
+def _prune_plan(model: Any) -> _PrunePlan:
+  """Returns the models to prune each field of `model` against.
+
+  Args:
+    model: The BaseModel subclass a response dict is pruned against.
+
+  Returns:
+    A dict keyed by every field's name and alias. Each value is the model to
+    prune a dict under that key against and the model to prune the dicts in a
+    list under that key against; either is None when there is none.
   """
+  if isinstance(model, type) and issubclass(model, BaseModel):
+    cached = model._prune_plan_cache  # pylint: disable=protected-access
+    if cached is not None and cached[0] is model.__pydantic_validator__:
+      return cached[1]
 
   # Models are built on first use (`defer_build`), and an unbuilt model's field
   # annotations still hold the forward references they were declared with, e.g.
   # the string 'Part' rather than the `Part` class. Building the model resolves
   # them, and costs nothing extra here because the caller validates against
   # this model immediately afterwards.
+  validator = None
   if isinstance(model, type) and issubclass(model, pydantic.BaseModel):
     model.model_rebuild(raise_errors=False)
+    # Read before the fields: a rebuild in another thread replaces both.
+    if model.__pydantic_complete__:
+      validator = model.__pydantic_validator__
 
-  key_values = list(response.items())
-
-  for key, value in key_values:
-    # Need to convert to snake case to match model fields names
-    # ex: UsageMetadata
-    alias_map = {
-        field_info.alias: key for key, field_info in model.model_fields.items()
-    }
-
-    if key not in model.model_fields and key not in alias_map:
-      response.pop(key)
-      continue
-
-    key = alias_map.get(key, key)
-
-    annotation = model.model_fields[key].annotation
+  fields = model.model_fields
+  by_name: _PrunePlan = {}
+  for name, field_info in fields.items():
+    annotation = field_info.annotation
 
     # Get the BaseModel if Optional
     if typing.get_origin(annotation) is Union:
@@ -434,19 +466,48 @@ def _remove_extra_fields(model: Any, response: dict[str, object]) -> None:
     # Only recurse into dicts that map to a BaseModel. Fields typed `Any` (or
     # `list[Any]`) carry free-form JSON, e.g. PredictResponse.predictions, and
     # have no fields to prune against.
-    model_type = _as_base_model_type(annotation)
-    if isinstance(value, dict) and model_type is not None:
-      _remove_extra_fields(model_type, value)
-    elif isinstance(value, list):
-      if _is_struct_type(annotation):
-        continue
-
+    item_type = None
+    if not _is_struct_type(annotation):
       item_type_args = typing.get_args(annotation)
       item_type = _as_base_model_type(
           item_type_args[0] if item_type_args else None
       )
-      if item_type is None:
-        continue
+    by_name[name] = (_as_base_model_type(annotation), item_type)
+
+  # Need to convert to snake case to match model fields names
+  # ex: UsageMetadata
+  plan = dict(by_name)
+  for name, field_info in fields.items():
+    if field_info.alias is not None:
+      plan[field_info.alias] = by_name[name]
+
+  if validator is not None and issubclass(model, BaseModel):
+    # pylint: disable-next=protected-access
+    model._prune_plan_cache = (validator, plan)
+  return plan
+
+
+def _remove_extra_fields(model: Any, response: dict[str, object]) -> None:
+  """Removes extra fields from the response that are not in the model.
+
+  Mutates the response in place.
+
+  Args:
+    model: The BaseModel subclass to prune the response against.
+    response: The response dict to prune.
+  """
+  plan = _prune_plan(model)
+
+  for key, value in list(response.items()):
+    nested = plan.get(key)
+    if nested is None:
+      response.pop(key)
+      continue
+
+    model_type, item_type = nested
+    if model_type is not None and isinstance(value, dict):
+      _remove_extra_fields(model_type, value)
+    elif item_type is not None and isinstance(value, list):
       for item in value:
         if isinstance(item, dict):
           _remove_extra_fields(item_type, item)
@@ -652,7 +713,37 @@ _MODEL_BUILD_LOCK = (
 )
 
 
+def _model_class_fields(
+    model_fields: dict[str, pydantic.fields.FieldInfo],
+) -> dict[str, type[pydantic.BaseModel]]:
+  """Returns the fields annotated with one model class, optional or not."""
+  model_class_fields = {}
+  for field_name, field_info in model_fields.items():
+    expected_type = field_info.annotation
+    origin = get_origin(expected_type)
+
+    if origin is Union:
+      args = get_args(expected_type)
+      # pylint: disable-next=unidiomatic-typecheck
+      non_none_types = [arg for arg in args if arg is not type(None)]
+      if len(non_none_types) == 1:
+        expected_type = non_none_types[0]
+
+    if (
+        isinstance(expected_type, type)
+        and get_origin(expected_type) is None
+        and issubclass(expected_type, pydantic.BaseModel)
+    ):
+      model_class_fields[field_name] = expected_type
+  return model_class_fields
+
+
 class BaseModel(pydantic.BaseModel):
+
+  _model_class_fields_cache: typing.ClassVar[
+      Optional[tuple[object, dict[str, type[pydantic.BaseModel]]]]
+  ] = None
+  _prune_plan_cache: typing.ClassVar[Optional[tuple[object, _PrunePlan]]] = None
 
   model_config = pydantic.ConfigDict(
       alias_generator=alias_generators.to_camel,
@@ -700,12 +791,40 @@ class BaseModel(pydantic.BaseModel):
   @classmethod
   def _check_field_type_mismatches(cls, data: Any) -> Any:
     """Check for type mismatches and warn before Pydantic processes the data."""
-    # Handle both dict and Pydantic model inputs
-    if not isinstance(data, (dict, pydantic.BaseModel)):
+    # A subclass, and a model that was rebuilt, has another validator. Read it
+    # before the fields: a rebuild in another thread replaces both.
+    validator = cls.__pydantic_validator__
+    cached = cls._model_class_fields_cache
+    if cached is None or cached[0] is not validator:
+      cached = (validator, _model_class_fields(cls.__pydantic_fields__))
+      cls._model_class_fields_cache = cached
+    model_class_fields = cached[1]
+    if not model_class_fields:
       return data
 
-    for field_name, field_info in cls.model_fields.items():
-      if isinstance(data, dict):
+    # Handle both dict and Pydantic model inputs
+    # pylint: disable-next=unidiomatic-typecheck
+    is_plain_dict = type(data) is dict
+    is_dict_subclass = False
+    field_names: collections.abc.Collection[str] = model_class_fields
+    if is_plain_dict:
+      matched_names = [name for name in data if name in model_class_fields]
+      if not matched_names:
+        return data
+      # pylint: disable-next=unidiomatic-typecheck
+      if len(matched_names) > 1 or type(matched_names[0]) is not str:
+        # Warn in field order, using declared field names.
+        matched_names = [name for name in model_class_fields if name in data]
+      field_names = matched_names
+    elif isinstance(data, dict):
+      is_dict_subclass = True
+    elif not isinstance(data, pydantic.BaseModel):
+      return data
+
+    for field_name in field_names:
+      if is_plain_dict:
+        value = data[field_name]
+      elif is_dict_subclass:
         value = data.get(field_name)
       else:
         value = getattr(data, field_name, None)
@@ -713,20 +832,10 @@ class BaseModel(pydantic.BaseModel):
       if value is None:
         continue
 
-      expected_type = field_info.annotation
-      origin = get_origin(expected_type)
-
-      if origin is Union:
-        args = get_args(expected_type)
-        non_none_types = [arg for arg in args if arg is not type(None)]
-        if len(non_none_types) == 1:
-          expected_type = non_none_types[0]
-
-      if (isinstance(expected_type, type) and
-          get_origin(expected_type) is None and
-          issubclass(expected_type, pydantic.BaseModel) and
-          isinstance(value, pydantic.BaseModel) and
-          not isinstance(value, expected_type)):
+      expected_type = model_class_fields[field_name]
+      if isinstance(value, pydantic.BaseModel) and not isinstance(
+          value, expected_type
+      ):
         logger.warning(
             f"Type mismatch in {cls.__name__}.{field_name}: "
             f"expected {expected_type.__name__}, got {type(value).__name__}"
