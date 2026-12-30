@@ -328,11 +328,12 @@ class Chat(_BaseChat):
     logger.info(
         f"AFC is enabled with max remote calls: {remaining_remote_calls_afc}."
     )
-    parsed_config = _extra_utils.get_usage_header(
-        parsed_config, types.GenerateContentConfig, usage='afc'  # type: ignore[arg-type]
-    )
     response = types.GenerateContentResponse()
     function_map = _extra_utils.get_function_map(parsed_config)
+    if function_map:
+      parsed_config = _extra_utils.get_usage_header(
+          parsed_config, types.GenerateContentConfig, usage='afc'  # type: ignore[arg-type]
+      )
     i = 0
     while remaining_remote_calls_afc > 0:
       i += 1
@@ -494,13 +495,14 @@ class Chat(_BaseChat):
       parsed_config.automatic_function_calling = (
           types.AutomaticFunctionCallingConfig(disable=True)
       )
-    parsed_config = _extra_utils.get_usage_header(
-        parsed_config, types.GenerateContentConfig, usage="afc"  # type: ignore[arg-type]
-    )
     logger.info(
         f"AFC is enabled with max remote calls: {remaining_remote_calls_afc}."
     )
     function_map = _extra_utils.get_function_map(parsed_config)
+    if function_map:
+      parsed_config = _extra_utils.get_usage_header(
+          parsed_config, types.GenerateContentConfig, usage="afc"  # type: ignore[arg-type]
+      )
     i = 0
     if isinstance(self._modules, Models):
       while remaining_remote_calls_afc > 0:
@@ -736,11 +738,6 @@ class AsyncChat(_BaseChat):
       return response
 
     # AFC handling
-    parsed_config = _extra_utils.get_usage_header(
-        parsed_config,  # type: ignore[arg-type]
-        types.GenerateContentConfig,
-        usage="afc",
-    )
     async with contextlib.AsyncExitStack() as stack:
       # Intercept Agent Platform MCP servers and open connections
       if (
@@ -820,6 +817,12 @@ class AsyncChat(_BaseChat):
           mcp_to_genai_tool_adapters,
           is_caller_method_async=True,
       )
+      if function_map:
+        final_parsed_config = _extra_utils.get_usage_header(
+            final_parsed_config,  # type: ignore[arg-type]
+            types.GenerateContentConfig,
+            usage="afc",
+        )
 
       i = 0
       while remaining_remote_calls_afc > 0:
@@ -985,11 +988,6 @@ class AsyncChat(_BaseChat):
         return
 
       # AFC handling
-      parse_config = _extra_utils.get_usage_header(
-          parsed_config,  # type: ignore[arg-type]
-          types.GenerateContentConfig,
-          usage="afc",
-      )
       async with contextlib.AsyncExitStack() as stack:
         # Intercept Agent Platform MCP servers and open connections
         if (
@@ -1069,6 +1067,12 @@ class AsyncChat(_BaseChat):
             mcp_to_genai_tool_adapters,
             is_caller_method_async=True,
         )
+        if function_map:
+          final_parsed_config = _extra_utils.get_usage_header(
+              final_parsed_config,  # type: ignore[arg-type]
+              types.GenerateContentConfig,
+              usage="afc",
+          )
 
         i = 0
         model_output: list[types.Content] = []

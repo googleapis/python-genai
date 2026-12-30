@@ -222,6 +222,42 @@ def append_library_version_headers(headers: dict[str, str]) -> None:
     headers['x-goog-api-client'] = version_header_value
 
 
+def _merge_version_header(
+    options_headers: dict[str, str],
+    patch_options_headers: dict[str, str],
+    header_key: str,
+) -> Optional[str]:
+  """Merges a library version header across options and patch_options."""
+  library_label = f'google-genai-sdk/{version.__version__}'
+  raw_values = [
+      v
+      for headers in (options_headers, patch_options_headers)
+      for k, v in headers.items()
+      if k.lower() == header_key
+  ]
+  if not raw_values or not any(
+      'google-genai-sdk/' in value for value in raw_values
+  ):
+    return None
+
+  tokens: list[str] = []
+  seen_lower: set[str] = set()
+  has_usage_label = any(
+      token.startswith(f'{library_label}+')
+      for value in raw_values
+      for token in value.split()
+  )
+  for value in raw_values:
+    for token in value.split():
+      if has_usage_label and token == library_label:
+        continue
+      lower_token = token.lower()
+      if lower_token not in seen_lower:
+        seen_lower.add(lower_token)
+        tokens.append(token)
+  return ' '.join(tokens)
+
+
 def patch_http_options(
     options: HttpOptions, patch_options: HttpOptions
 ) -> HttpOptions:
@@ -229,10 +265,19 @@ def patch_http_options(
 
   options_headers = copy_option.headers or {}
   patch_options_headers = patch_options.headers or {}
-  copy_option.headers = {
+  merged_headers = {
       **options_headers,
       **patch_options_headers,
   }
+  for header_key in ('user-agent', 'x-goog-api-client'):
+    merged_value = _merge_version_header(
+        options_headers, patch_options_headers, header_key
+    )
+    if merged_value is not None:
+      for k in [k for k in merged_headers if k.lower() == header_key]:
+        del merged_headers[k]
+      merged_headers[header_key] = merged_value
+  copy_option.headers = merged_headers
 
   http_options_keys = HttpOptions.model_fields.keys()
 

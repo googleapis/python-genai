@@ -6719,7 +6719,7 @@ class Models(_api_module.BaseModule):
             stacklevel=2,
         )
         Models._logged_generate_videos_deprecation_warning = True
-      _extra_utils.get_usage_header(
+      config = _extra_utils.get_usage_header(
           config,  # type: ignore[arg-type]
           types.GenerateVideosConfig,
           'nonsource',
@@ -9124,7 +9124,7 @@ class AsyncModels(_api_module.BaseModule):
         )
         AsyncModels._logged_generate_videos_deprecation_warning = True
         # Gemini Developer API does not support video bytes.
-      _extra_utils.get_usage_header(
+      config = _extra_utils.get_usage_header(
           config,  # type: ignore[arg-type]
           types.GenerateVideosConfig,
           'nonsource',
