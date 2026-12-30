@@ -19,15 +19,15 @@ import importlib
 from typing import Any, TYPE_CHECKING
 
 from . import version
-
-if TYPE_CHECKING:
-  from . import types  # pylint: disable=g-import-not-at-top
-  from .client import Client  # pylint: disable=g-import-not-at-top
-
+from .client import Client
+from .errors import APIError, ClientError, ServerError
 
 __version__ = version.__version__
 
 __all__ = [
+    'APIError',
+    'ServerError',
+    'ClientError'
     'Client',
     'agents',
     'credentials',
