@@ -2850,7 +2850,13 @@ class Part(_common.BaseModel):
     elif 'image' in value.__class__.__name__.lower():
       # PIL.Image case.
 
-      suffix = value.format.lower() if value.format else 'jpeg'
+      if value.format:
+        suffix = value.format.lower()
+      elif getattr(value, 'mode', None) in ('RGBA', 'LA', 'P'):
+        # JPEG can't encode alpha/palette modes; use PNG to preserve them.
+        suffix = 'png'
+      else:
+        suffix = 'jpeg'
       mimetype = f'image/{suffix}'
       bytes_io = io.BytesIO()
       value.save(bytes_io, suffix.upper())

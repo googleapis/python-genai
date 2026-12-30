@@ -616,3 +616,73 @@ def test_from_bytes_media_resolution_object():
   assert file_uri.inline_data.data == b'1234'
   assert file_uri.inline_data.mime_type == 'image/png'
   assert file_uri.media_resolution.level == types.PartMediaResolutionLevel.MEDIA_RESOLUTION_LOW
+
+
+def _png_bytes(mode):
+  import io
+  from PIL import Image
+
+  buf = io.BytesIO()
+  Image.new(mode, (20, 20)).save(buf, 'PNG')
+  return buf.getvalue()
+
+
+@pytest.mark.parametrize('mode', ['RGBA', 'LA', 'P'])
+def test_part_pil_image_no_format_alpha_or_palette_uses_png(mode):
+  Image = pytest.importorskip('PIL.Image')
+
+  image = Image.new(mode, (10, 10))
+  assert image.format is None
+
+  part = types.Part(image)
+
+  assert part.inline_data.mime_type == 'image/png'
+  assert part.inline_data.data.startswith(b'\x89PNG')
+
+
+def test_part_pil_image_rgba_png_round_trip():
+  import io
+
+  Image = pytest.importorskip('PIL.Image')
+
+  part = types.Part(Image.new('RGBA', (10, 10), (255, 0, 0, 128)))
+
+  result = Image.open(io.BytesIO(part.inline_data.data))
+  assert result.format == 'PNG'
+  assert result.mode == 'RGBA'
+  assert result.getpixel((0, 0)) == (255, 0, 0, 128)
+
+
+def test_part_pil_image_cropped_rgba_png_uses_png():
+  import io
+
+  Image = pytest.importorskip('PIL.Image')
+
+  image = Image.open(io.BytesIO(_png_bytes('RGBA'))).crop((0, 0, 10, 10))
+  assert image.format is None  # crop drops the source format.
+
+  part = types.Part(image)
+
+  assert part.inline_data.mime_type == 'image/png'
+
+
+def test_part_pil_image_no_format_rgb_falls_back_to_jpeg():
+  Image = pytest.importorskip('PIL.Image')
+
+  part = types.Part(Image.new('RGB', (10, 10)))
+
+  assert part.inline_data.mime_type == 'image/jpeg'
+  assert part.inline_data.data.startswith(b'\xff\xd8')
+
+
+def test_part_pil_image_explicit_format_preserved():
+  import io
+
+  Image = pytest.importorskip('PIL.Image')
+
+  image = Image.open(io.BytesIO(_png_bytes('RGBA')))
+  assert image.format == 'PNG'
+
+  part = types.Part(image)
+
+  assert part.inline_data.mime_type == 'image/png'
