@@ -130,9 +130,14 @@ class APIError(Exception):
       return None
 
   def _get_code(self, response_json: Any) -> Any:
-    return response_json.get(
-        'code', response_json.get('error', {}).get('code', None)
-    )
+    try:
+      error = response_json.get('error')
+      nested_code = error.get('code', None) if hasattr(error, 'get') else None
+      return response_json.get('code', nested_code)
+    except AttributeError:
+      # If response_json is not a dict, return it as None.
+      # This is to handle the case when encountering a websocket error.
+      return None
 
   def _to_replay_record(self) -> _common.StringDict:
     """Returns a dictionary representation of the error for replay recording.
