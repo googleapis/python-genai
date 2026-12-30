@@ -160,3 +160,40 @@ def test_interactions_default_matches_generate_content_attempts(monkeypatch):
     with pytest.raises(compat_errors.RateLimitError):
       client.interactions.create(model='gemini-1.5-flash', input='Hello')
     assert mock_send.call_count == google_genai._api_client._RETRY_ATTEMPTS
+
+
+def test_retry_after_header_is_capped_by_max_interval(monkeypatch):
+  from ..._gaos.utils import retries as gaos_retries
+
+  slept: list[float] = []
+  monkeypatch.setattr(gaos_retries.time, 'sleep', slept.append)
+
+  cfg = gaos_retries.RetryConfig(
+      'attempt-count-backoff',
+      gaos_retries.BackoffStrategy(500, 8000, 2, 30000),
+      True,
+      max_retries=2,
+  )
+  resp_429 = Response(
+      429,
+      headers={'Retry-After': '53839'},
+      request=Request('POST', 'https://example.test'),
+  )
+  result = gaos_retries.retry(
+      lambda attempt: resp_429,
+      gaos_retries.Retries(cfg, ['408', '409', '429', '5XX']),
+  )
+  assert result is resp_429
+  assert slept == [8.0, 8.0]
+
+  slept.clear()
+  short_429 = Response(
+      429,
+      headers={'Retry-After': '2'},
+      request=Request('POST', 'https://example.test'),
+  )
+  gaos_retries.retry(
+      lambda attempt: short_429,
+      gaos_retries.Retries(cfg, ['408', '409', '429', '5XX']),
+  )
+  assert slept == [2.0, 2.0]
