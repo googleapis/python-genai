@@ -186,6 +186,24 @@ def test_schema_with_no_null_fields_is_unchanged():
     assert schema_before == schema
 
 
+def test_handle_null_fields_anyof_multiple_null_entries():
+  """Tests handle_null_fields() removes all null entries in anyOf without skipping."""
+  schema = {
+      'anyOf': [{'type': 'null'}, {'type': 'null'}, {'type': 'string'}],
+  }
+  _transformers.handle_null_fields(schema)
+  assert schema == {'nullable': True, 'type': 'string'}
+
+
+def test_handle_null_fields_anyof_null_entry_with_metadata():
+  """Tests handle_null_fields() handles null entries with extra JSON Schema keys."""
+  schema = {
+      'anyOf': [{'type': 'string'}, {'type': 'null', 'title': 'Null'}],
+  }
+  _transformers.handle_null_fields(schema)
+  assert schema == {'nullable': True, 'type': 'string'}
+
+
 @pytest.mark.parametrize('use_vertex', [True, False])
 def test_schema_with_default_value(client):
 
