@@ -627,11 +627,20 @@ def _png_bytes(mode):
   return buf.getvalue()
 
 
-@pytest.mark.parametrize('mode', ['RGBA', 'LA', 'P'])
+@pytest.mark.parametrize('mode', ['RGBA', 'LA', 'P', 'I', 'I;16', 'I;16B'])
 def test_part_pil_image_no_format_alpha_or_palette_uses_png(mode):
+  import io
+
   Image = pytest.importorskip('PIL.Image')
 
-  image = Image.new(mode, (10, 10))
+  try:
+    image = Image.new(mode, (10, 10))
+  except ValueError:
+    pytest.skip(f'Installed Pillow cannot construct mode {mode!r}')
+  try:
+    image.save(io.BytesIO(), 'PNG')
+  except OSError:
+    pytest.skip(f'Installed Pillow cannot save mode {mode!r} as PNG')
   assert image.format is None
 
   part = types.Part(image)
@@ -664,6 +673,21 @@ def test_part_pil_image_cropped_rgba_png_uses_png():
   part = types.Part(image)
 
   assert part.inline_data.mime_type == 'image/png'
+
+
+def test_part_pil_image_cropped_16bit_png_uses_png():
+  import io
+
+  Image = pytest.importorskip('PIL.Image')
+
+  image = Image.open(io.BytesIO(_png_bytes('I;16'))).crop((0, 0, 10, 10))
+  assert image.format is None  # crop drops the source format.
+  assert image.mode in ('I', 'I;16')
+
+  part = types.Part(image)
+
+  assert part.inline_data.mime_type == 'image/png'
+  assert part.inline_data.data.startswith(b'\x89PNG')
 
 
 def test_part_pil_image_no_format_rgb_falls_back_to_jpeg():

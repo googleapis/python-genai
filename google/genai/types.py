@@ -2852,8 +2852,16 @@ class Part(_common.BaseModel):
 
       if value.format:
         suffix = value.format.lower()
-      elif getattr(value, 'mode', None) in ('RGBA', 'LA', 'P'):
-        # JPEG can't encode alpha/palette modes; use PNG to preserve them.
+      elif getattr(value, 'mode', None) in (
+          'RGBA',
+          'LA',
+          'P',
+          'I',
+          'I;16',
+          'I;16B',
+      ):
+        # JPEG can't encode alpha, palette, or integer grayscale modes; use PNG
+        # to preserve them.
         suffix = 'png'
       else:
         suffix = 'jpeg'
