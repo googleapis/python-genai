@@ -331,6 +331,29 @@ class AsyncSession:
           f'Only one argument can be set, got {len(kwargs)}:'
           f' {list(kwargs.keys())}'
       )
+    # Fast path for the hot audio streaming case: bypass full Pydantic
+    # validation and recursive dict conversion while producing identical JSON.
+    if (
+        isinstance(audio, types.Blob)
+        and isinstance(audio.data, bytes)
+        and audio.display_name is None
+        and isinstance(audio.mime_type, str)
+        and audio.mime_type.startswith('audio/')
+    ):
+      await self._ws.send(
+          json.dumps({
+              'realtime_input': {
+                  'audio': {
+                      'data': base64.urlsafe_b64encode(audio.data).decode(
+                          'ascii'
+                      ),
+                      'mime_type': audio.mime_type,
+                  }
+              }
+          })
+      )
+      return
+
     realtime_input = types.LiveSendRealtimeInputParameters.model_validate(
         kwargs
     )
@@ -581,14 +604,12 @@ class AsyncSession:
     # Start the send loop. When stream is complete stop_event is set.
     asyncio.create_task(self._send_loop(stream, mime_type, stop_event))
     recv_task = None
+    stop_task = asyncio.create_task(stop_event.wait())
     while not stop_event.is_set():
       try:
         recv_task = asyncio.create_task(self._receive())
         await asyncio.wait(
-            [
-                recv_task,
-                asyncio.create_task(stop_event.wait()),
-            ],
+            [recv_task, stop_task],
             return_when=asyncio.FIRST_COMPLETED,
         )
         if recv_task.done():
@@ -597,6 +618,10 @@ class AsyncSession:
           await asyncio.sleep(10**-12)
       except ConnectionClosed:
         break
+    if not stop_task.done():
+      stop_task.cancel()
+      with contextlib.suppress(asyncio.CancelledError):
+        await stop_task
     if recv_task is not None and not recv_task.done():
       recv_task.cancel()
       # Wait for the task to finish (cancelled or not)
@@ -606,7 +631,6 @@ class AsyncSession:
         pass
 
   async def _receive(self) -> types.LiveServerMessage:
-    parameter_model = types.LiveServerMessage()
     try:
       raw_response = await self._ws.recv(decode=False)
     except TypeError:
@@ -636,7 +660,7 @@ class AsyncSession:
       # Error handling.
       errors.APIError.raise_error(response.get('code'), response, None)
     return types.LiveServerMessage._from_response(
-        response=response_dict, kwargs=parameter_model.model_dump()
+        response=response_dict, kwargs={}
     )
 
   async def _send_loop(
