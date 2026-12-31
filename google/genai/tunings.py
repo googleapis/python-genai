@@ -287,7 +287,7 @@ def _CreateTuningJobConfig_to_mldev(
 
   if getv(from_object, ['learning_rate_multiplier']) is not None:
     setv(
-        to_object,
+        parent_object,
         ['tuningTask', 'hyperparameters', 'learningRateMultiplier'],
         getv(from_object, ['learning_rate_multiplier']),
     )
