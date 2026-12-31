@@ -13,6 +13,7 @@
 # limitations under the License.
 #
 
+import copy
 import inspect
 import sys
 import types as builtin_types
@@ -303,16 +304,37 @@ def _parse_schema_from_parameter(  # type: ignore[return]
     schema.type = _py_builtin_type_to_schema_type[dict]
     schema.properties = {}
     for field_name, field_info in param.annotation.model_fields.items():
+      # Carry field defaults into the rebuilt Parameter so nested defaults are
+      # preserved and defaulted fields are not marked required.
+      field_default = inspect.Parameter.empty
+      if not field_info.is_required():
+        if field_info.default is not pydantic.fields.PydanticUndefined:
+          field_default = field_info.default
+        elif field_info.default_factory is not None:
+          # Evaluate once at schema-parse time. Mutable factory results
+          # (list/dict/set) would otherwise be shared by every Schema built
+          # from this declaration; shallow-copy so callers cannot leak state.
+          field_default = field_info.default_factory()
+          if isinstance(field_default, (list, dict, set)):
+            field_default = copy.copy(field_default)
       schema.properties[field_name] = _parse_schema_from_parameter(
           api_option,
           inspect.Parameter(
               field_name,
               inspect.Parameter.POSITIONAL_OR_KEYWORD,
+              default=field_default,
               annotation=field_info.annotation,
           ),
           func_name,
       )
-    schema.required = _get_required_fields(schema)
+    # Prefer pydantic's own required set over inferring from Schema.default,
+    # which cannot distinguish "no default" from "default is None".
+    required_fields = [
+        field_name
+        for field_name, field_info in param.annotation.model_fields.items()
+        if field_info.is_required()
+    ]
+    schema.required = required_fields or None
     return schema
   _raise_for_unsupported_param(param, func_name, ValueError)
 
