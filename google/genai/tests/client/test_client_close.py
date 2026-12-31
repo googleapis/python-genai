@@ -325,3 +325,35 @@ async def test_del_with_user_supplied_async_client_does_not_schedule_aclose():
   mock_aclose.assert_not_called()
   assert not httpx_client.is_closed
   await httpx_client.aclose()
+
+
+
+@pytest.mark.asyncio
+async def test_del_schedules_aiohttp_close_on_owning_loop_not_current_loop():
+  from unittest import mock
+  from ... import _api_client
+
+  client = _api_client.BaseApiClient(
+      vertexai=False,
+      api_key='test-api-key',
+  )
+  owner_loop = mock.MagicMock()
+  owner_loop.is_running.return_value = True
+  fake_session = mock.MagicMock()
+  fake_session.closed = False
+  fake_session.close = mock.MagicMock(return_value='close-coro')
+  client._aiohttp_sessions[owner_loop] = fake_session
+  client._async_httpx_client = None  # Isolate aiohttp path
+
+  with (
+      mock.patch.object(
+          _api_client.asyncio, 'run_coroutine_threadsafe'
+      ) as mock_rcts,
+      mock.patch.object(
+          _api_client.BaseApiClient, 'aclose', new=mock.AsyncMock()
+      ) as mock_aclose,
+  ):
+    client.__del__()
+
+  mock_rcts.assert_called_once_with('close-coro', owner_loop)
+  mock_aclose.assert_not_called()
