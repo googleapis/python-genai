@@ -316,6 +316,7 @@ class Chat(_BaseChat):
       )
       return response
     # AFC handling
+    append_afc_history = _extra_utils.should_append_afc_history(method_config)
     remaining_remote_calls_afc = _extra_utils.get_max_remote_calls_afc(
         parsed_config
     )
@@ -333,6 +334,7 @@ class Chat(_BaseChat):
     )
     response = types.GenerateContentResponse()
     function_map = _extra_utils.get_function_map(parsed_config)
+    automatic_function_calling_history: list[types.Content] = []
     i = 0
     while remaining_remote_calls_afc > 0:
       i += 1
@@ -368,8 +370,12 @@ class Chat(_BaseChat):
       func_response_content = types.Content(
           role="user", parts=func_response_parts
       )
+      if not automatic_function_calling_history:
+        automatic_function_calling_history.extend(contents_to_model)
       contents_to_model.append(func_call_content)
       contents_to_model.append(func_response_content)
+      automatic_function_calling_history.append(func_call_content)
+      automatic_function_calling_history.append(func_response_content)
       model_output = [func_call_content]
       self.record_history(
           user_input=user_input,
@@ -388,6 +394,10 @@ class Chat(_BaseChat):
         model_output=model_output,
         is_valid=_validate_response(response),
     )
+    if append_afc_history and response is not None:
+      response.automatic_function_calling_history = (
+          automatic_function_calling_history
+      )
     return response
 
   def send_message_stream(
@@ -800,6 +810,7 @@ class AsyncChat(_BaseChat):
           )
       )
 
+      append_afc_history = _extra_utils.should_append_afc_history(method_config)
       remaining_remote_calls_afc = _extra_utils.get_max_remote_calls_afc(
           final_parsed_config
       )
@@ -820,6 +831,7 @@ class AsyncChat(_BaseChat):
           mcp_to_genai_tool_adapters,
           is_caller_method_async=True,
       )
+      automatic_function_calling_history: list[types.Content] = []
 
       i = 0
       while remaining_remote_calls_afc > 0:
@@ -862,8 +874,12 @@ class AsyncChat(_BaseChat):
             role="user", parts=func_response_parts
         )
 
+        if not automatic_function_calling_history:
+          automatic_function_calling_history.extend(contents_to_model)
         contents_to_model.append(func_call_content)
         contents_to_model.append(func_response_content)
+        automatic_function_calling_history.append(func_call_content)
+        automatic_function_calling_history.append(func_response_content)
 
         model_output = [func_call_content]
         self.record_history(
@@ -883,6 +899,10 @@ class AsyncChat(_BaseChat):
           model_output=model_output,
           is_valid=_validate_response(response),
       )
+      if append_afc_history and response is not None:
+        response.automatic_function_calling_history = (
+            automatic_function_calling_history
+        )
       return response
 
   async def send_message_stream(

@@ -519,3 +519,131 @@ def test_chat_stream_with_empty_content(
   ]
   assert chat.get_history() == expected_comprehensive_history
   assert not chat.get_history(curated=True)
+
+
+
+def test_chat_send_message_populates_automatic_function_calling_history():
+  def get_weather(city: str) -> dict:
+    """Returns the weather for a city."""
+    return {'c': 21}
+
+  call_content = types.Content(
+      role='model',
+      parts=[
+          types.Part.from_function_call(
+              name='get_weather', args={'city': 'Paris'}
+          )
+      ],
+  )
+  text_content = types.Content(
+      role='model', parts=[types.Part(text='sunny')]
+  )
+  responses = [
+      types.GenerateContentResponse(
+          candidates=[types.Candidate(content=call_content, finish_reason='STOP')]
+      ),
+      types.GenerateContentResponse(
+          candidates=[types.Candidate(content=text_content, finish_reason='STOP')]
+      ),
+  ]
+
+  c = client.Client(api_key='not-a-real-key')
+  chat = c.chats.create(
+      model='gemini-2.5-flash',
+      config=types.GenerateContentConfig(tools=[get_weather]),
+  )
+  with mock.patch.object(
+      c.chats._modules, 'generate_content', side_effect=responses
+  ):
+    resp = chat.send_message('Weather in Paris?')
+
+  assert resp.automatic_function_calling_history is not None
+  assert len(resp.automatic_function_calling_history) == 3
+  assert resp.automatic_function_calling_history[0].role == 'user'
+  assert resp.automatic_function_calling_history[1] == call_content
+  assert resp.automatic_function_calling_history[2].parts[0].function_response is not None
+
+
+def test_chat_send_message_respects_ignore_call_history():
+  def get_weather(city: str) -> dict:
+    """Returns the weather for a city."""
+    return {'c': 21}
+
+  call_content = types.Content(
+      role='model',
+      parts=[
+          types.Part.from_function_call(
+              name='get_weather', args={'city': 'Paris'}
+          )
+      ],
+  )
+  text_content = types.Content(
+      role='model', parts=[types.Part(text='sunny')]
+  )
+  responses = [
+      types.GenerateContentResponse(
+          candidates=[types.Candidate(content=call_content, finish_reason='STOP')]
+      ),
+      types.GenerateContentResponse(
+          candidates=[types.Candidate(content=text_content, finish_reason='STOP')]
+      ),
+  ]
+
+  c = client.Client(api_key='not-a-real-key')
+  chat = c.chats.create(
+      model='gemini-2.5-flash',
+      config=types.GenerateContentConfig(
+          tools=[get_weather],
+          automatic_function_calling=types.AutomaticFunctionCallingConfig(
+              ignore_call_history=True
+          ),
+      ),
+  )
+  with mock.patch.object(
+      c.chats._modules, 'generate_content', side_effect=responses
+  ):
+    resp = chat.send_message('Weather in Paris?')
+
+  assert resp.automatic_function_calling_history is None
+
+
+@pytest.mark.asyncio
+async def test_async_chat_send_message_populates_automatic_function_calling_history():
+  def get_weather(city: str) -> dict:
+    """Returns the weather for a city."""
+    return {'c': 21}
+
+  call_content = types.Content(
+      role='model',
+      parts=[
+          types.Part.from_function_call(
+              name='get_weather', args={'city': 'Paris'}
+          )
+      ],
+  )
+  text_content = types.Content(
+      role='model', parts=[types.Part(text='sunny')]
+  )
+  responses = [
+      types.GenerateContentResponse(
+          candidates=[types.Candidate(content=call_content, finish_reason='STOP')]
+      ),
+      types.GenerateContentResponse(
+          candidates=[types.Candidate(content=text_content, finish_reason='STOP')]
+      ),
+  ]
+
+  c = client.Client(api_key='not-a-real-key')
+  chat = c.aio.chats.create(
+      model='gemini-2.5-flash',
+      config=types.GenerateContentConfig(tools=[get_weather]),
+  )
+  with mock.patch.object(
+      c.aio.chats._modules,
+      'generate_content',
+      new=mock.AsyncMock(side_effect=responses),
+  ):
+    resp = await chat.send_message('Weather in Paris?')
+
+  assert resp.automatic_function_calling_history is not None
+  assert len(resp.automatic_function_calling_history) == 3
