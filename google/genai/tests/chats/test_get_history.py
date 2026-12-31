@@ -519,3 +519,62 @@ def test_chat_stream_with_empty_content(
   ]
   assert chat.get_history() == expected_comprehensive_history
   assert not chat.get_history(curated=True)
+
+
+
+def test_chat_stream_afc_records_tool_result_with_finish_only_last_chunk():
+  def get_weather(city: str) -> dict:
+    """Returns the weather for a city."""
+    return {'c': 21}
+
+  call_content = types.Content(
+      role='model',
+      parts=[
+          types.Part.from_function_call(
+              name='get_weather', args={'city': 'Paris'}
+          )
+      ],
+  )
+  text_content = types.Content(
+      role='model', parts=[types.Part(text='sunny')]
+  )
+  streams = [
+      [
+          types.GenerateContentResponse(
+              candidates=[types.Candidate(content=call_content)]
+          ),
+          types.GenerateContentResponse(
+              candidates=[types.Candidate(finish_reason='STOP')]
+          ),
+      ],
+      [
+          types.GenerateContentResponse(
+              candidates=[
+                  types.Candidate(content=text_content, finish_reason='STOP')
+              ]
+          ),
+      ],
+  ]
+  seen_contents = []
+
+  def fake_stream(*, model, contents, config=None):
+    seen_contents.append(list(contents))
+    return iter(streams.pop(0))
+
+  c = client.Client(api_key='not-a-real-key')
+  chat = c.chats.create(
+      model='gemini-2.5-flash',
+      config=types.GenerateContentConfig(tools=[get_weather]),
+  )
+
+  with mock.patch.object(
+      c.chats._modules, 'generate_content_stream', side_effect=fake_stream
+  ):
+    chunks = list(chat.send_message_stream('Weather in Paris?'))
+
+  assert len(seen_contents) == 2
+  assert len(seen_contents[1]) == 3
+  assert seen_contents[1][1] == call_content
+  assert seen_contents[1][2].role == 'user'
+  assert seen_contents[1][2].parts[0].function_response is not None
+  assert chunks[-1].text == 'sunny'
