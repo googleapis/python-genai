@@ -26,6 +26,7 @@ import os
 import sys
 import typing
 from typing import Any, Callable, Dict, Optional, Type, TypeVar, Union, get_args, get_origin
+import urllib.parse
 import uuid
 
 import pydantic
@@ -802,8 +803,11 @@ def prepare_resumable_upload(
     )
   if isinstance(file, (str, os.PathLike)):
     if http_options.headers is None:
-        http_options.headers = {}
-    http_options.headers['X-Goog-Upload-File-Name'] = os.path.basename(file)
+      http_options.headers = {}
+    filename = os.path.basename(file)
+    if not filename.isascii():
+      filename = urllib.parse.quote(filename)
+    http_options.headers['X-Goog-Upload-File-Name'] = filename
   return http_options, size_bytes, mime_type
 
 
