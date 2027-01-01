@@ -1326,6 +1326,25 @@ def merge_pydantic_models(prev: C, curr: C) -> C:
       merged_data[field_name] = curr_val
       continue
 
+    # avg_logprobs is a per-token mean, so the merged value is the
+    # token_count-weighted mean of the hops rather than the last hop's value.
+    # Without both hops' token counts the mean cannot be reconstructed, so
+    # report None instead of one hop's score.
+    if (
+        isinstance(prev, types.Candidate)
+        and isinstance(curr, types.Candidate)
+        and field_name == 'avg_logprobs'
+        and prev_val is not None
+        and curr_val is not None
+    ):
+      if prev.token_count and curr.token_count:
+        merged_data[field_name] = (
+            prev_val * prev.token_count + curr_val * curr.token_count
+        ) / (prev.token_count + curr.token_count)
+      else:
+        merged_data[field_name] = None
+      continue
+
     # Route candidates through merge_candidates even when curr.candidates is
     # None so preserved candidates clear terminal continuation state.
     if (
