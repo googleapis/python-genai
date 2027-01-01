@@ -19,7 +19,9 @@
 End to end tests should be in models/test_generate_content.py.
 """
 
+import json
 import pickle
+from unittest import mock
 
 import httpx
 import pytest
@@ -452,3 +454,79 @@ async def test_raise_for_async_response_code_exist_json_decoder_error():
         'message': '{"data": {"key1": "value1", "key2"}',
         'status': 'Service Unavailable',
     }
+
+
+@pytest.mark.asyncio
+async def test_raise_for_async_response_aiohttp_json_decoder_error():
+  """Tests fallback to text when aiohttp JSON decoding fails."""
+  aiohttp = pytest.importorskip('aiohttp')
+  body = '{"data": {"key1": "value1", "key2"}'
+  fake_response = mock.MagicMock(spec=aiohttp.ClientResponse)
+  fake_response.status = 503
+  fake_response.reason = 'Service Unavailable'
+  fake_response.json = mock.AsyncMock(
+      side_effect=json.decoder.JSONDecodeError(
+          "Expecting ':' delimiter", body, 34
+      )
+  )
+  fake_response.text = mock.AsyncMock(return_value=body)
+
+  with pytest.raises(errors.ServerError) as exc_info:
+    await errors.APIError.raise_for_async_response(fake_response)
+
+  fake_response.text.assert_awaited_once_with(errors='replace')
+  assert exc_info.value.code == 503
+  assert exc_info.value.message == body
+  assert exc_info.value.status == 'Service Unavailable'
+  assert exc_info.value.details == {
+      'message': body,
+      'status': 'Service Unavailable',
+  }
+
+
+@pytest.mark.asyncio
+async def test_raise_for_async_response_aiohttp_unicode_decode_error():
+  """Tests fallback with replacement decoding on non-UTF-8 aiohttp bodies."""
+  aiohttp = pytest.importorskip('aiohttp')
+  fake_response = mock.MagicMock(spec=aiohttp.ClientResponse)
+  fake_response.status = 502
+  fake_response.reason = 'Bad Gateway'
+  fake_response.json = mock.AsyncMock(
+      side_effect=UnicodeDecodeError(
+          'utf-8', b'\xff', 0, 1, 'invalid start byte'
+      )
+  )
+  fake_response.text = mock.AsyncMock(return_value='\ufffd')
+
+  with pytest.raises(errors.ServerError) as exc_info:
+    await errors.APIError.raise_for_async_response(fake_response)
+
+  fake_response.text.assert_awaited_once_with(errors='replace')
+  assert exc_info.value.code == 502
+  assert exc_info.value.message == '\ufffd'
+  assert exc_info.value.status == 'Bad Gateway'
+  assert exc_info.value.details == {
+      'message': '\ufffd',
+      'status': 'Bad Gateway',
+  }
+
+
+@pytest.mark.asyncio
+async def test_raise_for_async_response_aiohttp_empty_json_body():
+  """Tests fallback to HTTP reason when aiohttp json() returns None."""
+  aiohttp = pytest.importorskip('aiohttp')
+  fake_response = mock.MagicMock(spec=aiohttp.ClientResponse)
+  fake_response.status = 429
+  fake_response.reason = 'Too Many Requests'
+  fake_response.json = mock.AsyncMock(return_value=None)
+
+  with pytest.raises(errors.ClientError) as exc_info:
+    await errors.APIError.raise_for_async_response(fake_response)
+
+  assert exc_info.value.code == 429
+  assert not exc_info.value.message
+  assert exc_info.value.status == 'Too Many Requests'
+  assert exc_info.value.details == {
+      'message': '',
+      'status': 'Too Many Requests',
+  }
