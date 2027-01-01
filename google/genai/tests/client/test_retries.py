@@ -1520,8 +1520,15 @@ def test_aiohttp_retries_failed_request_retries_unsuccessfully_mtls(
     )
 
     # Force the mTLS path to be active for this test
-    with mock.patch(
-        'google.auth.transport.mtls.should_use_client_cert', return_value=True
+    with (
+        mock.patch(
+            'google.auth.transport.mtls.should_use_client_cert',
+            return_value=True,
+        ),
+        mock.patch(
+            'google.auth.transport.mtls.has_default_client_cert_source',
+            return_value=True,
+        ),
     ):
       with _patch_auth_default():
         try:
