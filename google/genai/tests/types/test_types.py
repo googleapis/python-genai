@@ -3136,3 +3136,33 @@ def test_from_response_malformed_json_parsed_is_none():
   )
   assert response.text == '{not json'
   assert response.parsed is None
+
+def test_image_from_file_gcs_uri_preserves_and_guesses_mime_type():
+  img_explicit = types.Image.from_file(
+      location='gs://bucket/cat.png', mime_type='image/webp'
+  )
+  assert img_explicit.gcs_uri == 'gs://bucket/cat.png'
+  assert img_explicit.mime_type == 'image/webp'
+
+  img_guessed = types.Image.from_file(location='gs://bucket/cat.jpg')
+  assert img_guessed.gcs_uri == 'gs://bucket/cat.jpg'
+  assert img_guessed.mime_type == 'image/jpeg'
+
+  img_unknown = types.Image.from_file(location='gs://bucket/noext')
+  assert img_unknown.gcs_uri == 'gs://bucket/noext'
+  assert img_unknown.mime_type is None
+
+
+def test_image_from_file_storage_https_url_rewrites_to_gs_uri():
+  img = types.Image.from_file(
+      location='https://storage.googleapis.com/bucket/cat.png',
+      mime_type='image/png',
+  )
+  assert img.gcs_uri == 'gs://bucket/cat.png'
+  assert img.mime_type == 'image/png'
+
+  img_encoded = types.Image.from_file(
+      location='https://storage.googleapis.com/bucket/my%20cat.jpg'
+  )
+  assert img_encoded.gcs_uri == 'gs://bucket/my cat.jpg'
+  assert img_encoded.mime_type == 'image/jpeg'

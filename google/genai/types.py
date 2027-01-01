@@ -10256,15 +10256,13 @@ class Image(_common.BaseModel):
         parsed_url.scheme == 'https'
         and parsed_url.netloc == 'storage.googleapis.com'
     ):
-      parsed_url = parsed_url._replace(
-          scheme='gs',
-          netloc='',
-          path=f'/{urllib.parse.unquote(parsed_url.path)}',
-      )
-      location = urllib.parse.urlunparse(parsed_url)
+      location = 'gs://' + urllib.parse.unquote(parsed_url.path).lstrip('/')
+      parsed_url = urllib.parse.urlparse(location)
 
     if parsed_url.scheme == 'gs':
-      return cls(gcs_uri=location)
+      if not mime_type:
+        mime_type, _ = mimetypes.guess_type(location)
+      return cls(gcs_uri=location, mime_type=mime_type)
 
     # Load image from local path
     image_bytes = pathlib.Path(location).read_bytes()
