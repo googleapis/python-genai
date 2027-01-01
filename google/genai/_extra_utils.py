@@ -415,7 +415,7 @@ def get_function_response_parts(
   """Returns the function response parts from the response."""
   func_response_parts = []
   if (
-      response.candidates is not None
+      response.candidates
       and isinstance(response.candidates[0].content, types.Content)
       and response.candidates[0].content.parts is not None
   ):
@@ -459,7 +459,7 @@ async def get_function_response_parts_async(
   """Returns the function response parts from the response."""
   func_response_parts = []
   if (
-      response.candidates is not None
+      response.candidates
       and isinstance(response.candidates[0].content, types.Content)
       and response.candidates[0].content.parts is not None
   ):
