@@ -1580,6 +1580,24 @@ class BaseApiClient:
                     self._client._credentials.quota_project_id
                 )
 
+            async def refresh(self, request: Any) -> None:
+              # Always force-refresh the underlying sync credentials (ignoring
+              # `credentials.expired`), e.g. when a 401 occurs after an mTLS
+              # client cert rotation while the cached token is still unexpired.
+              del request
+              async_auth_lock = await self._client._get_async_auth_lock()
+              async with async_auth_lock:
+                if not self._client._credentials:
+                  self._client._credentials, project = await asyncio.to_thread(
+                      load_auth, project=self._client.project
+                  )
+                  if not self._client.project:
+                    self._client.project = project
+                if self._client._credentials:
+                  await asyncio.to_thread(
+                      refresh_auth, self._client._credentials
+                  )
+
             @property
             def valid(self) -> bool:
               if not self._client._credentials:
