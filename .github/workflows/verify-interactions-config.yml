@@ -1,0 +1,36 @@
+name: Verify Interactions request configuration
+
+on:
+  push:
+    paths:
+      - 'google/genai/**'
+      - 'scripts/verify_interactions_config.py'
+      - '.github/workflows/verify-interactions-config.yml'
+      - 'pyproject.toml'
+  pull_request:
+    paths:
+      - 'google/genai/**'
+      - 'scripts/verify_interactions_config.py'
+      - '.github/workflows/verify-interactions-config.yml'
+      - 'pyproject.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-request-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install SDK
+        run: python -m pip install .
+      - name: Verify request payloads without network or credentials
+        run: python scripts/verify_interactions_config.py
