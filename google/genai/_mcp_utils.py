@@ -177,10 +177,26 @@ def _filter_to_supported_schema(
 @contextlib.asynccontextmanager
 async def _connect_agent_platform_mcp(api_client: Any, toolset_name: str) -> typing.AsyncIterator[Any]:
   """Internal helper to manage the Agent Platform MCP lifecycle per request."""
-  if streamable_http_client is None:
-    raise ImportError(
-      "The 'mcp' package is required to use Agent Platform MCP servers."
-    )
+  _streamable_http_client: Any = streamable_http_client
+  _mcp_client_session: Any = McpClientSession
+  if _streamable_http_client is None or _mcp_client_session is Any:
+    try:
+      # pylint: disable=g-import-not-at-top
+      if _streamable_http_client is None:
+        from mcp.client.streamable_http import (
+            streamable_http_client as _imported_streamable_http_client,
+        )
+
+        _streamable_http_client = _imported_streamable_http_client
+      if _mcp_client_session is Any:
+        from mcp import ClientSession as _imported_mcp_client_session
+
+        _mcp_client_session = _imported_mcp_client_session
+      # pylint: enable=g-import-not-at-top
+    except ImportError as exc:
+      raise ImportError(
+          "The 'mcp' package is required to use Agent Platform MCP servers."
+      ) from exc
 
   base_url = None
   if hasattr(api_client, '_http_options') and hasattr(api_client._http_options, 'base_url'):
@@ -227,12 +243,12 @@ async def _connect_agent_platform_mcp(api_client: Any, toolset_name: str) -> typ
 
   try:
     async with http_client:
-      async with streamable_http_client(
+      async with _streamable_http_client(
           url=mcp_url, http_client=http_client
       ) as streams:
         read_stream = streams[0]
         write_stream = streams[1]
-        async with McpClientSession(read_stream, write_stream) as session:
+        async with _mcp_client_session(read_stream, write_stream) as session:
           await session.initialize()
           try:
             yield session
