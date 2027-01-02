@@ -9290,11 +9290,13 @@ class GenerateContentResponse(_common.BaseModel):
       description="""First candidate from the parsed response if response_schema is provided. Not available for streaming.""",
   )
 
-  def _get_text(self) -> Optional[str]:
+  def _get_text(self, *, warn: bool = False) -> Optional[str]:
     """Returns the concatenation of all text parts in the response.
 
-    This is an internal method that allows customizing or disabling the warning
-    message.
+    Internal structured-output parsing does not emit text accessor warnings.
+
+    Args:
+      warn: Whether to log warnings for explicit access to the text property.
 
     Returns:
       The concatenation of all text parts in the response.
@@ -9306,7 +9308,7 @@ class GenerateContentResponse(_common.BaseModel):
     ):
       return None
     global _response_text_warning_logged
-    if len(self.candidates) > 1 and not _response_text_warning_logged:
+    if warn and len(self.candidates) > 1 and not _response_text_warning_logged:
       logger.warning(
           f'there are {len(self.candidates)} candidates, returning text result'
           ' from the first candidate. Access response.candidates directly to'
@@ -9315,27 +9317,29 @@ class GenerateContentResponse(_common.BaseModel):
       _response_text_warning_logged = True
     text = ''
     any_text_part_text = False
-    non_text_parts = []
     for part in self.candidates[0].content.parts:
-      for field_name, field_value in part.model_dump(
-          exclude={'text', 'thought', 'thought_signature'}
-      ).items():
-        if field_value is not None:
-          non_text_parts.append(field_name)
       if isinstance(part.text, str):
         if isinstance(part.thought, bool) and part.thought:
           continue
         any_text_part_text = True
         text += part.text
     global _response_text_non_text_warning_logged
-    if non_text_parts and not _response_text_non_text_warning_logged:
-      logger.warning(
-          'Warning: there are non-text parts in the response:'
-          f' {non_text_parts}, returning concatenated text result'
-          ' from text parts. Check the full candidates.content.parts accessor'
-          ' to get the full model response.'
-      )
-      _response_text_non_text_warning_logged = True
+    if warn and not _response_text_non_text_warning_logged:
+      non_text_parts = [
+          field_name
+          for part in self.candidates[0].content.parts
+          for field_name, field_value in part
+          if field_value is not None
+          and field_name not in ('text', 'thought', 'thought_signature')
+      ]
+      if non_text_parts:
+        logger.warning(
+            'Warning: there are non-text parts in the response:'
+            f' {non_text_parts}, returning concatenated text result'
+            ' from text parts. Check the full candidates.content.parts accessor'
+            ' to get the full model response.'
+        )
+        _response_text_non_text_warning_logged = True
     # part.text == '' is different from part.text is None
     return text if any_text_part_text else None
 
@@ -9369,7 +9373,7 @@ class GenerateContentResponse(_common.BaseModel):
     If there are non-text parts in the response, this returns only the text
     parts.
     """
-    return self._get_text()
+    return self._get_text(warn=True)
 
   @property
   def function_calls(self) -> Optional[list[FunctionCall]]:
