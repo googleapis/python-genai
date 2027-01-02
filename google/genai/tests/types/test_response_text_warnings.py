@@ -104,7 +104,9 @@ def test_structured_output_does_not_warn(
   # Internal parsing must not consume the one-time warning for explicit access.
   assert response.text == (text if include_text else None)
   assert len(caplog.records) == 1
-  assert 'non-text parts' in caplog.records[0].message
+  assert "non-text parts in the response: ['function_call']" in (
+      caplog.records[0].message
+  )
   assert response.text == (text if include_text else None)
   assert len(caplog.records) == 1
 
